@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	goErrors "github.com/go-errors/errors"

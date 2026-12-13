@@ -1,35 +1,35 @@
-module github.com/getsentry/sentry-go/crosstest
+module github.com/enrichoalkalas01/mytracelight-go/crosstest
 
 go 1.26.0
 
 replace (
-	github.com/getsentry/sentry-go => ../
-	github.com/getsentry/sentry-go/echo => ../echo
-	github.com/getsentry/sentry-go/fasthttp => ../fasthttp
-	github.com/getsentry/sentry-go/fiber => ../fiber
-	github.com/getsentry/sentry-go/fiberv3 => ../fiberv3
-	github.com/getsentry/sentry-go/gin => ../gin
-	github.com/getsentry/sentry-go/iris => ../iris
-	github.com/getsentry/sentry-go/logrus => ../logrus
-	github.com/getsentry/sentry-go/negroni => ../negroni
-	github.com/getsentry/sentry-go/otel => ../otel
-	github.com/getsentry/sentry-go/slog => ../slog
-	github.com/getsentry/sentry-go/zap => ../zap
+	github.com/enrichoalkalas01/mytracelight-go => ../
+	github.com/enrichoalkalas01/mytracelight-go/echo => ../echo
+	github.com/enrichoalkalas01/mytracelight-go/fasthttp => ../fasthttp
+	github.com/enrichoalkalas01/mytracelight-go/fiber => ../fiber
+	github.com/enrichoalkalas01/mytracelight-go/fiberv3 => ../fiberv3
+	github.com/enrichoalkalas01/mytracelight-go/gin => ../gin
+	github.com/enrichoalkalas01/mytracelight-go/iris => ../iris
+	github.com/enrichoalkalas01/mytracelight-go/logrus => ../logrus
+	github.com/enrichoalkalas01/mytracelight-go/negroni => ../negroni
+	github.com/enrichoalkalas01/mytracelight-go/otel => ../otel
+	github.com/enrichoalkalas01/mytracelight-go/slog => ../slog
+	github.com/enrichoalkalas01/mytracelight-go/zap => ../zap
 )
 
 require (
-	github.com/getsentry/sentry-go v0.50.1
-	github.com/getsentry/sentry-go/echo v0.50.1
-	github.com/getsentry/sentry-go/fasthttp v0.50.1
-	github.com/getsentry/sentry-go/fiber v0.50.1
-	github.com/getsentry/sentry-go/fiberv3 v0.50.1
-	github.com/getsentry/sentry-go/gin v0.50.1
-	github.com/getsentry/sentry-go/iris v0.50.1
-	github.com/getsentry/sentry-go/logrus v0.50.1
-	github.com/getsentry/sentry-go/negroni v0.50.1
-	github.com/getsentry/sentry-go/otel v0.50.1
-	github.com/getsentry/sentry-go/slog v0.50.1
-	github.com/getsentry/sentry-go/zap v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/echo v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/fasthttp v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/fiber v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/fiberv3 v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/gin v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/iris v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/logrus v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/negroni v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/otel v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/slog v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go/zap v0.50.1
 	github.com/gin-gonic/gin v1.9.1
 	github.com/gofiber/fiber/v2 v2.52.14
 	github.com/gofiber/fiber/v3 v3.3.0

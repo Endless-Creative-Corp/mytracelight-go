@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	sentrylogrus "github.com/getsentry/sentry-go/logrus"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightlogrus "github.com/enrichoalkalas01/mytracelight-go/logrus"
 	"github.com/sirupsen/logrus"
 )
 
@@ -20,18 +20,18 @@ func main() {
 	logger.Out = os.Stderr
 
 	// send logs on InfoLevel and above
-	logHook, err := sentrylogrus.NewLogHook(
+	logHook, err := mytracelightlogrus.NewLogHook(
 		[]logrus.Level{
 			logrus.InfoLevel,
 			logrus.ErrorLevel,
 			logrus.FatalLevel,
 			logrus.PanicLevel,
 		},
-		sentry.ClientOptions{
+		mytracelight.ClientOptions{
 			Dsn: "your-public-dsn",
-			BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+			BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 				if hint.Context != nil {
-					if req, ok := hint.Context.Value(sentry.RequestContextKey).(*http.Request); ok {
+					if req, ok := hint.Context.Value(mytracelight.RequestContextKey).(*http.Request); ok {
 						// You have access to the original Request
 						fmt.Println(req)
 					}
@@ -51,17 +51,17 @@ func main() {
 	logger.AddHook(logHook)
 
 	// Flushes before calling os.Exit(1) when using logger.Fatal
-	// (else all defers are not called, and Sentry does not have time to send the log)
+	// (else all defers are not called, and MyTraceLight does not have time to send the log)
 	logrus.RegisterExitHandler(func() {
 		logHook.Flush(5 * time.Second)
 	})
 
-	// Log a InfoLevel entry STDERR which is sent as a log to Sentry
+	// Log a InfoLevel entry STDERR which is sent as a log to MyTraceLight
 	logger.Infof("Application has started")
 
-	// Log an error to STDERR which is also sent to Sentry as a log
+	// Log an error to STDERR which is also sent to MyTraceLight as a log
 	logger.Errorf("oh no!")
 
-	// Log a fatal error to STDERR, which sends a log to Sentry and terminates the application
+	// Log a fatal error to STDERR, which sends a log to MyTraceLight and terminates the application
 	logger.Fatalf("can't continue...")
 }

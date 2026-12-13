@@ -1,27 +1,27 @@
-package sentrysql
+package mytracelightsql
 
 import (
 	"context"
 	"database/sql/driver"
 	"errors"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
-// sentryConn wraps a driver.Conn.
-type sentryConn struct {
+// mytracelightConn wraps a driver.Conn.
+type mytracelightConn struct {
 	cfg  *config
 	conn driver.Conn
 	// activeTx points to the transaction currently open on this connection.
-	activeTx *sentryTx
+	activeTx *mytracelightTx
 }
 
 func newConn(c driver.Conn, cfg *config) driver.Conn {
-	return &sentryConn{conn: c, cfg: cfg}
+	return &mytracelightConn{conn: c, cfg: cfg}
 }
 
 // Ping implements driver.Pinger when the underlying connection does.
-func (c *sentryConn) Ping(ctx context.Context) error {
+func (c *mytracelightConn) Ping(ctx context.Context) error {
 	if p, ok := c.conn.(driver.Pinger); ok {
 		return p.Ping(ctx)
 	}
@@ -32,7 +32,7 @@ func (c *sentryConn) Ping(ctx context.Context) error {
 // driver.Queryer path.
 //
 // nolint: dupl // we don't want to use a helper for Query/Exec Context.
-func (c *sentryConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (rows driver.Rows, err error) {
+func (c *mytracelightConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (rows driver.Rows, err error) {
 	if qc, ok := c.conn.(driver.QueryerContext); ok {
 		span := startQuerySpan(ctx, c, c.cfg, opQuery, query)
 		defer func() { finishSpan(span, err) }()
@@ -60,7 +60,7 @@ func (c *sentryConn) QueryContext(ctx context.Context, query string, args []driv
 // driver.Execer path.
 //
 // nolint: dupl // we don't want to use a helper for Query/Exec Context.
-func (c *sentryConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (res driver.Result, err error) {
+func (c *mytracelightConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (res driver.Result, err error) {
 	if ec, ok := c.conn.(driver.ExecerContext); ok {
 		span := startQuerySpan(ctx, c, c.cfg, opExec, query)
 		defer func() { finishSpan(span, err) }()
@@ -86,7 +86,7 @@ func (c *sentryConn) ExecContext(ctx context.Context, query string, args []drive
 
 // PrepareContext implements driver.ConnPrepareContext with fallback to
 // Prepare when the underlying connection does not support it.
-func (c *sentryConn) PrepareContext(ctx context.Context, query string) (driver.Stmt, error) {
+func (c *mytracelightConn) PrepareContext(ctx context.Context, query string) (driver.Stmt, error) {
 	if cp, ok := c.conn.(driver.ConnPrepareContext); ok {
 		stmt, err := cp.PrepareContext(ctx, query)
 		if err != nil {
@@ -107,7 +107,7 @@ func (c *sentryConn) PrepareContext(ctx context.Context, query string) (driver.S
 }
 
 // Prepare implements driver.Conn.
-func (c *sentryConn) Prepare(query string) (driver.Stmt, error) {
+func (c *mytracelightConn) Prepare(query string) (driver.Stmt, error) {
 	stmt, err := c.conn.Prepare(query)
 	if err != nil {
 		return nil, err
@@ -116,10 +116,10 @@ func (c *sentryConn) Prepare(query string) (driver.Stmt, error) {
 }
 
 // Close implements driver.Conn.
-func (c *sentryConn) Close() error { return c.conn.Close() }
+func (c *mytracelightConn) Close() error { return c.conn.Close() }
 
 // Begin implements driver.Conn.
-func (c *sentryConn) Begin() (driver.Tx, error) {
+func (c *mytracelightConn) Begin() (driver.Tx, error) {
 	tx, err := c.conn.Begin() //nolint:staticcheck // required by driver.Conn; BeginTx covers the modern path.
 	if err != nil {
 		return nil, err
@@ -130,7 +130,7 @@ func (c *sentryConn) Begin() (driver.Tx, error) {
 }
 
 // BeginTx implements driver.ConnBeginTx with fallback to Begin.
-func (c *sentryConn) BeginTx(ctx context.Context, opts driver.TxOptions) (driver.Tx, error) {
+func (c *mytracelightConn) BeginTx(ctx context.Context, opts driver.TxOptions) (driver.Tx, error) {
 	var (
 		tx  driver.Tx
 		err error
@@ -145,7 +145,7 @@ func (c *sentryConn) BeginTx(ctx context.Context, opts driver.TxOptions) (driver
 		// Mirror stdlib ctxDriverBegin: reject non-default TxOptions that can't be
 		// expressed through the legacy Begin().
 		if opts.Isolation != 0 || opts.ReadOnly {
-			return nil, errors.New("sentrysql: driver does not support non-default TxOptions")
+			return nil, errors.New("mytracelightsql: driver does not support non-default TxOptions")
 		}
 		tx, err = c.conn.Begin() //nolint:staticcheck // required for legacy BeginTx fallback.
 		if err != nil {
@@ -164,7 +164,7 @@ func (c *sentryConn) BeginTx(ctx context.Context, opts driver.TxOptions) (driver
 }
 
 // ResetSession implements driver.SessionResetter.
-func (c *sentryConn) ResetSession(ctx context.Context) error {
+func (c *mytracelightConn) ResetSession(ctx context.Context) error {
 	if r, ok := c.conn.(driver.SessionResetter); ok {
 		return r.ResetSession(ctx)
 	}
@@ -172,7 +172,7 @@ func (c *sentryConn) ResetSession(ctx context.Context) error {
 }
 
 // IsValid implements driver.Validator.
-func (c *sentryConn) IsValid() bool {
+func (c *mytracelightConn) IsValid() bool {
 	if v, ok := c.conn.(driver.Validator); ok {
 		return v.IsValid()
 	}
@@ -182,7 +182,7 @@ func (c *sentryConn) IsValid() bool {
 // CheckNamedValue implements driver.NamedValueChecker when the underlying
 // connection supports it; otherwise it returns driver.ErrSkip so the standard
 // library falls back to default value conversion.
-func (c *sentryConn) CheckNamedValue(nv *driver.NamedValue) error {
+func (c *mytracelightConn) CheckNamedValue(nv *driver.NamedValue) error {
 	if ch, ok := c.conn.(driver.NamedValueChecker); ok {
 		return ch.CheckNamedValue(nv)
 	}
@@ -190,12 +190,12 @@ func (c *sentryConn) CheckNamedValue(nv *driver.NamedValue) error {
 }
 
 // Raw returns the underlying driver connection. Useful for type-assertions.
-func (c *sentryConn) Raw() driver.Conn {
+func (c *mytracelightConn) Raw() driver.Conn {
 	return c.conn
 }
 
 // txSpanOrNil returns the span of the transaction currently open on the connection.
-func (c *sentryConn) txSpanOrNil() *sentry.Span {
+func (c *mytracelightConn) txSpanOrNil() *mytracelight.Span {
 	return c.activeTx.spanOrNil()
 }
 

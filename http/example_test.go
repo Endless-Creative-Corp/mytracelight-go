@@ -1,36 +1,36 @@
 // nolint // Don't lint example code.
-package sentryhttp_test
+package mytracelighthttp_test
 
 import (
 	"net/http"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	sentryhttp "github.com/getsentry/sentry-go/http"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelighthttp "github.com/enrichoalkalas01/mytracelight-go/http"
 )
 
 // For a longer and executable example, see
-// https://github.com/getsentry/sentry-go/tree/master/_examples/http.
+// https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/http.
 func Example() {
-	// Initialize the Sentry SDK once in the main function.
-	// sentry.Init(...)
+	// Initialize the MyTraceLight SDK once in the main function.
+	// mytracelight.Init(...)
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		// Use GetHubFromContext to get a hub associated with the current
 		// request. Hubs provide data isolation, such that tags, breadcrumbs
 		// and other attributes are never mixed up across requests.
-		hub := sentry.GetHubFromContext(r.Context())
+		hub := mytracelight.GetHubFromContext(r.Context())
 		_, err := http.Get("example.com")
 		if err != nil {
 			hub.CaptureException(err)
 		}
 	})
 
-	// Wrap the default mux with Sentry to capture panics and report errors.
+	// Wrap the default mux with MyTraceLight to capture panics and report errors.
 	//
 	// Alternatively, you can also wrap individual handlers if you need to use
 	// different options for different parts of your app.
-	handler := sentryhttp.New(sentryhttp.Options{}).Handle(http.DefaultServeMux)
+	handler := mytracelighthttp.New(mytracelighthttp.Options{}).Handle(http.DefaultServeMux)
 
 	server := http.Server{
 		Addr:              ":0",

@@ -5,11 +5,11 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/internal/sentrytest"
-	sentrylogrus "github.com/getsentry/sentry-go/logrus"
-	sentryslog "github.com/getsentry/sentry-go/slog"
-	sentryzap "github.com/getsentry/sentry-go/zap"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/mytracelighttest"
+	mytracelightlogrus "github.com/enrichoalkalas01/mytracelight-go/logrus"
+	mytracelightslog "github.com/enrichoalkalas01/mytracelight-go/slog"
+	mytracelightzap "github.com/enrichoalkalas01/mytracelight-go/zap"
 	"github.com/sirupsen/logrus"
 	"go.uber.org/zap"
 )
@@ -18,11 +18,11 @@ type noopContextKey struct{}
 
 func TestLogrusLogHookLinksOTelTrace(t *testing.T) {
 	t.Parallel()
-	sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+	mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 		otelCtx, traceID, spanID := fixedOTelContext()
 
 		logger := logrus.New()
-		logger.AddHook(sentrylogrus.NewLogHookFromClient([]logrus.Level{logrus.InfoLevel}, f.Client))
+		logger.AddHook(mytracelightlogrus.NewLogHookFromClient([]logrus.Level{logrus.InfoLevel}, f.Client))
 		logger.WithContext(context.WithValue(otelCtx, noopContextKey{}, "noop")).Info("logrus linked log")
 
 		f.Flush()
@@ -32,14 +32,14 @@ func TestLogrusLogHookLinksOTelTrace(t *testing.T) {
 
 func TestSlogLinksOTelTrace(t *testing.T) {
 	t.Parallel()
-	sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+	mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 		otelCtx, traceID, spanID := fixedOTelContext()
 
 		baseCtx := context.Background()
-		baseCtx = sentry.SetHubOnContext(baseCtx, f.Hub)
-		handler := sentryslog.Option{}.NewSentryHandler(baseCtx)
+		baseCtx = mytracelight.SetHubOnContext(baseCtx, f.Hub)
+		handler := mytracelightslog.Option{}.NewMyTraceLightHandler(baseCtx)
 		logger := slog.New(handler)
-		logger.InfoContext(sentry.SetHubOnContext(otelCtx, f.Hub), "slog linked log")
+		logger.InfoContext(mytracelight.SetHubOnContext(otelCtx, f.Hub), "slog linked log")
 
 		f.Flush()
 		requireLinked(t, f.Events(), linkedLogEvent(traceID, spanID, "slog linked log"))
@@ -48,10 +48,10 @@ func TestSlogLinksOTelTrace(t *testing.T) {
 
 func TestZapLinksOTelTrace(t *testing.T) {
 	t.Parallel()
-	sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+	mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 		otelCtx, traceID, spanID := fixedOTelContext()
 
-		logger := zap.New(sentryzap.NewSentryCore(sentry.SetHubOnContext(otelCtx, f.Hub), sentryzap.Option{}))
+		logger := zap.New(mytracelightzap.NewMyTraceLightCore(mytracelight.SetHubOnContext(otelCtx, f.Hub), mytracelightzap.Option{}))
 		logger.Info("zap linked log")
 
 		f.Flush()

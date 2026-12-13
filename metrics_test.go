@@ -1,12 +1,12 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/stretchr/testify/assert"
@@ -23,7 +23,7 @@ func setupMetricsTest() (context.Context, *MockTransport) {
 		ServerName:    "test-server",
 		EnableTracing: true,
 	})
-	mockClient.sdkIdentifier = "sentry.go"
+	mockClient.sdkIdentifier = "mytracelight.go"
 	mockClient.sdkVersion = "0.10.0"
 	hub := CurrentHub().Clone()
 	hub.BindClient(mockClient)
@@ -33,12 +33,12 @@ func setupMetricsTest() (context.Context, *MockTransport) {
 	return ctx, mockTransport
 }
 
-func Test_sentryMeter_Methods(t *testing.T) {
+func Test_mytracelightMeter_Methods(t *testing.T) {
 	attrs := map[string]attribute.Value{
 		"sentry.release":        attribute.StringValue("v1.2.3"),
 		"sentry.environment":    attribute.StringValue("testing"),
 		"sentry.server.address": attribute.StringValue("test-server"),
-		"sentry.sdk.name":       attribute.StringValue("sentry.go"),
+		"sentry.sdk.name":       attribute.StringValue("mytracelight.go"),
 		"sentry.sdk.version":    attribute.StringValue("0.10.0"),
 	}
 
@@ -305,7 +305,7 @@ func Test_batchMeter_FlushWithContext(t *testing.T) {
 	}
 }
 
-func Test_sentryMeter_BeforeSendMetric(t *testing.T) {
+func Test_mytracelightMeter_BeforeSendMetric(t *testing.T) {
 	ctx := context.Background()
 	mockTransport := &MockTransport{}
 	mockClient, _ := NewClient(ClientOptions{
@@ -319,7 +319,7 @@ func Test_sentryMeter_BeforeSendMetric(t *testing.T) {
 			return nil
 		},
 	})
-	mockClient.sdkIdentifier = "sentry.go"
+	mockClient.sdkIdentifier = "mytracelight.go"
 	mockClient.sdkVersion = "0.10.0"
 	hub := CurrentHub().Clone()
 	hub.BindClient(mockClient)
@@ -438,7 +438,7 @@ func Test_batchMeter_Shutdown(t *testing.T) {
 	}
 }
 
-func Test_sentryMeter_TracePropagationWithTransaction(t *testing.T) {
+func Test_mytracelightMeter_TracePropagationWithTransaction(t *testing.T) {
 	ctx, mockTransport := setupMetricsTest()
 
 	// Start a new transaction
@@ -472,7 +472,7 @@ func Test_sentryMeter_TracePropagationWithTransaction(t *testing.T) {
 	}
 }
 
-func Test_sentryMeter_UserAttributes(t *testing.T) {
+func Test_mytracelightMeter_UserAttributes(t *testing.T) {
 	ctx := context.Background()
 	mockTransport := &MockTransport{}
 	mockClient, _ := NewClient(ClientOptions{
@@ -483,7 +483,7 @@ func Test_sentryMeter_UserAttributes(t *testing.T) {
 		ServerName:    "test-server",
 		EnableTracing: true,
 	})
-	mockClient.sdkIdentifier = "sentry.go"
+	mockClient.sdkIdentifier = "mytracelight.go"
 	mockClient.sdkVersion = "0.10.0"
 	hub := CurrentHub().Clone()
 	hub.BindClient(mockClient)
@@ -533,7 +533,7 @@ func Test_sentryMeter_UserAttributes(t *testing.T) {
 	}
 }
 
-func Test_sentryMeter_SetAttributes(t *testing.T) {
+func Test_mytracelightMeter_SetAttributes(t *testing.T) {
 	ctx, mockTransport := setupMetricsTest()
 	meter := NewMeter(ctx)
 	meter.SetAttributes(
@@ -565,7 +565,7 @@ func Test_sentryMeter_SetAttributes(t *testing.T) {
 	assertEqual(t, attrs["key.bool"].AsBool(), true)
 }
 
-func Test_sentryMeter_SetAttributes_Persistence(t *testing.T) {
+func Test_mytracelightMeter_SetAttributes_Persistence(t *testing.T) {
 	ctx, mockTransport := setupMetricsTest()
 	meter := NewMeter(ctx)
 	meter.SetAttributes(attribute.Int("int", 42))
@@ -587,7 +587,7 @@ func Test_sentryMeter_SetAttributes_Persistence(t *testing.T) {
 	assertEqual(t, event.Metrics[1].Attributes["string"].AsString(), "some str")
 }
 
-func Test_sentryMeter_AttributePrecedence(t *testing.T) {
+func Test_mytracelightMeter_AttributePrecedence(t *testing.T) {
 	ctx, mockTransport := setupMetricsTest()
 	hub := GetHubFromContext(ctx)
 
@@ -647,7 +647,7 @@ func Test_sentryMeter_AttributePrecedence(t *testing.T) {
 	}
 }
 
-func Test_sentryMeter_EmptyName(t *testing.T) {
+func Test_mytracelightMeter_EmptyName(t *testing.T) {
 	ctx, mockTransport := setupMetricsTest()
 	meter := NewMeter(ctx)
 
@@ -679,7 +679,7 @@ func Test_noopMeter_Methods(t *testing.T) {
 	}
 }
 
-func Test_sentryMeter_WithScopeOverride(t *testing.T) {
+func Test_mytracelightMeter_WithScopeOverride(t *testing.T) {
 	ctx, mockTransport := setupMetricsTest()
 	meter := NewMeter(ctx)
 
@@ -718,7 +718,7 @@ func Test_sentryMeter_WithScopeOverride(t *testing.T) {
 	}
 }
 
-func TestSentryMeter_ScopeSetAttributesNoLeak(t *testing.T) {
+func TestMyTraceLightMeter_ScopeSetAttributesNoLeak(t *testing.T) {
 	ctx, mockTransport := setupMetricsTest()
 
 	clonedHub := GetHubFromContext(ctx).Clone()

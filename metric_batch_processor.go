@@ -1,10 +1,10 @@
-package sentry
+package mytracelight
 
 import (
 	"time"
 )
 
-// metricBatchProcessor batches metrics and sends them to Sentry.
+// metricBatchProcessor batches metrics and sends them to MyTraceLight.
 type metricBatchProcessor struct {
 	*batchProcessor[Metric]
 }

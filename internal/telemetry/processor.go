@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/report"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/report"
 )
 
 // Processor is the top-level object that wraps the scheduler and buffers.

@@ -1,17 +1,17 @@
-package sentryotel
+package mytracelightotel
 
 import (
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/otel/internal/common"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/otel/internal/common"
 )
 
 type integration struct{}
 
-// NewOtelIntegration registers OpenTelemetry linking with Sentry.
+// NewOtelIntegration registers OpenTelemetry linking with MyTraceLight.
 //
-// It links captured Sentry errors, logs, and metrics to the active
+// It links captured MyTraceLight errors, logs, and metrics to the active
 // OpenTelemetry trace when a context carrying an active OTel span is used.
-func NewOtelIntegration() sentry.Integration {
+func NewOtelIntegration() mytracelight.Integration {
 	return integration{}
 }
 
@@ -19,6 +19,6 @@ func (integration) Name() string {
 	return "OTel"
 }
 
-func (integration) SetupOnce(client *sentry.Client) {
+func (integration) SetupOnce(client *mytracelight.Client) {
 	client.SetExternalContextTraceResolver(common.ResolveTraceContext)
 }

@@ -1,11 +1,11 @@
-package sentrysql
+package mytracelightsql
 
 import (
 	"context"
 	"database/sql/driver"
 	"errors"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 const (
@@ -16,7 +16,7 @@ const (
 
 // startQuerySpan creates a child span for a SQL operation only
 // when a parent span exists in the passed ctx.
-func startQuerySpan(ctx context.Context, conn *sentryConn, cfg *config, op, query string) *sentry.Span {
+func startQuerySpan(ctx context.Context, conn *mytracelightConn, cfg *config, op, query string) *mytracelight.Span {
 	description := query
 	if cfg != nil {
 		description = cfg.obfuscateQuery(query)
@@ -37,33 +37,33 @@ func startQuerySpan(ctx context.Context, conn *sentryConn, cfg *config, op, quer
 	return span
 }
 
-func startTxSpan(ctx context.Context, cfg *config) *sentry.Span {
-	return startSpan(ctx, cfg, sentry.SpanFromContext(ctx), opTransaction, "transaction")
+func startTxSpan(ctx context.Context, cfg *config) *mytracelight.Span {
+	return startSpan(ctx, cfg, mytracelight.SpanFromContext(ctx), opTransaction, "transaction")
 }
 
-func startSpan(ctx context.Context, cfg *config, parent *sentry.Span, op, description string) *sentry.Span {
+func startSpan(ctx context.Context, cfg *config, parent *mytracelight.Span, op, description string) *mytracelight.Span {
 	if parent == nil {
 		return nil
 	}
 
 	span := parent.StartChild(op,
-		sentry.WithDescription(description),
-		sentry.WithSpanOrigin(SpanOrigin),
+		mytracelight.WithDescription(description),
+		mytracelight.WithSpanOrigin(SpanOrigin),
 	)
 	setSQLData(ctx, span, cfg)
 	return span
 }
 
-func spanParent(ctx context.Context, conn *sentryConn) *sentry.Span {
+func spanParent(ctx context.Context, conn *mytracelightConn) *mytracelight.Span {
 	if conn != nil {
 		if txSpan := conn.txSpanOrNil(); txSpan != nil {
 			return txSpan
 		}
 	}
-	return sentry.SpanFromContext(ctx)
+	return mytracelight.SpanFromContext(ctx)
 }
 
-func setSQLData(_ context.Context, span *sentry.Span, cfg *config) {
+func setSQLData(_ context.Context, span *mytracelight.Span, cfg *config) {
 	if span == nil || cfg == nil {
 		return
 	}
@@ -93,7 +93,7 @@ func setSQLData(_ context.Context, span *sentry.Span, cfg *config) {
 	}
 }
 
-func finishSpan(span *sentry.Span, err error) {
+func finishSpan(span *mytracelight.Span, err error) {
 	// driver.ErrSkip instructs the driver to fallback to the next available method. In these cases
 	// we get two or more spans for the same transaction, so to avoid duplication we don't finish
 	// these spans. Currently this works because the spanRecorder skips unfinished spans and doesn't add
@@ -102,9 +102,9 @@ func finishSpan(span *sentry.Span, err error) {
 		return
 	}
 	if err != nil {
-		span.Status = sentry.SpanStatusInternalError
+		span.Status = mytracelight.SpanStatusInternalError
 	} else {
-		span.Status = sentry.SpanStatusOK
+		span.Status = mytracelight.SpanStatusOK
 	}
 	span.Finish()
 }

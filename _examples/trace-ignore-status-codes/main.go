@@ -6,13 +6,13 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	sentryhttp "github.com/getsentry/sentry-go/http"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelighthttp "github.com/enrichoalkalas01/mytracelight-go/http"
 )
 
 func main() {
-	// Initialize Sentry with TraceIgnoreStatusCodes configuration
-	err := sentry.Init(sentry.ClientOptions{
+	// Initialize MyTraceLight with TraceIgnoreStatusCodes configuration
+	err := mytracelight.Init(mytracelight.ClientOptions{
 		Dsn:              "", // Replace with your DSN
 		Debug:            true,
 		EnableTracing:    true,
@@ -22,18 +22,18 @@ func main() {
 		TraceIgnoreStatusCodes: [][]int{{404}, {500, 599}}, // Ignore 404 and server errors 500-599
 	})
 	if err != nil {
-		log.Fatalf("sentry.Init: %s", err)
+		log.Fatalf("mytracelight.Init: %s", err)
 	}
 
-	defer sentry.Flush(2 * time.Second)
+	defer mytracelight.Flush(2 * time.Second)
 
-	// Create a Sentry-instrumented HTTP handler
-	sentryHandler := sentryhttp.New(sentryhttp.Options{})
+	// Create a MyTraceLight-instrumented HTTP handler
+	mytracelightHandler := mytracelighthttp.New(mytracelighthttp.Options{})
 
-	http.HandleFunc("/", sentryHandler.HandleFunc(homeHandler))
-	http.HandleFunc("/users/", sentryHandler.HandleFunc(usersHandler))
-	http.HandleFunc("/forbidden", sentryHandler.HandleFunc(forbiddenHandler))
-	http.HandleFunc("/error", sentryHandler.HandleFunc(errorHandler))
+	http.HandleFunc("/", mytracelightHandler.HandleFunc(homeHandler))
+	http.HandleFunc("/users/", mytracelightHandler.HandleFunc(usersHandler))
+	http.HandleFunc("/forbidden", mytracelightHandler.HandleFunc(forbiddenHandler))
+	http.HandleFunc("/error", mytracelightHandler.HandleFunc(errorHandler))
 
 	fmt.Println("Server starting on :8080")
 	fmt.Println("Try these endpoints:")
@@ -53,7 +53,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if span := sentry.SpanFromContext(r.Context()); span != nil {
+	if span := mytracelight.SpanFromContext(r.Context()); span != nil {
 		span.SetTag("endpoint", "home")
 		span.SetData("custom_data", "This is the home page")
 	}
@@ -63,7 +63,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func usersHandler(w http.ResponseWriter, r *http.Request) {
-	if span := sentry.SpanFromContext(r.Context()); span != nil {
+	if span := mytracelight.SpanFromContext(r.Context()); span != nil {
 		span.SetTag("endpoint", "users")
 		span.SetData("user_id", r.URL.Path[7:])
 	}
@@ -73,7 +73,7 @@ func usersHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func forbiddenHandler(w http.ResponseWriter, r *http.Request) {
-	if span := sentry.SpanFromContext(r.Context()); span != nil {
+	if span := mytracelight.SpanFromContext(r.Context()); span != nil {
 		span.SetTag("endpoint", "forbidden")
 		span.SetData("reason", "Access denied")
 	}
@@ -83,7 +83,7 @@ func forbiddenHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func errorHandler(w http.ResponseWriter, r *http.Request) {
-	if span := sentry.SpanFromContext(r.Context()); span != nil {
+	if span := mytracelight.SpanFromContext(r.Context()); span != nil {
 		span.SetTag("endpoint", "error")
 		span.SetData("error_type", "simulated_server_error")
 	}

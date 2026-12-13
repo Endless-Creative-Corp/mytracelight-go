@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"net/http"
@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 )
 
@@ -680,7 +680,7 @@ func TestApplyToEventUsingEmptyEvent(t *testing.T) {
 
 func TestApplyToEventUsesClientPIISettingsForRequest(t *testing.T) {
 	previousClient := currentHub.Client()
-	currentClient, err := NewClient(ClientOptions{Dsn: "https://key@sentry.io/1", SendDefaultPII: true})
+	currentClient, err := NewClient(ClientOptions{Dsn: "https://key@mytracelight.my.id/1", SendDefaultPII: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -695,7 +695,7 @@ func TestApplyToEventUsesClientPIISettingsForRequest(t *testing.T) {
 	scope.SetRequest(request)
 
 	requestClient, err := NewClient(ClientOptions{
-		Dsn: "https://key@sentry.io/1",
+		Dsn: "https://key@mytracelight.my.id/1",
 		DataCollection: &DataCollection{
 			UserInfo: Set(false),
 		},
@@ -729,7 +729,7 @@ func TestApplyToEventUsesClientPIISettingsForRequest(t *testing.T) {
 
 func TestApplyToEventUsesExplicitDataCollectionForRequest(t *testing.T) {
 	client, err := NewClient(ClientOptions{
-		Dsn: "https://key@sentry.io/1",
+		Dsn: "https://key@mytracelight.my.id/1",
 		DataCollection: &DataCollection{
 			UserInfo: Set(false),
 		},
@@ -785,7 +785,7 @@ func TestApplyToEventHTTPBodyCollection(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			client, err := NewClient(ClientOptions{
-				Dsn:            "https://key@sentry.io/1",
+				Dsn:            "https://key@mytracelight.my.id/1",
 				DataCollection: &DataCollection{HTTPBodies: tt.bodies},
 			})
 			if err != nil {

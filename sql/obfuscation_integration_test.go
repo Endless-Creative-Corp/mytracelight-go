@@ -1,4 +1,4 @@
-package sentrysql
+package mytracelightsql
 
 import (
 	"testing"

@@ -1,5 +1,5 @@
 // Package fakedriver is a minimal in-memory database/sql driver used by the
-// sentrysql tests. It provides three distinct driver shapes:
+// mytracelightsql tests. It provides three distinct driver shapes:
 //
 //   - CtxDriver: implements driver.Driver and driver.DriverContext; connections
 //     satisfy ExecerContext, QueryerContext, ConnPrepareContext, ConnBeginTx,
@@ -107,7 +107,7 @@ func (d *SkipDriver) Open(_ string) (driver.Conn, error) {
 // CtxConnector is an exported connector wrapper backed by a CtxDriver. Unlike
 // the internal ctxConnector returned by CtxDriver.OpenConnector, this one
 // implements io.Closer with an observable close counter so tests can verify
-// that the sentrysql wrapper propagates DB.Close through to inner connectors.
+// that the mytracelightsql wrapper propagates DB.Close through to inner connectors.
 type CtxConnector struct {
 	drv   *CtxDriver
 	count atomic.Int32
@@ -130,7 +130,7 @@ func (c *CtxConnector) Close() error { c.count.Add(1); return nil }
 func (c *CtxConnector) CloseCount() int { return int(c.count.Load()) }
 
 // LegacyConnector wraps a LegacyDriver as a driver.Connector so tests can
-// exercise the sentrysql wrapper's behavior when a connector's Driver() does
+// exercise the mytracelightsql wrapper's behavior when a connector's Driver() does
 // not implement driver.DriverContext. It does not implement io.Closer.
 type LegacyConnector struct {
 	drv *LegacyDriver

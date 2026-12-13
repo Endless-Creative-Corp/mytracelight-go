@@ -308,7 +308,7 @@ func (t Type) String() string {
 const arrayType = "array"
 
 // mapTypesToStr is a map from attribute.Type to the primitive types the server understands.
-// https://develop.sentry.dev/sdk/foundations/data-model/attributes/#primitive-types
+// https://docs.mytracelight.my.id/develop/sdk/foundations/data-model/attributes/#primitive-types
 var mapTypesToStr = map[Type]string{
 	INVALID:      "",
 	BOOL:         "boolean",

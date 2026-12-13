@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"runtime/debug"
@@ -29,9 +29,9 @@ func TestFileExistsReturnsFalseForNonExistingFiles(t *testing.T) {
 	assertEqual(t, fileExists(("util_nope_test.go")), false)
 }
 
-func TestDefaultReleaseSentryReleaseEnvvar(t *testing.T) {
+func TestDefaultReleaseMyTraceLightReleaseEnvvar(t *testing.T) {
 	releaseVersion := "1.2.3"
-	t.Setenv("SENTRY_RELEASE", releaseVersion)
+	t.Setenv("MYTRACELIGHT_RELEASE", releaseVersion)
 
 	assertEqual(t, defaultRelease(), releaseVersion)
 }
@@ -50,10 +50,10 @@ func TestDefaultReleaseHerokuBuildCommitPrecedenceOverSlugCommit(t *testing.T) {
 	assertEqual(t, defaultRelease(), "new-build-value")
 }
 
-func TestDefaultReleaseSentryReleaseEnvvarPrecedence(t *testing.T) {
+func TestDefaultReleaseMyTraceLightReleaseEnvvarPrecedence(t *testing.T) {
 	releaseVersion := "1.2.3"
 	t.Setenv("SOURCE_VERSION", "3.2.1")
-	t.Setenv("SENTRY_RELEASE", releaseVersion)
+	t.Setenv("MYTRACELIGHT_RELEASE", releaseVersion)
 
 	assertEqual(t, defaultRelease(), releaseVersion)
 }
@@ -68,10 +68,10 @@ func TestRevisionFromBuildInfo(t *testing.T) {
 		},
 		Deps: []*debug.Module{
 			{
-				Path:    "github.com/getsentry/sentry-go",
+				Path:    "github.com/enrichoalkalas01/mytracelight-go",
 				Version: "v0.23.1",
 				Replace: &debug.Module{
-					Path: "pkg/sentry",
+					Path: "pkg/mytracelight",
 				},
 			},
 		},
@@ -94,10 +94,10 @@ func TestRevisionFromBuildInfoNoVcsInformation(t *testing.T) {
 		},
 		Deps: []*debug.Module{
 			{
-				Path:    "github.com/getsentry/sentry-go",
+				Path:    "github.com/enrichoalkalas01/mytracelight-go",
 				Version: "v0.23.1",
 				Replace: &debug.Module{
-					Path: "pkg/sentry",
+					Path: "pkg/mytracelight",
 				},
 			},
 		},

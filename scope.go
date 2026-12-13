@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
@@ -8,11 +8,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	"github.com/getsentry/sentry-go/internal/httputils"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/report"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/httputils"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/report"
 )
 
 // Scope holds contextual data for the current scope.
@@ -366,7 +366,7 @@ func (scope *Scope) ApplyToEvent(event *Event, hint *EventHint, client *Client) 
 				// transactions, otherwise it breaks the
 				// transaction event representation.
 				// For error events, the trace context is used
-				// to link errors and traces/spans in Sentry.
+				// to link errors and traces/spans in MyTraceLight.
 				continue
 			}
 
@@ -434,7 +434,7 @@ func (scope *Scope) ApplyToEvent(event *Event, hint *EventHint, client *Client) 
 		event.Request = newRequest(scope.request, client)
 		// NOTE: The SDK does not attempt to send partial request body data.
 		//
-		// The reason being that Sentry's ingest pipeline and UI are optimized
+		// The reason being that MyTraceLight's ingest pipeline and UI are optimized
 		// to show structured data. Additionally, tooling around PII scrubbing
 		// relies on structured data; truncated request bodies would create
 		// invalid payloads that are more prone to leaking PII data.

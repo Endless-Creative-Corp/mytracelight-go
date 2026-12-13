@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"encoding/json"
@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	"github.com/getsentry/sentry-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
 	exec "golang.org/x/sys/execabs"
 )
 
@@ -40,7 +40,7 @@ func prettyPrint(data interface{}) {
 func defaultRelease() (release string) {
 	// Return first non-empty environment variable known to hold release info, if any.
 	envs := []string{
-		"SENTRY_RELEASE",
+		"MYTRACELIGHT_RELEASE",
 		"HEROKU_BUILD_COMMIT",
 		"HEROKU_SLUG_COMMIT", // Deprecated, kept for backwards compatibility
 		"SOURCE_VERSION",
@@ -91,8 +91,8 @@ func defaultRelease() (release string) {
 		}
 	}
 
-	debuglog.Print("Some Sentry features will not be available. See https://docs.sentry.io/product/releases/.")
-	debuglog.Print("To stop seeing this message, pass a Release to sentry.Init or set the SENTRY_RELEASE environment variable.")
+	debuglog.Print("Some MyTraceLight features will not be available. See https://docs.mytracelight.my.id/product/releases/.")
+	debuglog.Print("To stop seeing this message, pass a Release to mytracelight.Init or set the MYTRACELIGHT_RELEASE environment variable.")
 	return ""
 }
 

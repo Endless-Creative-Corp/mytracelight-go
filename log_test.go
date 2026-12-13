@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"bytes"
@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/stretchr/testify/assert"
@@ -41,7 +41,7 @@ func setupMockTransport() (context.Context, *MockTransport) {
 		ServerName:    "test-server",
 		EnableTracing: true,
 	})
-	mockClient.sdkIdentifier = "sentry.go"
+	mockClient.sdkIdentifier = "mytracelight.go"
 	mockClient.sdkVersion = "0.10.0"
 	hub := CurrentHub().Clone()
 	hub.BindClient(mockClient)
@@ -51,12 +51,12 @@ func setupMockTransport() (context.Context, *MockTransport) {
 	return ctx, mockTransport
 }
 
-func Test_sentryLogger_MethodsWithFormat(t *testing.T) {
+func Test_mytracelightLogger_MethodsWithFormat(t *testing.T) {
 	attrs := map[string]attribute.Value{
 		"sentry.release":              attribute.StringValue("v1.2.3"),
 		"sentry.environment":          attribute.StringValue("testing"),
 		"sentry.server.address":       attribute.StringValue("test-server"),
-		"sentry.sdk.name":             attribute.StringValue("sentry.go"),
+		"sentry.sdk.name":             attribute.StringValue("mytracelight.go"),
 		"sentry.sdk.version":          attribute.StringValue("0.10.0"),
 		"sentry.message.template":     attribute.StringValue("param matching: %v and %v"),
 		"sentry.message.parameters.0": attribute.StringValue("param1"),
@@ -212,12 +212,12 @@ func Test_sentryLogger_MethodsWithFormat(t *testing.T) {
 	}
 }
 
-func Test_sentryLogger_MethodsWithoutFormat(t *testing.T) {
+func Test_mytracelightLogger_MethodsWithoutFormat(t *testing.T) {
 	attrs := map[string]attribute.Value{
 		"sentry.release":        attribute.StringValue("v1.2.3"),
 		"sentry.environment":    attribute.StringValue("testing"),
 		"sentry.server.address": attribute.StringValue("test-server"),
-		"sentry.sdk.name":       attribute.StringValue("sentry.go"),
+		"sentry.sdk.name":       attribute.StringValue("mytracelight.go"),
 		"sentry.sdk.version":    attribute.StringValue("0.10.0"),
 	}
 
@@ -357,7 +357,7 @@ func Test_sentryLogger_MethodsWithoutFormat(t *testing.T) {
 	}
 }
 
-func Test_sentryLogger_Panic(t *testing.T) {
+func Test_mytracelightLogger_Panic(t *testing.T) {
 	t.Run("logger.Panic", func(t *testing.T) {
 		defer func() {
 			if r := recover(); r == nil {
@@ -385,13 +385,13 @@ func Test_sentryLogger_Panic(t *testing.T) {
 	})
 }
 
-func Test_sentryLogger_Write(t *testing.T) {
+func Test_mytracelightLogger_Write(t *testing.T) {
 	msg := []byte("message from writer\n")
 	attrs := map[string]attribute.Value{
 		"sentry.release":        attribute.StringValue("v1.2.3"),
 		"sentry.environment":    attribute.StringValue("testing"),
 		"sentry.server.address": attribute.StringValue("test-server"),
-		"sentry.sdk.name":       attribute.StringValue("sentry.go"),
+		"sentry.sdk.name":       attribute.StringValue("mytracelight.go"),
 		"sentry.sdk.version":    attribute.StringValue("0.10.0"),
 	}
 	wantLogs := []Log{
@@ -432,7 +432,7 @@ func Test_sentryLogger_Write(t *testing.T) {
 	}
 }
 
-func Test_sentryLogger_EmitPreservesLiteralPercent(t *testing.T) {
+func Test_mytracelightLogger_EmitPreservesLiteralPercent(t *testing.T) {
 	tests := []struct {
 		name     string
 		logFunc  func(t *testing.T, ctx context.Context, l Logger)
@@ -492,7 +492,7 @@ func Test_sentryLogger_EmitPreservesLiteralPercent(t *testing.T) {
 	}
 }
 
-func Test_sentryLogger_FlushAttributesAfterSend(t *testing.T) {
+func Test_mytracelightLogger_FlushAttributesAfterSend(t *testing.T) {
 	msg := []byte("something")
 	ctx, mockTransport := setupMockTransport()
 	l := NewLogger(ctx)
@@ -515,7 +515,7 @@ func Test_sentryLogger_FlushAttributesAfterSend(t *testing.T) {
 	assertEqual(t, event.Logs[1].Attributes["string"].AsString(), "some str")
 }
 
-func TestSentryLogger_LogEntryAttributes(t *testing.T) {
+func TestMyTraceLightLogger_LogEntryAttributes(t *testing.T) {
 	msg := []byte("something")
 	ctx, mockTransport := setupMockTransport()
 	l := NewLogger(ctx)
@@ -549,7 +549,7 @@ func TestSentryLogger_LogEntryAttributes(t *testing.T) {
 	assertEqual(t, event.Logs[0].Attributes["key.stringslice"].AsStringSlice(), []string{"s1", "s2"})
 }
 
-func Test_sentryLogger_AttributePrecedence(t *testing.T) {
+func Test_mytracelightLogger_AttributePrecedence(t *testing.T) {
 	ctx, mockTransport := setupMockTransport()
 	hub := GetHubFromContext(ctx)
 
@@ -724,7 +724,7 @@ func Test_batchLogger_Shutdown(t *testing.T) {
 	}
 }
 
-func Test_sentryLogger_BeforeSendLog(t *testing.T) {
+func Test_mytracelightLogger_BeforeSendLog(t *testing.T) {
 	ctx := context.Background()
 	mockTransport := &MockTransport{}
 	mockClient, _ := NewClient(ClientOptions{
@@ -738,7 +738,7 @@ func Test_sentryLogger_BeforeSendLog(t *testing.T) {
 			return nil
 		},
 	})
-	mockClient.sdkIdentifier = "sentry.go"
+	mockClient.sdkIdentifier = "mytracelight.go"
 	mockClient.sdkVersion = "0.10.0"
 	hub := CurrentHub()
 	hub.BindClient(mockClient)
@@ -771,7 +771,7 @@ func Test_Logger_ExceedBatchSize(t *testing.T) {
 	}
 }
 
-func Test_sentryLogger_TracePropagationWithTransaction(t *testing.T) {
+func Test_mytracelightLogger_TracePropagationWithTransaction(t *testing.T) {
 	ctx, mockTransport := setupMockTransport()
 
 	// Start a new transaction
@@ -805,7 +805,7 @@ func Test_sentryLogger_TracePropagationWithTransaction(t *testing.T) {
 	}
 }
 
-func TestSentryLogger_DebugLogging(t *testing.T) {
+func TestMyTraceLightLogger_DebugLogging(t *testing.T) {
 	tests := []struct {
 		name    string
 		message string
@@ -842,7 +842,7 @@ func TestSentryLogger_DebugLogging(t *testing.T) {
 	}
 }
 
-func Test_sentryLogger_UserAttributes(t *testing.T) {
+func Test_mytracelightLogger_UserAttributes(t *testing.T) {
 	ctx := context.Background()
 	mockTransport := &MockTransport{}
 	mockClient, _ := NewClient(ClientOptions{
@@ -853,7 +853,7 @@ func Test_sentryLogger_UserAttributes(t *testing.T) {
 		ServerName:    "test-server",
 		EnableTracing: true,
 	})
-	mockClient.sdkIdentifier = "sentry.go"
+	mockClient.sdkIdentifier = "mytracelight.go"
 	mockClient.sdkVersion = "0.10.0"
 	hub := CurrentHub().Clone()
 	hub.BindClient(mockClient)
@@ -903,7 +903,7 @@ func Test_sentryLogger_UserAttributes(t *testing.T) {
 	}
 }
 
-func TestSentryLogger_ScopeSetAttributesNoLeak(t *testing.T) {
+func TestMyTraceLightLogger_ScopeSetAttributesNoLeak(t *testing.T) {
 	ctx, mockTransport := setupMockTransport()
 
 	clonedHub := GetHubFromContext(ctx).Clone()

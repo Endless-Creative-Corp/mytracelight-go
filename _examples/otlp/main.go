@@ -1,13 +1,13 @@
-// This example demonstrates two ways to set up OpenTelemetry tracing with Sentry.
+// This example demonstrates two ways to set up OpenTelemetry tracing with MyTraceLight.
 //
-// setupTracerProviderWithSentry exports spans directly to Sentry using
-// sentryotlp.NewTraceExporter.
+// setupTracerProviderWithMyTraceLight exports spans directly to MyTraceLight using
+// mytracelightotlp.NewTraceExporter.
 //
 // setupTracerProviderWithCollector exports spans to a standard OpenTelemetry
 // Collector using otlptracehttp.New.
 //
-// To link Sentry errors, register sentryotel.NewOtelIntegration in
-// sentry.Init.
+// To link MyTraceLight errors, register mytracelightotel.NewOtelIntegration in
+// mytracelight.Init.
 package main
 
 import (
@@ -19,34 +19,34 @@ import (
 	"os"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	sentryotel "github.com/getsentry/sentry-go/otel"
-	sentryotlp "github.com/getsentry/sentry-go/otel/otlp"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightotel "github.com/enrichoalkalas01/mytracelight-go/otel"
+	mytracelightotlp "github.com/enrichoalkalas01/mytracelight-go/otel/otlp"
 	"go.opentelemetry.io/otel"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 )
 
 func main() {
-	dsn := os.Getenv("SENTRY_DSN")
-	if err := sentry.Init(sentry.ClientOptions{
+	dsn := os.Getenv("MYTRACELIGHT_DSN")
+	if err := mytracelight.Init(mytracelight.ClientOptions{
 		Dsn:              dsn,
 		EnableTracing:    true,
 		TracesSampleRate: 1.0,
-		Integrations: func(integrations []sentry.Integration) []sentry.Integration {
-			return append(integrations, sentryotel.NewOtelIntegration())
+		Integrations: func(integrations []mytracelight.Integration) []mytracelight.Integration {
+			return append(integrations, mytracelightotel.NewOtelIntegration())
 		},
 	}); err != nil {
-		log.Fatalf("sentry.Init: %v", err)
+		log.Fatalf("mytracelight.Init: %v", err)
 	}
-	defer sentry.Flush(2 * time.Second)
+	defer mytracelight.Flush(2 * time.Second)
 
 	ctx := context.Background()
-	// Direct-to-Sentry setup:
-	tp, err := setupTracerProviderWithSentry(ctx, dsn)
+	// Direct-to-MyTraceLight setup:
+	tp, err := setupTracerProviderWithMyTraceLight(ctx, dsn)
 	if err != nil {
 		log.Fatal(err)
 	}
-	// When exporting through a collector, keep the same Sentry initialization above
+	// When exporting through a collector, keep the same MyTraceLight initialization above
 	// and switch only the TracerProvider setup:
 	//
 	// tp, err := setupTracerProviderWithCollector(ctx)
@@ -64,13 +64,13 @@ func main() {
 		ctx, span := otel.Tracer("example-service").Start(r.Context(), "GET /demo")
 		defer span.End()
 
-		hub := sentry.GetHubFromContext(ctx)
+		hub := mytracelight.GetHubFromContext(ctx)
 		if hub == nil {
-			hub = sentry.CurrentHub()
+			hub = mytracelight.CurrentHub()
 		}
 		hub.Client().CaptureException(
 			errors.New("demo handler failure"),
-			&sentry.EventHint{Context: ctx},
+			&mytracelight.EventHint{Context: ctx},
 			hub.Scope(),
 		)
 
@@ -82,11 +82,11 @@ func main() {
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
 
-// setupTracerProviderWithSentry sends spans directly to Sentry's OTLP endpoint.
-func setupTracerProviderWithSentry(ctx context.Context, dsn string) (*sdktrace.TracerProvider, error) {
-	exporter, err := sentryotlp.NewTraceExporter(ctx, dsn)
+// setupTracerProviderWithMyTraceLight sends spans directly to MyTraceLight's OTLP endpoint.
+func setupTracerProviderWithMyTraceLight(ctx context.Context, dsn string) (*sdktrace.TracerProvider, error) {
+	exporter, err := mytracelightotlp.NewTraceExporter(ctx, dsn)
 	if err != nil {
-		return nil, fmt.Errorf("sentryotlp.NewTraceExporter: %w", err)
+		return nil, fmt.Errorf("mytracelightotlp.NewTraceExporter: %w", err)
 	}
 
 	return sdktrace.NewTracerProvider(

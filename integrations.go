@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"fmt"
@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
 )
 
 // ================================
@@ -218,7 +218,7 @@ func (iei *ignoreTransactionsIntegration) processor(event *Event, _ *EventHint) 
 // Global Tags Integration
 // ================================
 
-const envTagsPrefix = "SENTRY_TAGS_"
+const envTagsPrefix = "MYTRACELIGHT_TAGS_"
 
 type globalTagsIntegration struct {
 	tags    map[string]string

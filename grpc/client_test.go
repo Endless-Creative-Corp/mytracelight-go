@@ -1,4 +1,4 @@
-package sentrygrpc_test
+package mytracelightgrpc_test
 
 import (
 	"context"
@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	sentrygrpc "github.com/getsentry/sentry-go/grpc"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightgrpc "github.com/enrichoalkalas01/mytracelight-go/grpc"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -53,28 +53,28 @@ func (m *mockClientStream) RecvMsg(msg any) error {
 	return nil
 }
 
-func initMockTransport(t *testing.T) *sentry.MockTransport {
+func initMockTransport(t *testing.T) *mytracelight.MockTransport {
 	t.Helper()
-	transport := &sentry.MockTransport{}
-	require.NoError(t, sentry.Init(sentry.ClientOptions{
+	transport := &mytracelight.MockTransport{}
+	require.NoError(t, mytracelight.Init(mytracelight.ClientOptions{
 		Transport:        transport,
-		DataCollection:   &sentry.DataCollection{},
+		DataCollection:   &mytracelight.DataCollection{},
 		EnableTracing:    true,
 		TracesSampleRate: 1.0,
 	}))
 	return transport
 }
 
-func spanStatusCode(t *testing.T, transport *sentry.MockTransport) int {
+func spanStatusCode(t *testing.T, transport *mytracelight.MockTransport) int {
 	t.Helper()
 	events := transport.Events()
 	require.Len(t, events, 1)
 	return events[0].Contexts["trace"]["data"].(map[string]any)["rpc.grpc.status_code"].(int)
 }
 
-func flushEventCount(t *testing.T, transport *sentry.MockTransport) int {
+func flushEventCount(t *testing.T, transport *mytracelight.MockTransport) int {
 	t.Helper()
-	sentry.Flush(testutils.FlushTimeout())
+	mytracelight.Flush(testutils.FlushTimeout())
 	return len(transport.Events())
 }
 
@@ -86,20 +86,20 @@ func requireUnaryClientBaggagePropagation(
 	t.Helper()
 
 	transport := initMockTransport(t)
-	interceptor := sentrygrpc.UnaryClientInterceptor()
+	interceptor := mytracelightgrpc.UnaryClientInterceptor()
 	ctx := metadata.NewOutgoingContext(context.Background(), metadata.Pairs(
-		sentry.SentryBaggageHeader, existingBaggage,
+		mytracelight.MyTraceLightBaggageHeader, existingBaggage,
 	))
 
 	err := interceptor(ctx, "/test.TestService/Method", struct{}{}, struct{}{}, nil, func(ctx context.Context, _ string, _, _ any, _ *grpc.ClientConn, _ ...grpc.CallOption) error {
 		md, ok := metadata.FromOutgoingContext(ctx)
 		require.True(t, ok)
-		assertBaggage(t, strings.Join(md.Get(sentry.SentryBaggageHeader), ","))
+		assertBaggage(t, strings.Join(md.Get(mytracelight.MyTraceLightBaggageHeader), ","))
 		return nil
 	})
 
 	require.NoError(t, err)
-	sentry.Flush(testutils.FlushTimeout())
+	mytracelight.Flush(testutils.FlushTimeout())
 	assert.Equal(t, int(codes.OK), spanStatusCode(t, transport))
 }
 
@@ -115,8 +115,8 @@ func TestUnaryClientInterceptor(t *testing.T) {
 			invoker: func(ctx context.Context, _ string, _, _ any, _ *grpc.ClientConn, _ ...grpc.CallOption) error {
 				md, ok := metadata.FromOutgoingContext(ctx)
 				require.True(t, ok)
-				assert.Contains(t, md, sentry.SentryTraceHeader)
-				assert.Contains(t, md, sentry.SentryBaggageHeader)
+				assert.Contains(t, md, mytracelight.MyTraceLightTraceHeader)
+				assert.Contains(t, md, mytracelight.MyTraceLightBaggageHeader)
 				assert.Contains(t, md, "existing")
 				return nil
 			},
@@ -136,11 +136,11 @@ func TestUnaryClientInterceptor(t *testing.T) {
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
 			transport := initMockTransport(t)
-			interceptor := sentrygrpc.UnaryClientInterceptor()
+			interceptor := mytracelightgrpc.UnaryClientInterceptor()
 
 			err := interceptor(tc.ctx, "/test.TestService/Method", struct{}{}, struct{}{}, nil, tc.invoker)
 			tc.assertErr(t, err)
-			sentry.Flush(testutils.FlushTimeout())
+			mytracelight.Flush(testutils.FlushTimeout())
 
 			assert.Equal(t, int(tc.wantCode), spanStatusCode(t, transport))
 		})
@@ -149,13 +149,13 @@ func TestUnaryClientInterceptor(t *testing.T) {
 
 func TestUnaryClientInterceptor_ReplacesExistingTraceHeaders(t *testing.T) {
 	transport := initMockTransport(t)
-	interceptor := sentrygrpc.UnaryClientInterceptor()
+	interceptor := mytracelightgrpc.UnaryClientInterceptor()
 
 	oldTrace := "0123456789abcdef0123456789abcdef-0123456789abcdef-1"
 	oldBaggage := "sentry-trace_id=0123456789abcdef0123456789abcdef"
 	ctx := metadata.NewOutgoingContext(context.Background(), metadata.Pairs(
-		sentry.SentryTraceHeader, oldTrace,
-		sentry.SentryBaggageHeader, oldBaggage,
+		mytracelight.MyTraceLightTraceHeader, oldTrace,
+		mytracelight.MyTraceLightBaggageHeader, oldBaggage,
 		"existing", "value",
 	))
 
@@ -163,15 +163,15 @@ func TestUnaryClientInterceptor_ReplacesExistingTraceHeaders(t *testing.T) {
 		md, ok := metadata.FromOutgoingContext(ctx)
 		require.True(t, ok)
 		assert.Equal(t, []string{"value"}, md.Get("existing"))
-		assert.Len(t, md.Get(sentry.SentryTraceHeader), 1)
-		assert.Len(t, md.Get(sentry.SentryBaggageHeader), 1)
-		assert.NotEqual(t, oldTrace, md.Get(sentry.SentryTraceHeader)[0])
-		assert.NotEqual(t, oldBaggage, md.Get(sentry.SentryBaggageHeader)[0])
+		assert.Len(t, md.Get(mytracelight.MyTraceLightTraceHeader), 1)
+		assert.Len(t, md.Get(mytracelight.MyTraceLightBaggageHeader), 1)
+		assert.NotEqual(t, oldTrace, md.Get(mytracelight.MyTraceLightTraceHeader)[0])
+		assert.NotEqual(t, oldBaggage, md.Get(mytracelight.MyTraceLightBaggageHeader)[0])
 		return nil
 	})
 
 	require.NoError(t, err)
-	sentry.Flush(testutils.FlushTimeout())
+	mytracelight.Flush(testutils.FlushTimeout())
 	assert.Equal(t, int(codes.OK), spanStatusCode(t, transport))
 }
 
@@ -182,7 +182,7 @@ func TestUnaryClientInterceptor_PreservesExistingBaggageMembers(t *testing.T) {
 	})
 }
 
-func TestUnaryClientInterceptor_PropagatesSentryBaggageWhenExistingBaggageIsMalformed(t *testing.T) {
+func TestUnaryClientInterceptor_PropagatesMyTraceLightBaggageWhenExistingBaggageIsMalformed(t *testing.T) {
 	requireUnaryClientBaggagePropagation(t, "not-valid", func(t *testing.T, baggageHeader string) {
 		assert.NotContains(t, baggageHeader, "not-valid")
 		assert.Contains(t, baggageHeader, "sentry-trace_id")
@@ -201,8 +201,8 @@ func TestStreamClientInterceptor(t *testing.T) {
 			streamer: func(ctx context.Context, _ *grpc.StreamDesc, _ *grpc.ClientConn, _ string, _ ...grpc.CallOption) (grpc.ClientStream, error) {
 				md, ok := metadata.FromOutgoingContext(ctx)
 				require.True(t, ok)
-				assert.Contains(t, md, sentry.SentryTraceHeader)
-				assert.Contains(t, md, sentry.SentryBaggageHeader)
+				assert.Contains(t, md, mytracelight.MyTraceLightTraceHeader)
+				assert.Contains(t, md, mytracelight.MyTraceLightBaggageHeader)
 				return &mockClientStream{recvMsgFn: func(_ any) error { return io.EOF }}, nil
 			},
 			streamOp: func(stream grpc.ClientStream) { require.ErrorIs(t, stream.RecvMsg(nil), io.EOF) },
@@ -274,7 +274,7 @@ func TestStreamClientInterceptor(t *testing.T) {
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
 			transport := initMockTransport(t)
-			interceptor := sentrygrpc.StreamClientInterceptor()
+			interceptor := mytracelightgrpc.StreamClientInterceptor()
 
 			stream, err := interceptor(tc.ctx, &grpc.StreamDesc{}, nil, "/test.TestService/Method", tc.streamer)
 			if tc.wantCode == codes.OK {
@@ -284,7 +284,7 @@ func TestStreamClientInterceptor(t *testing.T) {
 				tc.streamOp(stream)
 			}
 
-			sentry.Flush(testutils.FlushTimeout())
+			mytracelight.Flush(testutils.FlushTimeout())
 			assert.Equal(t, int(tc.wantCode), spanStatusCode(t, transport))
 		})
 	}
@@ -292,7 +292,7 @@ func TestStreamClientInterceptor(t *testing.T) {
 
 func TestStreamClientInterceptor_FinishesNonServerStreamingResponseOnFirstRecv(t *testing.T) {
 	transport := initMockTransport(t)
-	interceptor := sentrygrpc.StreamClientInterceptor()
+	interceptor := mytracelightgrpc.StreamClientInterceptor()
 
 	stream, err := interceptor(context.Background(), &grpc.StreamDesc{}, nil, "/test.TestService/Method", func(_ context.Context, _ *grpc.StreamDesc, _ *grpc.ClientConn, _ string, _ ...grpc.CallOption) (grpc.ClientStream, error) {
 		return &mockClientStream{recvMsgFn: func(_ any) error { return nil }}, nil
@@ -302,13 +302,13 @@ func TestStreamClientInterceptor_FinishesNonServerStreamingResponseOnFirstRecv(t
 	require.NotNil(t, stream)
 	require.NoError(t, stream.RecvMsg(nil))
 
-	sentry.Flush(testutils.FlushTimeout())
+	mytracelight.Flush(testutils.FlushTimeout())
 	assert.Equal(t, int(codes.OK), spanStatusCode(t, transport))
 }
 
 func TestStreamClientInterceptor_CloseSendWaitsForRecvMsg(t *testing.T) {
 	transport := initMockTransport(t)
-	interceptor := sentrygrpc.StreamClientInterceptor()
+	interceptor := mytracelightgrpc.StreamClientInterceptor()
 
 	stream, err := interceptor(context.Background(), &grpc.StreamDesc{ClientStreams: true}, nil, "/test.TestService/Method", func(_ context.Context, _ *grpc.StreamDesc, _ *grpc.ClientConn, _ string, _ ...grpc.CallOption) (grpc.ClientStream, error) {
 		return &mockClientStream{recvMsgFn: func(_ any) error { return nil }}, nil
@@ -320,13 +320,13 @@ func TestStreamClientInterceptor_CloseSendWaitsForRecvMsg(t *testing.T) {
 	assert.Equal(t, 0, flushEventCount(t, transport))
 
 	require.NoError(t, stream.RecvMsg(nil))
-	sentry.Flush(testutils.FlushTimeout())
+	mytracelight.Flush(testutils.FlushTimeout())
 	assert.Equal(t, int(codes.OK), spanStatusCode(t, transport))
 }
 
 func TestStreamClientInterceptor_SendMsgEOFWaitsForRecvMsgStatus(t *testing.T) {
 	transport := initMockTransport(t)
-	interceptor := sentrygrpc.StreamClientInterceptor()
+	interceptor := mytracelightgrpc.StreamClientInterceptor()
 
 	stream, err := interceptor(context.Background(), &grpc.StreamDesc{ClientStreams: true, ServerStreams: true}, nil, "/test.TestService/Method", func(_ context.Context, _ *grpc.StreamDesc, _ *grpc.ClientConn, _ string, _ ...grpc.CallOption) (grpc.ClientStream, error) {
 		return &mockClientStream{
@@ -344,20 +344,20 @@ func TestStreamClientInterceptor_SendMsgEOFWaitsForRecvMsgStatus(t *testing.T) {
 	require.Error(t, err)
 	assert.Equal(t, codes.Unavailable, status.Code(err))
 
-	sentry.Flush(testutils.FlushTimeout())
+	mytracelight.Flush(testutils.FlushTimeout())
 	assert.Equal(t, int(codes.Unavailable), spanStatusCode(t, transport))
 }
 
 func TestStreamClientInterceptor_FinishesOnContextCancellation(t *testing.T) {
 	transport := initMockTransport(t)
-	interceptor := sentrygrpc.StreamClientInterceptor()
+	interceptor := mytracelightgrpc.StreamClientInterceptor()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	stream, err := interceptor(ctx, &grpc.StreamDesc{}, nil, "/test.TestService/Method", func(ctx context.Context, _ *grpc.StreamDesc, _ *grpc.ClientConn, _ string, _ ...grpc.CallOption) (grpc.ClientStream, error) {
 		md, ok := metadata.FromOutgoingContext(ctx)
 		require.True(t, ok)
-		assert.Contains(t, md, sentry.SentryTraceHeader)
-		assert.Contains(t, md, sentry.SentryBaggageHeader)
+		assert.Contains(t, md, mytracelight.MyTraceLightTraceHeader)
+		assert.Contains(t, md, mytracelight.MyTraceLightBaggageHeader)
 		return &mockClientStream{}, nil
 	})
 
@@ -367,7 +367,7 @@ func TestStreamClientInterceptor_FinishesOnContextCancellation(t *testing.T) {
 	cancel()
 
 	require.Eventually(t, func() bool {
-		sentry.Flush(testutils.FlushTimeout())
+		mytracelight.Flush(testutils.FlushTimeout())
 		return len(transport.Events()) > 0
 	}, testutils.FlushTimeout(), 10*time.Millisecond)
 

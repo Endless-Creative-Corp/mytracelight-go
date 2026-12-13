@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
 )
 
 const errorType = ""
@@ -59,7 +59,7 @@ type SdkPackage = protocol.SdkPackage
 // BreadcrumbHint contains information that can be associated with a Breadcrumb.
 type BreadcrumbHint map[string]interface{}
 
-// Breadcrumb specifies an application event that occurred before a Sentry event.
+// Breadcrumb specifies an application event that occurred before a MyTraceLight event.
 // An event may contain one or more breadcrumbs.
 type Breadcrumb struct {
 	Type      string                 `json:"type,omitempty"`
@@ -71,11 +71,11 @@ type Breadcrumb struct {
 }
 
 // TODO: provide constants for known breadcrumb types.
-// See https://develop.sentry.dev/sdk/event-payloads/breadcrumbs/#breadcrumb-types.
+// See https://docs.mytracelight.my.id/develop/sdk/event-payloads/breadcrumbs/#breadcrumb-types.
 
-// Logger provides a chaining API for structured logging to Sentry.
+// Logger provides a chaining API for structured logging to MyTraceLight.
 type Logger interface {
-	// Write implements the io.Writer interface. Currently, the [sentry.Hub] is
+	// Write implements the io.Writer interface. Currently, the [mytracelight.Hub] is
 	// context aware, in order to get the correct trace correlation. Using this
 	// might result in incorrect span association on logs. If you need to use
 	// Write it is recommended to create a NewLogger so that the associated context
@@ -86,21 +86,21 @@ type Logger interface {
 	// These attributes will be included in all subsequent log entries.
 	SetAttributes(...attribute.Builder)
 
-	// Trace defines the [sentry.LogLevel] for the log entry.
+	// Trace defines the [mytracelight.LogLevel] for the log entry.
 	Trace() LogEntry
-	// Debug defines the [sentry.LogLevel] for the log entry.
+	// Debug defines the [mytracelight.LogLevel] for the log entry.
 	Debug() LogEntry
-	// Info defines the [sentry.LogLevel] for the log entry.
+	// Info defines the [mytracelight.LogLevel] for the log entry.
 	Info() LogEntry
-	// Warn defines the [sentry.LogLevel] for the log entry.
+	// Warn defines the [mytracelight.LogLevel] for the log entry.
 	Warn() LogEntry
-	// Error defines the [sentry.LogLevel] for the log entry.
+	// Error defines the [mytracelight.LogLevel] for the log entry.
 	Error() LogEntry
-	// Fatal defines the [sentry.LogLevel] for the log entry.
+	// Fatal defines the [mytracelight.LogLevel] for the log entry.
 	Fatal() LogEntry
-	// Panic defines the [sentry.LogLevel] for the log entry.
+	// Panic defines the [mytracelight.LogLevel] for the log entry.
 	Panic() LogEntry
-	// LFatal defines the [sentry.LogLevel] for the log entry. This only sets
+	// LFatal defines the [mytracelight.LogLevel] for the log entry. This only sets
 	// the level to fatal, but does not panic or exit.
 	LFatal() LogEntry
 	// GetCtx returns the [context.Context] set on the logger.
@@ -290,7 +290,7 @@ func newRequest(r *http.Request, client *Client) *Request {
 	}
 }
 
-// NewRequest returns a new Sentry Request from the given http.Request.
+// NewRequest returns a new MyTraceLight Request from the given http.Request.
 //
 // NewRequest avoids operations that depend on network access. In particular, it
 // does not read r.Body.
@@ -328,7 +328,7 @@ type Exception struct {
 }
 
 // SDKMetaData is a struct to stash data which is needed at some point in the SDK's event processing pipeline
-// but which shouldn't get send to Sentry.
+// but which shouldn't get send to MyTraceLight.
 type SDKMetaData struct {
 	dsc DynamicSamplingContext
 }
@@ -340,7 +340,7 @@ type TransactionInfo struct {
 
 // The DebugMeta interface is not used in Golang apps, but may be populated
 // when proxying Events from other platforms, like iOS, Android, and the
-// Web.  (See: https://develop.sentry.dev/sdk/event-payloads/debugmeta/ ).
+// Web.  (See: https://docs.mytracelight.my.id/develop/sdk/event-payloads/debugmeta/ ).
 type DebugMeta struct {
 	SdkInfo *DebugMetaSdkInfo `json:"sdk_info,omitempty"`
 	Images  []DebugMetaImage  `json:"images,omitempty"`
@@ -372,7 +372,7 @@ type EventID string
 
 type Context = map[string]interface{}
 
-// Event is the fundamental data structure that is sent to Sentry.
+// Event is the fundamental data structure that is sent to MyTraceLight.
 type Event struct {
 	Breadcrumbs []*Breadcrumb      `json:"breadcrumbs,omitempty"`
 	Contexts    map[string]Context `json:"contexts,omitempty"`
@@ -460,7 +460,7 @@ func (e *Event) safeMarshal() (b []byte, err error) {
 	return json.Marshal(e)
 }
 
-// ToEnvelopeItem converts the Event to a Sentry envelope item.
+// ToEnvelopeItem converts the Event to a MyTraceLight envelope item.
 func (e *Event) ToEnvelopeItem() (item *protocol.EnvelopeItem, err error) {
 	eventBody, err := e.safeMarshal()
 	if err != nil {
@@ -483,7 +483,7 @@ func (e *Event) ToEnvelopeItem() (item *protocol.EnvelopeItem, err error) {
 	return item, nil
 }
 
-// ToEnvelope converts the Event to a Sentry envelope.
+// ToEnvelope converts the Event to a MyTraceLight envelope.
 func (e *Event) ToEnvelope(header *protocol.EnvelopeHeader) (*protocol.Envelope, error) {
 	item, err := e.ToEnvelopeItem()
 	if err != nil {

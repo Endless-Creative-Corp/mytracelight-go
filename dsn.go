@@ -1,7 +1,7 @@
-package sentry
+package mytracelight
 
 import (
-	"github.com/getsentry/sentry-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
 )
 
 // Re-export protocol types to maintain public API compatibility
@@ -11,7 +11,7 @@ type Dsn struct {
 	protocol.Dsn
 }
 
-// DsnParseError represents an error that occurs if a Sentry
+// DsnParseError represents an error that occurs if a MyTraceLight
 // DSN cannot be parsed.
 type DsnParseError = protocol.DsnParseError
 

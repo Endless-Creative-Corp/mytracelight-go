@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"encoding/json"
@@ -254,7 +254,7 @@ func TestExtractModules(t *testing.T) {
 				},
 				Deps: []*debug.Module{
 					{
-						Path:    "github.com/getsentry/sentry-go",
+						Path:    "github.com/enrichoalkalas01/mytracelight-go",
 						Version: "v0.5.1",
 					},
 					{
@@ -265,7 +265,7 @@ func TestExtractModules(t *testing.T) {
 			},
 			want: map[string]string{
 				"my/module":                      "(devel)",
-				"github.com/getsentry/sentry-go": "v0.5.1",
+				"github.com/enrichoalkalas01/mytracelight-go": "v0.5.1",
 				"github.com/gin-gonic/gin":       "v1.4.0",
 			},
 		},
@@ -278,17 +278,17 @@ func TestExtractModules(t *testing.T) {
 				},
 				Deps: []*debug.Module{
 					{
-						Path:    "github.com/getsentry/sentry-go",
+						Path:    "github.com/enrichoalkalas01/mytracelight-go",
 						Version: "v0.5.1",
 						Replace: &debug.Module{
-							Path: "pkg/sentry",
+							Path: "pkg/mytracelight",
 						},
 					},
 				},
 			},
 			want: map[string]string{
 				"my/module":                      "(devel)",
-				"github.com/getsentry/sentry-go": "v0.5.1 => pkg/sentry",
+				"github.com/enrichoalkalas01/mytracelight-go": "v0.5.1 => pkg/mytracelight",
 			},
 		},
 		{
@@ -373,12 +373,12 @@ func TestEnvironmentIntegrationDoesNotOverrideExistingContexts(t *testing.T) {
 }
 
 func TestGlobalTagsIntegration(t *testing.T) {
-	os.Setenv("SENTRY_TAGS_foo", "foo_value_env")
-	os.Setenv("SENTRY_TAGS_bar", "bar_value_env")
-	os.Setenv("SENTRY_TAGS_baz", "baz_value_env")
-	defer os.Unsetenv("SENTRY_TAGS_foo")
-	defer os.Unsetenv("SENTRY_TAGS_bar")
-	defer os.Unsetenv("SENTRY_TAGS_baz")
+	os.Setenv("MYTRACELIGHT_TAGS_foo", "foo_value_env")
+	os.Setenv("MYTRACELIGHT_TAGS_bar", "bar_value_env")
+	os.Setenv("MYTRACELIGHT_TAGS_baz", "baz_value_env")
+	defer os.Unsetenv("MYTRACELIGHT_TAGS_foo")
+	defer os.Unsetenv("MYTRACELIGHT_TAGS_bar")
+	defer os.Unsetenv("MYTRACELIGHT_TAGS_baz")
 
 	transport := &MockTransport{}
 	client, err := NewClient(ClientOptions{

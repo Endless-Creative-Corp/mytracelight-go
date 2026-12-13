@@ -1,4 +1,4 @@
-package sentrysql
+package mytracelightsql
 
 import (
 	"context"
@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/internal/sentrytest"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/mytracelighttest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -19,9 +19,9 @@ func TestStartSpan_NoParentReturnsNil(t *testing.T) {
 }
 
 func TestStartSpan_SpanData(t *testing.T) {
-	sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+	mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 		ctx := f.NewContext(context.Background())
-		parent := sentry.StartSpan(ctx, "root", sentry.WithTransactionName("root"))
+		parent := mytracelight.StartSpan(ctx, "root", mytracelight.WithTransactionName("root"))
 		t.Cleanup(parent.Finish)
 
 		cfg := &config{
@@ -51,30 +51,30 @@ func TestStartSpan_SpanData(t *testing.T) {
 }
 
 func TestFinishSpan_StatusMapping(t *testing.T) {
-	sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+	mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 		ctx := f.NewContext(context.Background())
-		parent := sentry.StartSpan(ctx, "root", sentry.WithTransactionName("root"))
+		parent := mytracelight.StartSpan(ctx, "root", mytracelight.WithTransactionName("root"))
 		t.Cleanup(parent.Finish)
 
 		okSpan := startQuerySpan(parent.Context(), nil, &config{system: SystemPostgreSQL}, opQuery, "SELECT 1")
 		require.NotNil(t, okSpan, "startSpan must return a span when a parent is present")
 		finishSpan(okSpan, nil)
-		assert.Equal(t, sentry.SpanStatusOK, okSpan.Status)
+		assert.Equal(t, mytracelight.SpanStatusOK, okSpan.Status)
 
 		errSpan := startQuerySpan(parent.Context(), nil, &config{system: SystemPostgreSQL}, opExec, "INSERT INTO t VALUES (1)")
 		finishSpan(errSpan, errors.New("boom"))
-		assert.Equal(t, sentry.SpanStatusInternalError, errSpan.Status)
+		assert.Equal(t, mytracelight.SpanStatusInternalError, errSpan.Status)
 	})
 }
 
 func TestStartQuerySpan_UsesTransactionParent(t *testing.T) {
-	sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+	mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 		ctx := f.NewContext(context.Background())
-		parent := sentry.StartSpan(ctx, "root", sentry.WithTransactionName("root"))
+		parent := mytracelight.StartSpan(ctx, "root", mytracelight.WithTransactionName("root"))
 		t.Cleanup(parent.Finish)
 
 		cfg := &config{system: SystemPostgreSQL}
-		conn := &sentryConn{cfg: cfg}
+		conn := &mytracelightConn{cfg: cfg}
 		txSpan := startTxSpan(parent.Context(), cfg)
 		require.NotNil(t, txSpan)
 		conn.activeTx = newTx(nil, txSpan)
@@ -98,8 +98,8 @@ func (testTx) Commit() error   { return nil }
 func (testTx) Rollback() error { return nil }
 
 func TestBeginClearsActiveTxSpan(t *testing.T) {
-	conn := &sentryConn{conn: testConn{}, cfg: &config{system: SystemPostgreSQL}}
-	conn.activeTx = newTx(nil, &sentry.Span{})
+	conn := &mytracelightConn{conn: testConn{}, cfg: &config{system: SystemPostgreSQL}}
+	conn.activeTx = newTx(nil, &mytracelight.Span{})
 
 	tx, err := conn.Begin()
 	require.NoError(t, err)
@@ -109,22 +109,22 @@ func TestBeginClearsActiveTxSpan(t *testing.T) {
 	assert.Nil(t, conn.txSpanOrNil())
 }
 
-func TestSentryTxFinishClearsConnSpan(t *testing.T) {
-	sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+func TestMyTraceLightTxFinishClearsConnSpan(t *testing.T) {
+	mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 		ctx := f.NewContext(context.Background())
-		parent := sentry.StartSpan(ctx, "root", sentry.WithTransactionName("root"))
+		parent := mytracelight.StartSpan(ctx, "root", mytracelight.WithTransactionName("root"))
 		t.Cleanup(parent.Finish)
 
 		cfg := &config{system: SystemPostgreSQL}
-		conn := &sentryConn{cfg: cfg}
+		conn := &mytracelightConn{cfg: cfg}
 		span := startTxSpan(parent.Context(), cfg)
 		require.NotNil(t, span)
 
 		tx := newTx(nil, span)
 		conn.activeTx = tx
-		tx.finish(nil, sentry.SpanStatusOK)
+		tx.finish(nil, mytracelight.SpanStatusOK)
 
 		assert.Nil(t, conn.txSpanOrNil())
-		assert.Equal(t, sentry.SpanStatusOK, span.Status)
+		assert.Equal(t, mytracelight.SpanStatusOK, span.Status)
 	})
 }

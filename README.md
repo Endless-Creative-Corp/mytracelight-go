@@ -1,27 +1,20 @@
 <p align="center">
-  <a href="https://sentry.io/?utm_source=github&utm_medium=logo" target="_blank">
-    <picture>
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-logo-white.png" media="(prefers-color-scheme: dark)" />
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-logo-black.png" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" />
-      <img src="https://sentry-brand.storage.googleapis.com/sentry-logo-black.png" alt="Sentry" width="280">
-    </picture>
+  <a href="https://mytracelight.my.id/?utm_source=github&utm_medium=logo" target="_blank">
+    <b>MyTraceLight</b>
   </a>
 </p>
 
-# Official Sentry SDK for Go
+# Official MyTraceLight SDK for Go
 
-[![Build Status](https://github.com/getsentry/sentry-go/actions/workflows/test.yml/badge.svg)](https://github.com/getsentry/sentry-go/actions/workflows/test.yml)
-[![Go Report Card](https://goreportcard.com/badge/github.com/getsentry/sentry-go)](https://goreportcard.com/report/github.com/getsentry/sentry-go)
-[![Discord](https://img.shields.io/discord/621778831602221064)](https://discord.gg/Ww9hbqr)
-[![X Follow](https://img.shields.io/twitter/follow/sentry?label=sentry&style=social)](https://x.com/intent/follow?screen_name=sentry)
-[![go.dev](https://img.shields.io/badge/go.dev-pkg-007d9c.svg?style=flat)](https://pkg.go.dev/github.com/getsentry/sentry-go)
+[![Go Report Card](https://goreportcard.com/badge/github.com/enrichoalkalas01/mytracelight-go)](https://goreportcard.com/report/github.com/enrichoalkalas01/mytracelight-go)
+[![go.dev](https://img.shields.io/badge/go.dev-pkg-007d9c.svg?style=flat)](https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go)
 
-`sentry-go` provides a Sentry client implementation for the Go programming
-language. This is the next generation of the Go SDK for [Sentry](https://sentry.io/),
+`mytracelight-go` provides a MyTraceLight client implementation for the Go programming
+language. This is the next generation of the Go SDK for [MyTraceLight](https://mytracelight.my.id/),
 intended to replace the `raven-go` package.
 
-> Looking for the old `raven-go` SDK documentation? See the Legacy client section [here](https://docs.sentry.io/clients/go/).
-> If you want to start using `sentry-go` instead, check out the [migration guide](https://docs.sentry.io/platforms/go/migration/).
+> Looking for the old `raven-go` SDK documentation? See the Legacy client section [here](https://docs.mytracelight.my.id/clients/go/).
+> If you want to start using `mytracelight-go` instead, check out the [migration guide](https://docs.mytracelight.my.id/platforms/go/migration/).
 
 ## Requirements
 
@@ -37,27 +30,27 @@ though support for this configuration is best-effort.
 
 ## Installation
 
-`sentry-go` can be installed like any other Go library through `go get`:
+`mytracelight-go` can be installed like any other Go library through `go get`:
 
 ```console
-$ go get github.com/getsentry/sentry-go@latest
+$ go get github.com/enrichoalkalas01/mytracelight-go@latest
 ```
 
-Check out the [list of released versions](https://github.com/getsentry/sentry-go/releases).
+Check out the [list of released versions](https://github.com/enrichoalkalas01/mytracelight-go/releases).
 
 ## Configuration
 
-To use `sentry-go`, you’ll need to import the `sentry-go` package and initialize
-it with your DSN and other [options](https://pkg.go.dev/github.com/getsentry/sentry-go#ClientOptions).
+To use `mytracelight-go`, you’ll need to import the `mytracelight-go` package and initialize
+it with your DSN and other [options](https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go#ClientOptions).
 
 If not specified in the SDK initialization, the
-[DSN](https://docs.sentry.io/product/sentry-basics/dsn-explainer/),
-[Release](https://docs.sentry.io/product/releases/) and
-[Environment](https://docs.sentry.io/product/sentry-basics/environments/)
-are read from the environment variables `SENTRY_DSN`, `SENTRY_RELEASE` and
-`SENTRY_ENVIRONMENT`, respectively.
+[DSN](https://docs.mytracelight.my.id/product/mytracelight-basics/dsn-explainer/),
+[Release](https://docs.mytracelight.my.id/product/releases/) and
+[Environment](https://docs.mytracelight.my.id/product/mytracelight-basics/environments/)
+are read from the environment variables `MYTRACELIGHT_DSN`, `MYTRACELIGHT_RELEASE` and
+`MYTRACELIGHT_ENVIRONMENT`, respectively.
 
-More on this in the [Configuration section of the official Sentry Go SDK documentation](https://docs.sentry.io/platforms/go/configuration/).
+More on this in the [Configuration section of the official MyTraceLight Go SDK documentation](https://docs.mytracelight.my.id/platforms/go/configuration/).
 
 ## Usage
 
@@ -67,34 +60,32 @@ To get started, have a look at one of our [examples](_examples/):
 - [Basic error instrumentation](_examples/basic/main.go)
 - [Error and tracing for HTTP servers](_examples/http/main.go)
 
-We also provide a [complete API reference](https://pkg.go.dev/github.com/getsentry/sentry-go).
+We also provide a [complete API reference](https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go).
 
-For more detailed information about how to get the most out of `sentry-go`,
+For more detailed information about how to get the most out of `mytracelight-go`,
 check out the official documentation:
 
-- [Sentry Go SDK documentation](https://docs.sentry.io/platforms/go/)
+- [MyTraceLight Go SDK documentation](https://docs.mytracelight.my.id/platforms/go/)
 - Guides:
-  - [net/http](https://docs.sentry.io/platforms/go/guides/http/)
-  - [echo](https://docs.sentry.io/platforms/go/guides/echo/)
-  - [fasthttp](https://docs.sentry.io/platforms/go/guides/fasthttp/)
-  - [fiber](https://docs.sentry.io/platforms/go/guides/fiber/)
-  - [gin](https://docs.sentry.io/platforms/go/guides/gin/)
-  - [iris](https://docs.sentry.io/platforms/go/guides/iris/)
-  - [logrus](https://docs.sentry.io/platforms/go/guides/logrus/)
-  - [negroni](https://docs.sentry.io/platforms/go/guides/negroni/)
-  - [slog](https://docs.sentry.io/platforms/go/guides/slog/)
-  - [zerolog](https://docs.sentry.io/platforms/go/guides/zerolog/)
+  - [net/http](https://docs.mytracelight.my.id/platforms/go/guides/http/)
+  - [echo](https://docs.mytracelight.my.id/platforms/go/guides/echo/)
+  - [fasthttp](https://docs.mytracelight.my.id/platforms/go/guides/fasthttp/)
+  - [fiber](https://docs.mytracelight.my.id/platforms/go/guides/fiber/)
+  - [gin](https://docs.mytracelight.my.id/platforms/go/guides/gin/)
+  - [iris](https://docs.mytracelight.my.id/platforms/go/guides/iris/)
+  - [logrus](https://docs.mytracelight.my.id/platforms/go/guides/logrus/)
+  - [negroni](https://docs.mytracelight.my.id/platforms/go/guides/negroni/)
+  - [slog](https://docs.mytracelight.my.id/platforms/go/guides/slog/)
+  - [zerolog](https://docs.mytracelight.my.id/platforms/go/guides/zerolog/)
 
 ## Resources
 
-- [Bug Tracker](https://github.com/getsentry/sentry-go/issues)
-- [GitHub Project](https://github.com/getsentry/sentry-go)
-- [![go.dev](https://img.shields.io/badge/go.dev-pkg-007d9c.svg?style=flat)](https://pkg.go.dev/github.com/getsentry/sentry-go)
-- [![Documentation](https://img.shields.io/badge/documentation-sentry.io-green.svg)](https://docs.sentry.io/platforms/go/)
-- [![Discussions](https://img.shields.io/github/discussions/getsentry/sentry-go.svg)](https://github.com/getsentry/sentry-go/discussions)
-- [![Discord](https://img.shields.io/discord/621778831602221064)](https://discord.gg/Ww9hbqr)
-- [![Stack Overflow](https://img.shields.io/badge/stack%20overflow-sentry-green.svg)](http://stackoverflow.com/questions/tagged/sentry)
-- [![Twitter Follow](https://img.shields.io/twitter/follow/getsentry?label=getsentry&style=social)](https://twitter.com/intent/follow?screen_name=getsentry)
+- [Bug Tracker](https://github.com/enrichoalkalas01/mytracelight-go/issues)
+- [GitHub Project](https://github.com/enrichoalkalas01/mytracelight-go)
+- [![go.dev](https://img.shields.io/badge/go.dev-pkg-007d9c.svg?style=flat)](https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go)
+- [![Documentation](https://img.shields.io/badge/documentation-mytracelight.io-green.svg)](https://docs.mytracelight.my.id/platforms/go/)
+- [![Discussions](https://img.shields.io/github/discussions/enrichoalkalas01/mytracelight-go.svg)](https://github.com/enrichoalkalas01/mytracelight-go/discussions)
+- [![Stack Overflow](https://img.shields.io/badge/stack%20overflow-mytracelight-green.svg)](http://stackoverflow.com/questions/tagged/mytracelight)
 
 ## License
 
@@ -104,5 +95,4 @@ Licensed under
 
 ## Community
 
-Join Sentry's [`#go` channel on Discord](https://discord.gg/Ww9hbqr) to get
 involved and help us improve the SDK!

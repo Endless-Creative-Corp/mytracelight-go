@@ -1,10 +1,10 @@
-package sentry
+package mytracelight
 
 import (
 	"time"
 )
 
-// logBatchProcessor batches logs and sends them to Sentry.
+// logBatchProcessor batches logs and sends them to MyTraceLight.
 type logBatchProcessor struct {
 	*batchProcessor[Log]
 }

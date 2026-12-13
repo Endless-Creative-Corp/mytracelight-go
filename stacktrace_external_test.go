@@ -1,4 +1,4 @@
-package sentry_test
+package mytracelight_test
 
 import (
 	"path/filepath"
@@ -13,18 +13,18 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
-func f1() *sentry.Stacktrace {
-	return sentry.NewStacktrace()
+func f1() *mytracelight.Stacktrace {
+	return mytracelight.NewStacktrace()
 }
 
-func f2() *sentry.Stacktrace {
+func f2() *mytracelight.Stacktrace {
 	return f1()
 }
-func f3() *sentry.Stacktrace {
-	return sentry.NewStacktraceForTest()
+func f3() *mytracelight.Stacktrace {
+	return mytracelight.NewStacktraceForTest()
 }
 
 func RedPkgErrorsRanger() error {
@@ -53,30 +53,30 @@ func BlueGoErrorsRanger() error {
 
 func TestNewStacktrace(t *testing.T) {
 	tests := map[string]struct {
-		f    func() *sentry.Stacktrace
-		want *sentry.Stacktrace
+		f    func() *mytracelight.Stacktrace
+		want *mytracelight.Stacktrace
 	}{
-		"f1": {f1, &sentry.Stacktrace{
-			Frames: []sentry.Frame{
+		"f1": {f1, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{
 				{
 					Function: "f1",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   20,
 					InApp:    true,
 				},
 			},
 		}},
-		"f2": {f2, &sentry.Stacktrace{
-			Frames: []sentry.Frame{
+		"f2": {f2, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{
 				{
 					Function: "f2",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   24,
 					InApp:    true,
 				},
 				{
 					Function: "f1",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   20,
 					InApp:    true,
 				},
@@ -84,21 +84,21 @@ func TestNewStacktrace(t *testing.T) {
 		}},
 		// test that functions in the SDK that call NewStacktrace are not part
 		// of the resulting Stacktrace.
-		"NewStacktraceForTest": {sentry.NewStacktraceForTest, &sentry.Stacktrace{
-			Frames: []sentry.Frame{},
+		"NewStacktraceForTest": {mytracelight.NewStacktraceForTest, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{},
 		}},
-		"f3": {f3, &sentry.Stacktrace{
-			Frames: []sentry.Frame{
+		"f3": {f3, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{
 				{
 					Function: "f3",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   27,
 					InApp:    true,
 				},
 			},
 		}},
-		"StacktraceTestHelper": {sentry.StacktraceTestHelper{}.NewStacktrace, &sentry.Stacktrace{
-			Frames: []sentry.Frame{},
+		"StacktraceTestHelper": {mytracelight.StacktraceTestHelper{}.NewStacktrace, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{},
 		}},
 	}
 	for name, tt := range tests {
@@ -112,54 +112,54 @@ func TestNewStacktrace(t *testing.T) {
 func TestExtractStacktrace(t *testing.T) {
 	tests := map[string]struct {
 		f    func() error
-		want *sentry.Stacktrace
+		want *mytracelight.Stacktrace
 	}{
 		// https://github.com/pkg/errors
-		"pkg/errors": {RedPkgErrorsRanger, &sentry.Stacktrace{
-			Frames: []sentry.Frame{
+		"pkg/errors": {RedPkgErrorsRanger, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{
 				{
 					Function: "RedPkgErrorsRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   31,
 					InApp:    true,
 				},
 				{
 					Function: "BluePkgErrorsRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   35,
 					InApp:    true,
 				},
 			},
 		}},
 		// https://github.com/pingcap/errors
-		"pingcap/errors": {RedPingcapErrorsRanger, &sentry.Stacktrace{
-			Frames: []sentry.Frame{
+		"pingcap/errors": {RedPingcapErrorsRanger, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{
 				{
 					Function: "RedPingcapErrorsRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   39,
 					InApp:    true,
 				},
 				{
 					Function: "BluePingcapErrorsRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   43,
 					InApp:    true,
 				},
 			},
 		}},
 		// https://github.com/go-errors/errors
-		"go-errors/errors": {RedGoErrorsRanger, &sentry.Stacktrace{
-			Frames: []sentry.Frame{
+		"go-errors/errors": {RedGoErrorsRanger, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{
 				{
 					Function: "RedGoErrorsRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   47,
 					InApp:    true,
 				},
 				{
 					Function: "BlueGoErrorsRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   51,
 					InApp:    true,
 				},
@@ -169,17 +169,17 @@ func TestExtractStacktrace(t *testing.T) {
 		// the error is created and expose it as []runtime.Frame. The frames are
 		// used as they are: resolving their PCs again would shift the lines and
 		// expand inlined calls twice.
-		"runtime.Frame": {RedRuntimeFramesRanger, &sentry.Stacktrace{
-			Frames: []sentry.Frame{
+		"runtime.Frame": {RedRuntimeFramesRanger, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{
 				{
 					Function: "RedRuntimeFramesRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   358,
 					InApp:    true,
 				},
 				{
 					Function: "BlueRuntimeFramesRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   362,
 					InApp:    true,
 				},
@@ -187,17 +187,17 @@ func TestExtractStacktrace(t *testing.T) {
 		}},
 		// A frame built by hand may carry only its PC, so its function name
 		// comes from runtime.FuncForPC.
-		"runtime.Frame with only a PC": {PCOnlyRuntimeFramesRanger, &sentry.Stacktrace{
-			Frames: []sentry.Frame{
+		"runtime.Frame with only a PC": {PCOnlyRuntimeFramesRanger, &mytracelight.Stacktrace{
+			Frames: []mytracelight.Frame{
 				{
 					Function: "RedRuntimeFramesRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   358,
 					InApp:    true,
 				},
 				{
 					Function: "BlueRuntimeFramesRanger",
-					Module:   "github.com/getsentry/sentry-go_test",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 					Lineno:   362,
 					InApp:    true,
 				},
@@ -206,7 +206,7 @@ func TestExtractStacktrace(t *testing.T) {
 		// FIXME: The tests below are commented out to avoid introducing a
 		// dependency on golang.org/x/xerrors. We should enable them when we
 		// move tests with external dependencies to a separate module.
-		// See https://github.com/getsentry/sentry-go/issues/238.
+		// See https://github.com/enrichoalkalas01/mytracelight-go/issues/238.
 		//
 		// https://golang.org/x/xerrors
 		// "xerrors.errorString": {
@@ -218,11 +218,11 @@ func TestExtractStacktrace(t *testing.T) {
 		// 		}
 		// 		return err
 		// 	},
-		// 	&sentry.Stacktrace{
-		// 		Frames: []sentry.Frame{
+		// 	&mytracelight.Stacktrace{
+		// 		Frames: []mytracelight.Frame{
 		// 			{
 		// 				Function: "TestExtractStacktrace.func1",
-		// 				Module:   "github.com/getsentry/sentry-go_test",
+		// 				Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 		// 				Lineno:   178,
 		// 				InApp:    true,
 		// 			},
@@ -238,11 +238,11 @@ func TestExtractStacktrace(t *testing.T) {
 		// 		}
 		// 		return err
 		// 	},
-		// 	&sentry.Stacktrace{
-		// 		Frames: []sentry.Frame{
+		// 	&mytracelight.Stacktrace{
+		// 		Frames: []mytracelight.Frame{
 		// 			{
 		// 				Function: "TestExtractStacktrace.func2",
-		// 				Module:   "github.com/getsentry/sentry-go_test",
+		// 				Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 		// 				Lineno:   198,
 		// 				InApp:    true,
 		// 			},
@@ -258,11 +258,11 @@ func TestExtractStacktrace(t *testing.T) {
 		// 		}
 		// 		return err
 		// 	},
-		// 	&sentry.Stacktrace{
-		// 		Frames: []sentry.Frame{
+		// 	&mytracelight.Stacktrace{
+		// 		Frames: []mytracelight.Frame{
 		// 			{
 		// 				Function: "TestExtractStacktrace.func3",
-		// 				Module:   "github.com/getsentry/sentry-go_test",
+		// 				Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
 		// 				Lineno:   218,
 		// 				InApp:    true,
 		// 			},
@@ -276,7 +276,7 @@ func TestExtractStacktrace(t *testing.T) {
 			if err == nil {
 				t.Fatal("got nil error")
 			}
-			got := sentry.ExtractStacktrace(err)
+			got := mytracelight.ExtractStacktrace(err)
 			compareStacktrace(t, got, tt.want)
 			// We ignore paths in compareStacktrace because they depend on the
 			// environment where tests are run. However, Frame.Filename should
@@ -304,11 +304,11 @@ func BenchmarkExtractStacktrace(b *testing.B) {
 		f := fs[i%len(fs)]
 		err := f()
 
-		sentry.ExtractStacktrace(err)
+		mytracelight.ExtractStacktrace(err)
 	}
 }
 
-func compareStacktrace(t *testing.T, got, want *sentry.Stacktrace) {
+func compareStacktrace(t *testing.T, got, want *mytracelight.Stacktrace) {
 	t.Helper()
 
 	if got == nil {
@@ -337,10 +337,10 @@ func compareStacktrace(t *testing.T, got, want *sentry.Stacktrace) {
 	}
 }
 
-func stacktraceDiff(x, y *sentry.Stacktrace) string {
+func stacktraceDiff(x, y *mytracelight.Stacktrace) string {
 	return cmp.Diff(
 		x, y,
-		cmpopts.IgnoreFields(sentry.Frame{}, "AbsPath", "Filename"),
+		cmpopts.IgnoreFields(mytracelight.Frame{}, "AbsPath", "Filename"),
 	)
 }
 

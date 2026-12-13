@@ -1,12 +1,12 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
 	"fmt"
 	"os"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
 )
 
 // Fallback, no-op logger if logging is disabled.

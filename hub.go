@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
 )
 
 type contextKey int
@@ -279,7 +279,7 @@ func (hub *Hub) CaptureCheckIn(checkIn *CheckIn, monitorConfig *MonitorConfig) *
 // monitor identified by monitorSlug.
 //
 // An in_progress check-in carrying monitorConfig is sent before fn runs. When
-// monitorConfig is not nil, Sentry creates the monitor if it does not exist,
+// monitorConfig is not nil, MyTraceLight creates the monitor if it does not exist,
 // or updates its configuration. After fn returns, an ok check-in is sent if
 // it returned nil, or an error check-in otherwise, along with the measured
 // duration. If fn panics, an error check-in is sent and the panic continues.
@@ -369,7 +369,7 @@ func (hub *Hub) RecoverWithContext(ctx context.Context, err interface{}) *EventI
 }
 
 // Flush waits until the underlying Transport sends any buffered events to the
-// Sentry server, blocking for at most the given timeout. It returns false if
+// MyTraceLight server, blocking for at most the given timeout. It returns false if
 // the timeout was reached. In that case, some events may not have been sent.
 //
 // Flush should be called before terminating the program to avoid
@@ -384,7 +384,7 @@ func (hub *Hub) Flush(timeout time.Duration) bool {
 }
 
 // FlushWithContext waits until the underlying Transport sends any buffered events
-// to the Sentry server, blocking for at most the duration specified by the
+// to the MyTraceLight server, blocking for at most the duration specified by the
 // context. It returns false if capture is disabled or the context is canceled
 // before the events are sent. In the latter case, some events may not be
 // delivered.
@@ -400,14 +400,14 @@ func (hub *Hub) FlushWithContext(ctx context.Context) bool {
 	return hub.Client().FlushWithContext(ctx)
 }
 
-// GetTraceparent returns the current Sentry traceparent string, to be used as a HTTP header value
+// GetTraceparent returns the current MyTraceLight traceparent string, to be used as a HTTP header value
 // or HTML meta tag value.
 // This function is context aware, as in it either returns the traceparent based
 // on the current span, or the scope's propagation context.
 func (hub *Hub) GetTraceparent() string {
 	scope := hub.Scope()
 	if span := scope.GetSpan(); span != nil {
-		return span.ToSentryTrace()
+		return span.ToMyTraceLightTrace()
 	}
 	propagationContext := scope.propagationContextSnapshot()
 	return fmt.Sprintf("%s-%s", propagationContext.TraceID, propagationContext.SpanID)
@@ -424,7 +424,7 @@ func (hub *Hub) GetTraceparentW3C() string {
 	return fmt.Sprintf("00-%s-%s-00", propagationContext.TraceID, propagationContext.SpanID)
 }
 
-// GetBaggage returns the current Sentry baggage string, to be used as a HTTP header value
+// GetBaggage returns the current MyTraceLight baggage string, to be used as a HTTP header value
 // or HTML meta tag value.
 // This function is context aware, as in it either returns the baggage based
 // on the current span or the scope's propagation context.

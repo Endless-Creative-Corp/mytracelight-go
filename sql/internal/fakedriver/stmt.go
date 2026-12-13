@@ -72,7 +72,7 @@ func (s *legacyStmt) Query(_ []driver.Value) (driver.Rows, error) {
 
 // minimalStmt is returned by minimalConn.Prepare. Like legacyStmt it implements
 // only the required driver.Stmt interface, which is what forces the wrapper's
-// sentryStmt.ExecContext / QueryContext fallbacks to route through the
+// mytracelightStmt.ExecContext / QueryContext fallbacks to route through the
 // pre-context Stmt.Exec / Stmt.Query path.
 type minimalStmt struct {
 	drv   *MinimalDriver

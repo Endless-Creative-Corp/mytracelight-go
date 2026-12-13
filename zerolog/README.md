@@ -1,23 +1,21 @@
 <p align="center">
-  <a href="https://sentry.io" target="_blank" align="center">
-    <img src="https://sentry-brand.storage.googleapis.com/sentry-logo-black.png" width="280">
-  </a>
+  <b>MyTraceLight</b>
   <br />
 </p>
 
-# Official Sentry Zerolog Writer for Sentry-Go SDK
+# Official MyTraceLight Zerolog Writer for MyTraceLight-Go SDK
 
-**Go.dev Documentation:** https://pkg.go.dev/github.com/getsentry/sentryzerolog  
-**Example Usage:** https://github.com/getsentry/sentry-go/tree/master/_examples/zerolog
+**Go.dev Documentation:** https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/zerolog  
+**Example Usage:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/zerolog
 
 ## Overview
 
-This package provides a writer for the [Zerolog](https://github.com/rs/zerolog) logger, enabling seamless integration with [Sentry](https://sentry.io). With this writer, logs at specific levels can be captured as Sentry events, while others can be added as breadcrumbs for enhanced context.
+This package provides a writer for the [Zerolog](https://github.com/rs/zerolog) logger, enabling seamless integration with [MyTraceLight](https://mytracelight.my.id). With this writer, logs at specific levels can be captured as MyTraceLight events, while others can be added as breadcrumbs for enhanced context.
 
 ## Installation
 
 ```sh
-go get github.com/getsentry/sentry-go/zerolog
+go get github.com/enrichoalkalas01/mytracelight-go/zerolog
 ```
 
 ## Usage
@@ -29,27 +27,27 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
-	"github.com/getsentry/sentry-go"
-	sentryzerolog "github.com/getsentry/sentry-go/zerolog"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightzerolog "github.com/enrichoalkalas01/mytracelight-go/zerolog"
 )
 
 func main() {
-	// Initialize Sentry
-	err := sentry.Init(sentry.ClientOptions{
+	// Initialize MyTraceLight
+	err := mytracelight.Init(mytracelight.ClientOptions{
 		Dsn: "your-public-dsn",
 	})
 	if err != nil {
 		panic(err)
 	}
-	defer sentry.Flush(2 * time.Second)
+	defer mytracelight.Flush(2 * time.Second)
 
-	// Configure Sentry Zerolog Writer
-	writer, err := sentryzerolog.New(sentryzerolog.Config{
-		ClientOptions: sentry.ClientOptions{
+	// Configure MyTraceLight Zerolog Writer
+	writer, err := mytracelightzerolog.New(mytracelightzerolog.Config{
+		ClientOptions: mytracelight.ClientOptions{
 			Dsn:   "your-public-dsn",
 			Debug: true,
 		},
-		Options: sentryzerolog.Options{
+		Options: mytracelightzerolog.Options{
 			Levels:         []zerolog.Level{zerolog.ErrorLevel, zerolog.FatalLevel},
 			FlushTimeout:   3 * time.Second,
 			WithBreadcrumbs: true,
@@ -72,17 +70,17 @@ func main() {
 
 ## Configuration
 
-The `sentryzerolog.New` function accepts a `sentryzerolog.Config` struct, which allows for the following configuration options:
+The `mytracelightzerolog.New` function accepts a `mytracelightzerolog.Config` struct, which allows for the following configuration options:
 
-- `ClientOptions`: A struct of `sentry.ClientOptions` that allows you to configure how the Sentry client will behave.
-- `Options`: A struct of `sentryzerolog.Options` that allows you to configure how the Sentry Zerolog writer will behave.
+- `ClientOptions`: A struct of `mytracelight.ClientOptions` that allows you to configure how the MyTraceLight client will behave.
+- `Options`: A struct of `mytracelightzerolog.Options` that allows you to configure how the MyTraceLight Zerolog writer will behave.
 
-The `sentryzerolog.Options` struct allows you to configure the following:
+The `mytracelightzerolog.Options` struct allows you to configure the following:
 
-- `Levels`: An array of `zerolog.Level` that defines which log levels should be sent to Sentry.
+- `Levels`: An array of `zerolog.Level` that defines which log levels should be sent to MyTraceLight.
 - `FlushTimeout`: A `time.Duration` that defines how long to wait before flushing events.
-- `WithBreadcrumbs`: A `bool` that enables or disables adding logs as breadcrumbs for contextual logging. Non-event logs will appear as breadcrumbs in Sentry.
+- `WithBreadcrumbs`: A `bool` that enables or disables adding logs as breadcrumbs for contextual logging. Non-event logs will appear as breadcrumbs in MyTraceLight.
 
 ## Notes
 
-- Always call `Flush` or `FlushWithContext` to ensure all events are sent to Sentry before program termination
+- Always call `Flush` or `FlushWithContext` to ensure all events are sent to MyTraceLight before program termination

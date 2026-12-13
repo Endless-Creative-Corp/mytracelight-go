@@ -7,16 +7,16 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/internal/sentrytest"
-	sentryotel "github.com/getsentry/sentry-go/otel"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/mytracelighttest"
+	mytracelightotel "github.com/enrichoalkalas01/mytracelight-go/otel"
 	"github.com/google/go-cmp/cmp"
 	"go.opentelemetry.io/otel/trace"
 )
 
-func fixedOTelContext() (context.Context, sentry.TraceID, sentry.SpanID) {
-	var traceID sentry.TraceID
-	var spanID sentry.SpanID
+func fixedOTelContext() (context.Context, mytracelight.TraceID, mytracelight.SpanID) {
+	var traceID mytracelight.TraceID
+	var spanID mytracelight.SpanID
 	if _, err := hex.Decode(traceID[:], []byte("d4cda95b652f4a1592b449d5929fda1b")); err != nil {
 		panic(err)
 	}
@@ -34,51 +34,51 @@ func fixedOTelContext() (context.Context, sentry.TraceID, sentry.SpanID) {
 }
 
 // otelOpts returns the common fixture options for OTel integration tests.
-func otelOpts() []sentrytest.Option {
-	return []sentrytest.Option{
-		sentrytest.WithClientOptions(sentry.ClientOptions{
+func otelOpts() []mytracelighttest.Option {
+	return []mytracelighttest.Option{
+		mytracelighttest.WithClientOptions(mytracelight.ClientOptions{
 			EnableTracing:    true,
 			TracesSampleRate: 1.0,
-			Integrations: func(integrations []sentry.Integration) []sentry.Integration {
-				return append(integrations, sentryotel.NewOtelIntegration())
+			Integrations: func(integrations []mytracelight.Integration) []mytracelight.Integration {
+				return append(integrations, mytracelightotel.NewOtelIntegration())
 			},
 		}),
 	}
 }
 
-func linkedErrorEvent(traceID sentry.TraceID, spanID sentry.SpanID, message string) *sentry.Event {
-	return &sentry.Event{
-		Contexts: map[string]sentry.Context{
-			"trace": sentry.TraceContext{
+func linkedErrorEvent(traceID mytracelight.TraceID, spanID mytracelight.SpanID, message string) *mytracelight.Event {
+	return &mytracelight.Event{
+		Contexts: map[string]mytracelight.Context{
+			"trace": mytracelight.TraceContext{
 				TraceID: traceID,
 				SpanID:  spanID,
 			}.Map(),
 		},
-		Exception: []sentry.Exception{{
+		Exception: []mytracelight.Exception{{
 			Value: message,
 		}},
 	}
 }
 
-func linkedLogEvent(traceID sentry.TraceID, spanID sentry.SpanID, body string) *sentry.Event {
-	return &sentry.Event{
-		Logs: []sentry.Log{{
+func linkedLogEvent(traceID mytracelight.TraceID, spanID mytracelight.SpanID, body string) *mytracelight.Event {
+	return &mytracelight.Event{
+		Logs: []mytracelight.Log{{
 			TraceID: traceID,
 			SpanID:  spanID,
-			Level:   sentry.LogLevelInfo,
+			Level:   mytracelight.LogLevelInfo,
 			Body:    body,
 		}},
 	}
 }
 
-func linkedMetricEvent(traceID sentry.TraceID, spanID sentry.SpanID, name string, value int64) *sentry.Event {
-	return &sentry.Event{
-		Metrics: []sentry.Metric{{
+func linkedMetricEvent(traceID mytracelight.TraceID, spanID mytracelight.SpanID, name string, value int64) *mytracelight.Event {
+	return &mytracelight.Event{
+		Metrics: []mytracelight.Metric{{
 			TraceID: traceID,
 			SpanID:  spanID,
-			Type:    sentry.MetricTypeCounter,
+			Type:    mytracelight.MetricTypeCounter,
 			Name:    name,
-			Value:   sentry.Int64MetricValue(value),
+			Value:   mytracelight.Int64MetricValue(value),
 		}},
 	}
 }
@@ -88,13 +88,13 @@ type linkedSignal struct {
 	TraceID    string
 	SpanID     string
 	Message    string
-	Level      sentry.LogLevel
-	MetricType sentry.MetricType
+	Level      mytracelight.LogLevel
+	MetricType mytracelight.MetricType
 	Name       string
 	Value      string
 }
 
-func requireLinked(t *testing.T, got []*sentry.Event, want ...*sentry.Event) {
+func requireLinked(t *testing.T, got []*mytracelight.Event, want ...*mytracelight.Event) {
 	t.Helper()
 
 	diff := cmp.Diff(normalizeLinkedSignals(want), normalizeLinkedSignals(got))
@@ -103,7 +103,7 @@ func requireLinked(t *testing.T, got []*sentry.Event, want ...*sentry.Event) {
 	}
 }
 
-func normalizeLinkedSignals(events []*sentry.Event) []linkedSignal {
+func normalizeLinkedSignals(events []*mytracelight.Event) []linkedSignal {
 	signals := make([]linkedSignal, 0, len(events))
 
 	for _, event := range events {
@@ -155,7 +155,7 @@ func normalizeLinkedSignals(events []*sentry.Event) []linkedSignal {
 	return signals
 }
 
-func linkedTraceContext(event *sentry.Event) (string, string) {
+func linkedTraceContext(event *mytracelight.Event) (string, string) {
 	if event == nil {
 		return "", ""
 	}

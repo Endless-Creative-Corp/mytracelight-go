@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
@@ -14,18 +14,18 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/report"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/report"
 )
 
 const (
-	SentryTraceHeader   = "sentry-trace"
-	SentryBaggageHeader = "baggage"
+	MyTraceLightTraceHeader   = "sentry-trace"
+	MyTraceLightBaggageHeader = "baggage"
 	TraceparentHeader   = "traceparent"
 )
 
-// SpanOrigin indicates what created a trace or a span. See: https://develop.sentry.dev/sdk/performance/trace-origin/
+// SpanOrigin indicates what created a trace or a span. See: https://docs.mytracelight.my.id/develop/sdk/performance/trace-origin/
 type SpanOrigin string
 
 const (
@@ -40,9 +40,9 @@ const (
 	SpanOriginGrpc     = "auto.rpc.grpc"
 )
 
-// A Span is the building block of a Sentry transaction. Spans build up a tree
+// A Span is the building block of a MyTraceLight transaction. Spans build up a tree
 // structure of timed operations. The span tree makes up a transaction event
-// that is sent to Sentry when the root span is finished.
+// that is sent to MyTraceLight when the root span is finished.
 //
 // Spans must be started with either StartSpan or Span.StartChild.
 type Span struct { //nolint: maligned // prefer readability over optimal memory layout (see note below *)
@@ -126,7 +126,7 @@ type TraceParentContext struct {
 //
 // Caller should call the Finish method on the span to mark its end. Finishing a
 // root span sends the span and all of its children, recursively, as a
-// transaction to Sentry.
+// transaction to MyTraceLight.
 func StartSpan(ctx context.Context, operation string, options ...SpanOption) *Span {
 	parent, hasParent := ctx.Value(spanContextKey{}).(*Span)
 	var span Span
@@ -214,10 +214,10 @@ func StartSpan(ctx context.Context, operation string, options ...SpanOption) *Sp
 }
 
 // Finish sets the span's end time, unless already set. If the span is the root
-// of a span tree, Finish sends the span tree to Sentry as a transaction.
+// of a span tree, Finish sends the span tree to MyTraceLight as a transaction.
 //
 // The logic is executed at most once per span, so that (incorrectly) calling it twice
-// never double sends to Sentry.
+// never double sends to MyTraceLight.
 func (s *Span) Finish() {
 	s.finishOnce.Do(s.doFinish)
 }
@@ -355,12 +355,12 @@ func (s *Span) GetTransaction() *Span {
 // func (s *Span) TransactionName() string
 // func (s *Span) SetTransactionName(name string)
 
-// ToSentryTrace returns the serialized TraceParentContext from a transaction/span.
+// ToMyTraceLightTrace returns the serialized TraceParentContext from a transaction/span.
 // Use this function to propagate the TraceParentContext to a downstream SDK,
 // either as the value of the "sentry-trace" HTTP header, or as an html "sentry-trace" meta tag.
-func (s *Span) ToSentryTrace() string {
+func (s *Span) ToMyTraceLightTrace() string {
 	// TODO(tracing): add instrumentation for outgoing HTTP requests using
-	// ToSentryTrace.
+	// ToMyTraceLightTrace.
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s-%s", s.TraceID.Hex(), s.SpanID.Hex())
 	switch s.Sampled {
@@ -499,12 +499,12 @@ func (s *Span) doFinish() {
 	}
 
 	// TODO(tracing): add breadcrumbs
-	// (see https://github.com/getsentry/sentry-python/blob/f6f3525f8812f609/sentry_sdk/tracing.py#L372)
+	// (see https://github.com/enrichoalkalas01/mytracelight-python/blob/f6f3525f8812f609/mytracelight_sdk/tracing.py#L372)
 
 	hub.CaptureEvent(event)
 }
 
-// sentryTracePattern matches either
+// mytracelightTracePattern matches either
 //
 //	TRACE_ID - SPAN_ID
 //	[[:xdigit:]]{32}-[[:xdigit:]]{16}
@@ -513,14 +513,14 @@ func (s *Span) doFinish() {
 //
 //	TRACE_ID - SPAN_ID - SAMPLED
 //	[[:xdigit:]]{32}-[[:xdigit:]]{16}-[01]
-var sentryTracePattern = regexp.MustCompile(`^([[:xdigit:]]{32})-([[:xdigit:]]{16})(?:-([01]))?$`)
+var mytracelightTracePattern = regexp.MustCompile(`^([[:xdigit:]]{32})-([[:xdigit:]]{16})(?:-([01]))?$`)
 
-// updateFromSentryTrace parses a sentry-trace HTTP header (as returned by
-// ToSentryTrace) and updates fields of the span. If the header cannot be
+// updateFromMyTraceLightTrace parses a sentry-trace HTTP header (as returned by
+// ToMyTraceLightTrace) and updates fields of the span. If the header cannot be
 // recognized as valid, the span is left unchanged. The returned value indicates
 // whether the span was updated.
-func (s *Span) updateFromSentryTrace(header []byte) (updated bool) {
-	m := sentryTracePattern.FindSubmatch(header)
+func (s *Span) updateFromMyTraceLightTrace(header []byte) (updated bool) {
+	m := mytracelightTracePattern.FindSubmatch(header)
 	if m == nil {
 		// no match
 		return false
@@ -559,7 +559,7 @@ func (s *Span) clientOptions() *ClientOptions {
 
 func (s *Span) sample() Sampled {
 	clientOptions := s.clientOptions()
-	// https://develop.sentry.dev/sdk/performance/#sampling
+	// https://docs.mytracelight.my.id/develop/sdk/performance/#sampling
 	// #1 tracing is not enabled.
 	if !clientOptions.EnableTracing {
 		debuglog.Printf("Dropping transaction: EnableTracing is set to %t", clientOptions.EnableTracing)
@@ -761,7 +761,7 @@ func (s *Span) spanRecorder() *spanRecorder { return s.recorder }
 // be false.
 func ParseTraceParentContext(header []byte) (traceParentContext TraceParentContext, valid bool) {
 	s := Span{}
-	updated := s.updateFromSentryTrace(header)
+	updated := s.updateFromMyTraceLightTrace(header)
 	if !updated {
 		return TraceParentContext{}, false
 	}
@@ -836,7 +836,7 @@ var allTransactionSources = map[TransactionSource]struct{}{
 
 // isValid returns 'true' if the given transaction source is a valid
 // source as recognized by the envelope protocol:
-// https://develop.sentry.dev/sdk/event-payloads/transaction/#transaction-annotations
+// https://docs.mytracelight.my.id/develop/sdk/event-payloads/transaction/#transaction-annotations
 func (ts TransactionSource) isValid() bool {
 	_, found := allTransactionSources[ts]
 	return found
@@ -1020,7 +1020,7 @@ func WithOpName(name string) SpanOption {
 // WithTransactionSource sets the source of the transaction name.
 //
 // Note: if the transaction source is not a valid source (as described
-// by the spec https://develop.sentry.dev/sdk/event-payloads/transaction/#transaction-annotations),
+// by the spec https://docs.mytracelight.my.id/develop/sdk/event-payloads/transaction/#transaction-annotations),
 // it will be corrected to "custom" eventually, before the transaction is sent.
 func WithTransactionSource(source TransactionSource) SpanOption {
 	return func(s *Span) {
@@ -1067,9 +1067,9 @@ func ContinueTrace(hub *Hub, traceparent, baggage string) SpanOption {
 //
 // ContinueFromRequest is an alias for:
 //
-// ContinueFromHeaders(r.Header.Get(SentryTraceHeader), r.Header.Get(SentryBaggageHeader)).
+// ContinueFromHeaders(r.Header.Get(MyTraceLightTraceHeader), r.Header.Get(MyTraceLightBaggageHeader)).
 func ContinueFromRequest(r *http.Request) SpanOption {
-	return ContinueFromHeaders(r.Header.Get(SentryTraceHeader), r.Header.Get(SentryBaggageHeader))
+	return ContinueFromHeaders(r.Header.Get(MyTraceLightTraceHeader), r.Header.Get(MyTraceLightBaggageHeader))
 }
 
 // ContinueFromHeaders returns a span option that updates the span to continue
@@ -1094,13 +1094,13 @@ func ContinueFromHeaders(trace, baggage string) SpanOption {
 			return // leave span unchanged → behaves as head of trace
 		}
 
-		s.updateFromSentryTrace([]byte(trace))
+		s.updateFromMyTraceLightTrace([]byte(trace))
 
 		if baggage != "" {
 			s.updateFromBaggage([]byte(baggage))
 		}
 
-		// In case a sentry-trace header is present but there are no sentry-related
+		// In case a sentry-trace header is present but there are no mytracelight-related
 		// values in the baggage, create an empty, frozen DynamicSamplingContext.
 		if !s.dynamicSamplingContext.HasEntries() {
 			s.dynamicSamplingContext = DynamicSamplingContext{
@@ -1121,7 +1121,7 @@ func ContinueFromTrace(trace string) SpanOption {
 		if !shouldContinueTrace(client, DynamicSamplingContext{}) {
 			return
 		}
-		s.updateFromSentryTrace([]byte(trace))
+		s.updateFromMyTraceLightTrace([]byte(trace))
 	}
 }
 

@@ -3,22 +3,22 @@ package telemetry_test
 import (
 	"testing"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/internal/telemetry"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/telemetry"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestProcessorFlush_EnvelopeCarriesScopeAttachments(t *testing.T) {
-	event := sentry.NewEvent()
+	event := mytracelight.NewEvent()
 	event.Message = "test with attachment"
-	event.Level = sentry.LevelInfo
+	event.Level = mytracelight.LevelInfo
 
-	scope := sentry.NewScope()
-	scope.AddAttachment(&sentry.Attachment{
+	scope := mytracelight.NewScope()
+	scope.AddAttachment(&mytracelight.Attachment{
 		Filename:    "test.txt",
 		ContentType: "text/plain",
 		Payload:     []byte("hello world"),

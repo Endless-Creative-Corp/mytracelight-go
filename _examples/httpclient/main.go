@@ -6,20 +6,20 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/getsentry/sentry-go"
-	sentryhttpclient "github.com/getsentry/sentry-go/httpclient"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelighthttpclient "github.com/enrichoalkalas01/mytracelight-go/httpclient"
 )
 
 func main() {
-	_ = sentry.Init(sentry.ClientOptions{
+	_ = mytracelight.Init(mytracelight.ClientOptions{
 		Dsn:              "",
 		EnableTracing:    true,
 		TracesSampleRate: 1.0,
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			fmt.Println(event)
 			return event
 		},
-		BeforeSendTransaction: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSendTransaction: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			fmt.Println(event)
 			return event
 		},
@@ -27,9 +27,9 @@ func main() {
 	})
 
 	// With custom HTTP client
-	ctx := sentry.SetHubOnContext(context.Background(), sentry.CurrentHub().Clone())
+	ctx := mytracelight.SetHubOnContext(context.Background(), mytracelight.CurrentHub().Clone())
 	httpClient := &http.Client{
-		Transport: sentryhttpclient.NewSentryRoundTripper(nil),
+		Transport: mytracelighthttpclient.NewMyTraceLightRoundTripper(nil),
 	}
 
 	err := getExamplePage(ctx, httpClient)
@@ -39,7 +39,7 @@ func main() {
 }
 
 func getExamplePage(ctx context.Context, httpClient *http.Client) error {
-	span := sentry.StartSpan(ctx, "getExamplePage")
+	span := mytracelight.StartSpan(ctx, "getExamplePage")
 	ctx = span.Context()
 	defer span.Finish()
 

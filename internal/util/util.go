@@ -5,9 +5,9 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
 )
 
 // MaxDrainResponseBytes is the maximum number of bytes that transport
@@ -83,7 +83,7 @@ func EnvelopeIdentifier(envelope *protocol.Envelope) string {
 	return fmt.Sprintf("%s [%s]", description, envelope.Header.EventID)
 }
 
-// SendResult holds the outcome of an HTTP request sent to Sentry.
+// SendResult holds the outcome of an HTTP request sent to MyTraceLight.
 type SendResult struct {
 	Success    bool
 	StatusCode int

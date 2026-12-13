@@ -1,51 +1,49 @@
 <p align="center">
-  <a href="https://sentry.io" target="_blank" align="center">
-    <img src="https://sentry-brand.storage.googleapis.com/sentry-logo-black.png" width="280">
-  </a>
+  <b>MyTraceLight</b>
   <br />
 </p>
 
-# Official Sentry Fiber v3 Handler for Sentry-go SDK
+# Official MyTraceLight Fiber v3 Handler for MyTraceLight-go SDK
 
-**Godoc:** https://godoc.org/github.com/getsentry/sentry-go/fiberv3
+**Godoc:** https://godoc.org/github.com/enrichoalkalas01/mytracelight-go/fiberv3
 
 ## Installation
 
 ```sh
-go get github.com/getsentry/sentry-go/fiberv3
+go get github.com/enrichoalkalas01/mytracelight-go/fiberv3
 ```
 
 ```go
 import (
 	"fmt"
 	fiber "github.com/gofiber/fiber/v3"
-	"github.com/getsentry/sentry-go"
-	sentryfiber "github.com/getsentry/sentry-go/fiberv3"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightfiber "github.com/enrichoalkalas01/mytracelight-go/fiberv3"
 )
 ```
 
-To initialize Sentry's handler, you need to initialize Sentry itself beforehand.
+To initialize MyTraceLight's handler, you need to initialize MyTraceLight itself beforehand.
 
 ```go
-if err := sentry.Init(sentry.ClientOptions{
+if err := mytracelight.Init(mytracelight.ClientOptions{
 	Dsn: "your-public-dsn",
 }); err != nil {
-	fmt.Printf("Sentry initialization failed: %v\n", err)
+	fmt.Printf("MyTraceLight initialization failed: %v\n", err)
 }
 
-sentryHandler := sentryfiber.New(sentryfiber.Options{})
+mytracelightHandler := mytracelightfiber.New(mytracelightfiber.Options{})
 
 app := fiber.New()
-app.Use(sentryHandler)
+app.Use(mytracelightHandler)
 app.Listen(":3000")
 ```
 
 ## Configuration
 
-`sentryfiber` accepts a struct of `Options` that allows you to configure how the handler will behave.
+`mytracelightfiber` accepts a struct of `Options` that allows you to configure how the handler will behave.
 
 ```go
-// Repanic configures whether Sentry should repanic after recovery, in most cases it should be set to false,
+// Repanic configures whether MyTraceLight should repanic after recovery, in most cases it should be set to false,
 // as fasthttp doesn't include its own Recovery handler.
 Repanic bool
 // WaitForDelivery configures whether you want to block the request before moving forward with the response.
@@ -58,34 +56,34 @@ Timeout time.Duration
 
 ## Usage
 
-`sentryfiber` attaches an instance of `*sentry.Hub` to the request context, which makes it available throughout the rest of the request's lifetime.
-You can access it by using `sentryfiber.GetHubFromContext()` in any subsequent middleware and routes.
+`mytracelightfiber` attaches an instance of `*mytracelight.Hub` to the request context, which makes it available throughout the rest of the request's lifetime.
+You can access it by using `mytracelightfiber.GetHubFromContext()` in any subsequent middleware and routes.
 
-**Keep in mind that `*sentry.Hub` won't be available in middleware attached before `sentryfiber`.**
+**Keep in mind that `*mytracelight.Hub` won't be available in middleware attached before `mytracelightfiber`.**
 
 ```go
-sentryHandler := sentryfiber.New(sentryfiber.Options{
+mytracelightHandler := mytracelightfiber.New(mytracelightfiber.Options{
 	Repanic:         true,
 	WaitForDelivery: true,
 })
 
-enhanceSentryEvent := func(ctx fiber.Ctx) error {
-	if hub := sentryfiber.GetHubFromContext(ctx); hub != nil {
+enhanceMyTraceLightEvent := func(ctx fiber.Ctx) error {
+	if hub := mytracelightfiber.GetHubFromContext(ctx); hub != nil {
 		hub.Scope().SetTag("someRandomTag", "maybeYouNeedIt")
 	}
 	return ctx.Next()
 }
 
 app := fiber.New()
-app.Use(sentryHandler)
+app.Use(mytracelightHandler)
 
-app.All("/foo", enhanceSentryEvent, func(ctx fiber.Ctx) error {
+app.All("/foo", enhanceMyTraceLightEvent, func(ctx fiber.Ctx) error {
 	panic("y tho")
 })
 
 app.All("/", func(ctx fiber.Ctx) error {
-	if hub := sentryfiber.GetHubFromContext(ctx); hub != nil {
-		hub.WithScope(func(scope *sentry.Scope) {
+	if hub := mytracelightfiber.GetHubFromContext(ctx); hub != nil {
+		hub.WithScope(func(scope *mytracelight.Scope) {
 			scope.SetTag("unwantedQuery", "someQueryDataMaybe")
 			hub.CaptureMessage("User provided unwanted query string, but we recovered just fine")
 		})
@@ -99,11 +97,11 @@ app.Listen(":3000")
 ### Accessing Context in `BeforeSend` callback
 
 ```go
-sentry.Init(sentry.ClientOptions{
+mytracelight.Init(mytracelight.ClientOptions{
 	Dsn: "your-public-dsn",
-	BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+	BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 		if hint.Context != nil {
-			if ctx, ok := hint.Context.Value(sentry.RequestContextKey).(fiber.Ctx); ok {
+			if ctx, ok := hint.Context.Value(mytracelight.RequestContextKey).(fiber.Ctx); ok {
 				fmt.Println(ctx.Hostname())
 			}
 		}

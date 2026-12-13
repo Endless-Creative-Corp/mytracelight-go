@@ -1,6 +1,6 @@
 /*
-Package repository: https://github.com/getsentry/sentry-go/
+Package repository: https://github.com/enrichoalkalas01/mytracelight-go/
 
-For more information about Sentry and SDK features, please have a look at the official documentation site: https://docs.sentry.io/platforms/go/
+For more information about MyTraceLight and SDK features, please have a look at the official documentation site: https://docs.mytracelight.my.id/platforms/go/
 */
-package sentry
+package mytracelight

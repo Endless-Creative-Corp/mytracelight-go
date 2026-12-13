@@ -5,25 +5,25 @@ import (
 	"errors"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	sentryzap "github.com/getsentry/sentry-go/zap"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightzap "github.com/enrichoalkalas01/mytracelight-go/zap"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
 
 func main() {
-	// Initialize Sentry with logs enabled
-	err := sentry.Init(sentry.ClientOptions{
-		Dsn: "your-sentry-dsn",
+	// Initialize MyTraceLight with logs enabled
+	err := mytracelight.Init(mytracelight.ClientOptions{
+		Dsn: "your-mytracelight-dsn",
 	})
 	if err != nil {
 		panic(err)
 	}
-	defer sentry.Flush(2 * time.Second)
+	defer mytracelight.Flush(2 * time.Second)
 
-	// Create the Sentry core
+	// Create the MyTraceLight core
 	ctx := context.Background()
-	sentryCore := sentryzap.NewSentryCore(ctx, sentryzap.Option{
+	mytracelightCore := mytracelightzap.NewMyTraceLightCore(ctx, mytracelightzap.Option{
 		Level: []zapcore.Level{ // define capture levels
 			zapcore.InfoLevel,
 			zapcore.WarnLevel,
@@ -32,7 +32,7 @@ func main() {
 		AddCaller: true,
 	})
 
-	logger := zap.New(sentryCore)
+	logger := zap.New(mytracelightCore)
 	logger.Info("Application started",
 		zap.String("version", "1.0.0"),
 		zap.String("environment", "production"),

@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"bytes"
@@ -233,7 +233,7 @@ func TestBreadcrumbMarshalJSON(t *testing.T) {
 		// complete
 		{
 			Type:     "default",
-			Category: "sentryhttp",
+			Category: "mytracelighthttp",
 			Message:  "breadcrumb message",
 			Data: map[string]interface{}{
 				"key": "value",

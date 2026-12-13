@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
 )
 
 type testItem struct {

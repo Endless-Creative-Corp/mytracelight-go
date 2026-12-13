@@ -5,10 +5,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/report"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/report"
 )
 
 // Scheduler implements a weighted round-robin scheduler for processing buffered events.

@@ -1,4 +1,4 @@
-package sentrysql
+package mytracelightsql
 
 import (
 	"context"
@@ -7,18 +7,18 @@ import (
 )
 
 var (
-	_ driver.Driver        = (*sentryDriver)(nil)
-	_ driver.DriverContext = (*sentryDriver)(nil)
+	_ driver.Driver        = (*mytracelightDriver)(nil)
+	_ driver.DriverContext = (*mytracelightDriver)(nil)
 )
 
-type sentryDriver struct {
+type mytracelightDriver struct {
 	drv driver.Driver
 	cfg *config
 }
 
 // newDriver returns a driver wrapper.
 func newDriver(drv driver.Driver, cfg *config) driver.Driver {
-	d := &sentryDriver{drv: drv, cfg: cfg}
+	d := &mytracelightDriver{drv: drv, cfg: cfg}
 	if _, ok := drv.(driver.DriverContext); ok {
 		return d
 	}
@@ -27,7 +27,7 @@ func newDriver(drv driver.Driver, cfg *config) driver.Driver {
 }
 
 // Open implements driver.Driver.
-func (d *sentryDriver) Open(name string) (driver.Conn, error) {
+func (d *mytracelightDriver) Open(name string) (driver.Conn, error) {
 	c, err := d.drv.Open(name)
 	if err != nil {
 		return nil, err
@@ -36,10 +36,10 @@ func (d *sentryDriver) Open(name string) (driver.Conn, error) {
 }
 
 // OpenConnector implements driver.DriverContext.
-func (d *sentryDriver) OpenConnector(name string) (driver.Connector, error) {
+func (d *mytracelightDriver) OpenConnector(name string) (driver.Connector, error) {
 	dc, ok := d.drv.(driver.DriverContext)
 	if !ok {
-		return nil, errors.New("sentrysql: inner driver does not implement driver.DriverContext")
+		return nil, errors.New("mytracelightsql: inner driver does not implement driver.DriverContext")
 	}
 	c, err := dc.OpenConnector(name)
 	if err != nil {

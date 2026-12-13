@@ -53,7 +53,7 @@ func FromResponse(r *http.Response) Map {
 func fromResponse(r *http.Response, now time.Time) Map {
 	s := r.Header.Get("X-Sentry-Rate-Limits")
 	if s != "" {
-		return parseXSentryRateLimits(s, now)
+		return parseXMyTraceLightRateLimits(s, now)
 	}
 	if r.StatusCode == http.StatusTooManyRequests {
 		s := r.Header.Get("Retry-After")

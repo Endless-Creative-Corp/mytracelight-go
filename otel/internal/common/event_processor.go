@@ -3,17 +3,17 @@ package common
 import (
 	"context"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 	"go.opentelemetry.io/otel/trace"
 )
 
-// NewEventProcessor creates a Sentry event processor that attaches OTel trace
+// NewEventProcessor creates a MyTraceLight event processor that attaches OTel trace
 // information from the active SpanContext to an error event.
-func NewEventProcessor() sentry.EventProcessor {
+func NewEventProcessor() mytracelight.EventProcessor {
 	return linkTraceContextToErrorEvent
 }
 
-func linkTraceContextToErrorEvent(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+func linkTraceContextToErrorEvent(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 	if hint == nil || hint.Context == nil {
 		return event
 	}
@@ -27,7 +27,7 @@ func linkTraceContextToErrorEvent(event *sentry.Event, hint *sentry.EventHint) *
 	}
 
 	if event.Contexts == nil {
-		event.Contexts = make(map[string]sentry.Context)
+		event.Contexts = make(map[string]mytracelight.Context)
 	}
 
 	traceContext, found := event.Contexts["trace"]
@@ -40,16 +40,16 @@ func linkTraceContextToErrorEvent(event *sentry.Event, hint *sentry.EventHint) *
 	return event
 }
 
-// ResolveTraceContext returns Sentry trace/span IDs from the active OTel span in ctx.
-func ResolveTraceContext(ctx context.Context) (sentry.TraceID, sentry.SpanID, bool) {
+// ResolveTraceContext returns MyTraceLight trace/span IDs from the active OTel span in ctx.
+func ResolveTraceContext(ctx context.Context) (mytracelight.TraceID, mytracelight.SpanID, bool) {
 	if ctx == nil {
-		return sentry.TraceID{}, sentry.SpanID{}, false
+		return mytracelight.TraceID{}, mytracelight.SpanID{}, false
 	}
 
 	otelSpanContext := trace.SpanContextFromContext(ctx)
 	if !otelSpanContext.IsValid() {
-		return sentry.TraceID{}, sentry.SpanID{}, false
+		return mytracelight.TraceID{}, mytracelight.SpanID{}, false
 	}
 
-	return sentry.TraceID(otelSpanContext.TraceID()), sentry.SpanID(otelSpanContext.SpanID()), true
+	return mytracelight.TraceID(otelSpanContext.TraceID()), mytracelight.SpanID(otelSpanContext.SpanID()), true
 }

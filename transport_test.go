@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"bytes"
@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"go.uber.org/goleak"
 )
@@ -66,14 +66,14 @@ func newTestEvent(eventType string) *Event {
 	event.Type = eventType
 	event.EventID = "b81c5be4d31e48959103a1f878a1efcb"
 	event.Sdk = SdkInfo{
-		Name:    "sentry.go",
+		Name:    "mytracelight.go",
 		Version: "0.0.1",
 	}
 	return event
 }
 
 func newTestDSN(t *testing.T) *Dsn {
-	dsn, err := NewDsn("http://public@example.com/sentry/1")
+	dsn, err := NewDsn("http://public@example.com/mytracelight/1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestEnvelopeFromErrorBody(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := b.String()
-	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/sentry/1","sdk":{"name":"sentry.go","version":"0.0.1"}}
+	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/mytracelight/1","sdk":{"name":"mytracelight.go","version":"0.0.1"}}
 {"type":"event","length":35}
 {"type":"event","fields":"omitted"}
 `
@@ -111,7 +111,7 @@ func TestEnvelopeFromTransactionBody(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := b.String()
-	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/sentry/1","sdk":{"name":"sentry.go","version":"0.0.1"}}
+	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/mytracelight/1","sdk":{"name":"mytracelight.go","version":"0.0.1"}}
 {"type":"transaction","length":41}
 {"type":"transaction","fields":"omitted"}
 `
@@ -143,7 +143,7 @@ func TestEnvelopeFromEventWithAttachments(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := b.String()
-	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/sentry/1","sdk":{"name":"sentry.go","version":"0.0.1"}}
+	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/mytracelight/1","sdk":{"name":"mytracelight.go","version":"0.0.1"}}
 {"type":"event","length":35}
 {"type":"event","fields":"omitted"}
 {"type":"attachment","length":0,"filename":"empty.txt"}
@@ -177,7 +177,7 @@ func TestEnvelopeFromCheckInEvent(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := b.String()
-	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/sentry/1","sdk":{"name":"sentry.go","version":"0.0.1"}}
+	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/mytracelight/1","sdk":{"name":"mytracelight.go","version":"0.0.1"}}
 {"type":"check_in","length":232}
 {"check_in_id":"123c5be4d31e48959103a1f878a1efcb","monitor_slug":"test-slug","status":"ok","monitor_config":{"schedule":{"type":"interval","value":1,"unit":"hour"},"checkin_margin":10,"max_runtime":5000,"timezone":"Asia/Singapore"}}
 `
@@ -198,7 +198,7 @@ func TestEnvelopeFromLogEvent(t *testing.T) {
 				"sentry.release":        attribute.StringValue("v1.2.3"),
 				"sentry.environment":    attribute.StringValue("testing"),
 				"sentry.server.address": attribute.StringValue("test-server"),
-				"sentry.sdk.name":       attribute.StringValue("sentry.go"),
+				"sentry.sdk.name":       attribute.StringValue("mytracelight.go"),
 				"sentry.sdk.version":    attribute.StringValue("0.0.1"),
 				"key.int":               attribute.Int64Value(42),
 				"key.string":            attribute.StringValue("str"),
@@ -215,9 +215,9 @@ func TestEnvelopeFromLogEvent(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := b.String()
-	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/sentry/1","sdk":{"name":"sentry.go","version":"0.0.1"}}
+	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/mytracelight/1","sdk":{"name":"mytracelight.go","version":"0.0.1"}}
 {"type":"log","item_count":1,"content_type":"application/vnd.sentry.items.log+json"}
-{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sdk":{"name":"sentry.go","version":"0.0.1"},"user":{},"items":[{"trace_id":"d49d9bf66f13450b81f65bc51cf49c03","level":"info","severity_number":9,"body":"test log message","attributes":{"key.bool":{"value":true,"type":"boolean"},"key.float":{"value":42.2,"type":"double"},"key.int":{"value":42,"type":"integer"},"key.string":{"value":"str","type":"string"},"sentry.environment":{"value":"testing","type":"string"},"sentry.release":{"value":"v1.2.3","type":"string"},"sentry.sdk.name":{"value":"sentry.go","type":"string"},"sentry.sdk.version":{"value":"0.0.1","type":"string"},"sentry.server.address":{"value":"test-server","type":"string"}}}]}
+{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sdk":{"name":"mytracelight.go","version":"0.0.1"},"user":{},"items":[{"trace_id":"d49d9bf66f13450b81f65bc51cf49c03","level":"info","severity_number":9,"body":"test log message","attributes":{"key.bool":{"value":true,"type":"boolean"},"key.float":{"value":42.2,"type":"double"},"key.int":{"value":42,"type":"integer"},"key.string":{"value":"str","type":"string"},"sentry.environment":{"value":"testing","type":"string"},"sentry.release":{"value":"v1.2.3","type":"string"},"sentry.sdk.name":{"value":"mytracelight.go","type":"string"},"sentry.sdk.version":{"value":"0.0.1","type":"string"},"sentry.server.address":{"value":"test-server","type":"string"}}}]}
 `
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Envelope mismatch (-want +got):\n%s", diff)
@@ -283,9 +283,9 @@ func TestGetRequestFromEvent(t *testing.T) {
 				t.Errorf("got Content-Type = %q, want %q", ct, contentType)
 			}
 
-			xSentryAuth := "Sentry sentry_version=7, sentry_client=sentry.go/0.0.1, sentry_key=key"
-			if auth := req.Header.Get("X-Sentry-Auth"); !strings.HasPrefix(auth, xSentryAuth) {
-				t.Errorf("got X-Sentry-Auth = %q, want %q", auth, xSentryAuth)
+			xMyTraceLightAuth := "Sentry sentry_version=7, sentry_client=mytracelight.go/0.0.1, sentry_key=key"
+			if auth := req.Header.Get("X-Sentry-Auth"); !strings.HasPrefix(auth, xMyTraceLightAuth) {
+				t.Errorf("got X-Sentry-Auth = %q, want %q", auth, xMyTraceLightAuth)
 			}
 		})
 	}

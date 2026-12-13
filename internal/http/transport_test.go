@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"go.uber.org/goleak"
 )
 
@@ -57,7 +57,7 @@ func TestAsyncTransport_SendEnvelope(t *testing.T) {
 	})
 
 	t.Run("closed transport", func(t *testing.T) {
-		tr := NewAsyncTransport(TransportOptions{Dsn: "https://key@sentry.io/123"})
+		tr := NewAsyncTransport(TransportOptions{Dsn: "https://key@mytracelight.my.id/123"})
 		transport, ok := tr.(*AsyncTransport)
 		if !ok {
 			t.Fatalf("expected *AsyncTransport, got %T", tr)
@@ -331,7 +331,7 @@ func TestAsyncTransport_FlushWithContext(t *testing.T) {
 	})
 
 	t.Run("closed transport", func(t *testing.T) {
-		tr := NewAsyncTransport(TransportOptions{Dsn: "https://key@sentry.io/123"})
+		tr := NewAsyncTransport(TransportOptions{Dsn: "https://key@mytracelight.my.id/123"})
 		transport, ok := tr.(*AsyncTransport)
 		if !ok {
 			t.Fatalf("expected *AsyncTransport, got %T", tr)
@@ -346,7 +346,7 @@ func TestAsyncTransport_FlushWithContext(t *testing.T) {
 
 func TestAsyncTransport_Close(t *testing.T) {
 	tr := NewAsyncTransport(TransportOptions{
-		Dsn: "https://key@sentry.io/123",
+		Dsn: "https://key@mytracelight.my.id/123",
 	})
 	transport, ok := tr.(*AsyncTransport)
 	if !ok {
@@ -625,7 +625,7 @@ func TestTransportConfiguration(t *testing.T) {
 		{
 			name: "HTTPProxy",
 			options: TransportOptions{
-				Dsn:       "https://key@sentry.io/123",
+				Dsn:       "https://key@mytracelight.my.id/123",
 				HTTPProxy: "http://proxy:8080",
 			},
 			async: true,
@@ -652,7 +652,7 @@ func TestTransportConfiguration(t *testing.T) {
 		{
 			name: "HTTPSProxy",
 			options: TransportOptions{
-				Dsn:        "https://key@sentry.io/123",
+				Dsn:        "https://key@mytracelight.my.id/123",
 				HTTPSProxy: "https://secure-proxy:8443",
 			},
 			async: true,
@@ -676,7 +676,7 @@ func TestTransportConfiguration(t *testing.T) {
 		{
 			name: "CustomHTTPTransport",
 			options: TransportOptions{
-				Dsn:           "https://key@sentry.io/123",
+				Dsn:           "https://key@mytracelight.my.id/123",
 				HTTPTransport: &http.Transport{},
 				HTTPProxy:     "http://proxy:8080",
 			},
@@ -691,7 +691,7 @@ func TestTransportConfiguration(t *testing.T) {
 		{
 			name: "CaCerts",
 			options: TransportOptions{
-				Dsn:     "https://key@sentry.io/123",
+				Dsn:     "https://key@mytracelight.my.id/123",
 				CaCerts: x509.NewCertPool(),
 			},
 			async: false,
@@ -712,7 +712,7 @@ func TestTransportConfiguration(t *testing.T) {
 		{
 			name: "AsyncTransport defaults",
 			options: TransportOptions{
-				Dsn: "https://key@sentry.io/123",
+				Dsn: "https://key@mytracelight.my.id/123",
 			},
 			async: true,
 			validate: func(t *testing.T, tr interface{}) {
@@ -728,7 +728,7 @@ func TestTransportConfiguration(t *testing.T) {
 		{
 			name: "SyncTransport defaults",
 			options: TransportOptions{
-				Dsn: "https://key@sentry.io/123",
+				Dsn: "https://key@mytracelight.my.id/123",
 			},
 			async: false,
 			validate: func(t *testing.T, tr interface{}) {

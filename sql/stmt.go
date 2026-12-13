@@ -1,39 +1,39 @@
-package sentrysql
+package mytracelightsql
 
 import (
 	"context"
 	"database/sql/driver"
 )
 
-// sentryStmt wraps a driver.Stmt.
-type sentryStmt struct {
+// mytracelightStmt wraps a driver.Stmt.
+type mytracelightStmt struct {
 	stmt  driver.Stmt
-	conn  *sentryConn
+	conn  *mytracelightConn
 	query string
 }
 
-func newStmt(s driver.Stmt, conn *sentryConn, query string) driver.Stmt {
-	return &sentryStmt{stmt: s, conn: conn, query: query}
+func newStmt(s driver.Stmt, conn *mytracelightConn, query string) driver.Stmt {
+	return &mytracelightStmt{stmt: s, conn: conn, query: query}
 }
 
 // Close implements driver.Stmt.
-func (s *sentryStmt) Close() error { return s.stmt.Close() }
+func (s *mytracelightStmt) Close() error { return s.stmt.Close() }
 
 // NumInput implements driver.Stmt.
-func (s *sentryStmt) NumInput() int { return s.stmt.NumInput() }
+func (s *mytracelightStmt) NumInput() int { return s.stmt.NumInput() }
 
 // Exec implements driver.Stmt.
-func (s *sentryStmt) Exec(args []driver.Value) (driver.Result, error) {
+func (s *mytracelightStmt) Exec(args []driver.Value) (driver.Result, error) {
 	return s.stmt.Exec(args) //nolint:staticcheck // required by driver.Stmt; ExecContext covers the modern path.
 }
 
 // Query implements driver.Stmt.
-func (s *sentryStmt) Query(args []driver.Value) (driver.Rows, error) {
+func (s *mytracelightStmt) Query(args []driver.Value) (driver.Rows, error) {
 	return s.stmt.Query(args) //nolint:staticcheck // required by driver.Stmt; QueryContext covers the modern path.
 }
 
 // ExecContext implements driver.StmtExecContext with fallback to Exec.
-func (s *sentryStmt) ExecContext(ctx context.Context, args []driver.NamedValue) (res driver.Result, err error) {
+func (s *mytracelightStmt) ExecContext(ctx context.Context, args []driver.NamedValue) (res driver.Result, err error) {
 	if ec, ok := s.stmt.(driver.StmtExecContext); ok {
 		span := startQuerySpan(ctx, s.conn, s.conn.cfg, opExec, s.query)
 		defer func() { finishSpan(span, err) }()
@@ -54,7 +54,7 @@ func (s *sentryStmt) ExecContext(ctx context.Context, args []driver.NamedValue) 
 }
 
 // QueryContext implements driver.StmtQueryContext with fallback to Query.
-func (s *sentryStmt) QueryContext(ctx context.Context, args []driver.NamedValue) (rows driver.Rows, err error) {
+func (s *mytracelightStmt) QueryContext(ctx context.Context, args []driver.NamedValue) (rows driver.Rows, err error) {
 	if qc, ok := s.stmt.(driver.StmtQueryContext); ok {
 		span := startQuerySpan(ctx, s.conn, s.conn.cfg, opQuery, s.query)
 		defer func() { finishSpan(span, err) }()
@@ -76,7 +76,7 @@ func (s *sentryStmt) QueryContext(ctx context.Context, args []driver.NamedValue)
 
 // CheckNamedValue implements driver.NamedValueChecker when the underlying
 // statement supports it.
-func (s *sentryStmt) CheckNamedValue(nv *driver.NamedValue) error {
+func (s *mytracelightStmt) CheckNamedValue(nv *driver.NamedValue) error {
 	if ch, ok := s.stmt.(driver.NamedValueChecker); ok {
 		return ch.CheckNamedValue(nv)
 	}
@@ -88,7 +88,7 @@ func (s *sentryStmt) CheckNamedValue(nv *driver.NamedValue) error {
 
 // ColumnConverter implements driver.ColumnConverter when the underlying
 // statement supports it.
-func (s *sentryStmt) ColumnConverter(idx int) driver.ValueConverter {
+func (s *mytracelightStmt) ColumnConverter(idx int) driver.ValueConverter {
 	if cc, ok := s.stmt.(driver.ColumnConverter); ok { //nolint:staticcheck // ColumnConverter is deprecated but still honored by the stdlib.
 		return cc.ColumnConverter(idx)
 	}

@@ -1,4 +1,4 @@
-package sentrysql
+package mytracelightsql
 
 import (
 	"context"
@@ -6,16 +6,16 @@ import (
 	"io"
 )
 
-// sentryConnector wraps a driver.Connector so that returned connections are
-// wrapped with sentryConn.
-type sentryConnector struct {
+// mytracelightConnector wraps a driver.Connector so that returned connections are
+// wrapped with mytracelightConn.
+type mytracelightConnector struct {
 	connector driver.Connector
 	drv       driver.Driver
 	cfg       *config
 }
 
-func newConnector(c driver.Connector, cfg *config) *sentryConnector {
-	return &sentryConnector{
+func newConnector(c driver.Connector, cfg *config) *mytracelightConnector {
+	return &mytracelightConnector{
 		connector: c,
 		drv:       newDriver(c.Driver(), cfg),
 		cfg:       cfg,
@@ -23,7 +23,7 @@ func newConnector(c driver.Connector, cfg *config) *sentryConnector {
 }
 
 // Connect implements driver.Connector.
-func (c *sentryConnector) Connect(ctx context.Context) (driver.Conn, error) {
+func (c *mytracelightConnector) Connect(ctx context.Context) (driver.Conn, error) {
 	conn, err := c.connector.Connect(ctx)
 	if err != nil {
 		return nil, err
@@ -32,11 +32,11 @@ func (c *sentryConnector) Connect(ctx context.Context) (driver.Conn, error) {
 }
 
 // Driver implements driver.Connector.
-func (c *sentryConnector) Driver() driver.Driver { return c.drv }
+func (c *mytracelightConnector) Driver() driver.Driver { return c.drv }
 
 // Close checks if underlying connector implements io.Closer to Close
 // the connection.
-func (c *sentryConnector) Close() error {
+func (c *mytracelightConnector) Close() error {
 	if cl, ok := c.connector.(io.Closer); ok {
 		return cl.Close()
 	}

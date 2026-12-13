@@ -5,22 +5,22 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 func main() {
-	_ = sentry.Init(sentry.ClientOptions{
+	_ = mytracelight.Init(mytracelight.ClientOptions{
 		Dsn:   "https://hello@example.com/1337",
 		Debug: true,
 	})
 
-	sentry.CaptureMessage("Event #1")
-	sentry.CaptureMessage("Event #2")
-	sentry.CaptureMessage("Event #3")
+	mytracelight.CaptureMessage("Event #1")
+	mytracelight.CaptureMessage("Event #2")
+	mytracelight.CaptureMessage("Event #3")
 
 	go func() {
-		sentry.CaptureMessage("Event #4")
-		sentry.CaptureMessage("Event #5")
+		mytracelight.CaptureMessage("Event #4")
+		mytracelight.CaptureMessage("Event #5")
 	}()
 
 	fmt.Println("=> Flushing transport buffer")
@@ -28,7 +28,7 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*2)
 	defer cancel()
 
-	if sentry.FlushWithContext(ctx) {
+	if mytracelight.FlushWithContext(ctx) {
 		fmt.Println("=> All queued events delivered!")
 	} else {
 		fmt.Println("=> Flush timeout reached")

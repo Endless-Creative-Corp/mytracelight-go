@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"bytes"
@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	internalHttp "github.com/getsentry/sentry-go/internal/http"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	internalHttp "github.com/enrichoalkalas01/mytracelight-go/internal/http"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	pkgErrors "github.com/pkg/errors"
@@ -131,7 +131,7 @@ func TestCaptureMessageEmptyString(t *testing.T) {
 	want := &Event{
 		Exception: []Exception{
 			{
-				Type:       "sentry.usageError",
+				Type:       "mytracelight.usageError",
 				Value:      "CaptureMessage called with empty message",
 				Stacktrace: &Stacktrace{Frames: []Frame{}},
 			},
@@ -196,7 +196,7 @@ func TestCaptureException(t *testing.T) {
 			err:  nil,
 			want: []Exception{
 				{
-					Type:       "sentry.usageError",
+					Type:       "mytracelight.usageError",
 					Value:      "CaptureException called with nil error",
 					Stacktrace: &Stacktrace{Frames: []Frame{}},
 				},
@@ -221,7 +221,7 @@ func TestCaptureException(t *testing.T) {
 			err:  pkgErrors.WithStack(&customErr{}),
 			want: []Exception{
 				{
-					Type:       "*sentry.customErr",
+					Type:       "*mytracelight.customErr",
 					Value:      "wat",
 					Stacktrace: nil,
 					Mechanism: &Mechanism{
@@ -251,7 +251,7 @@ func TestCaptureException(t *testing.T) {
 			err:  &customErrWithCause{cause: nil},
 			want: []Exception{
 				{
-					Type:       "*sentry.customErrWithCause",
+					Type:       "*mytracelight.customErrWithCause",
 					Value:      "err",
 					Stacktrace: &Stacktrace{Frames: []Frame{}},
 				},
@@ -262,7 +262,7 @@ func TestCaptureException(t *testing.T) {
 			err:  &customErrWithCause{cause: &customErr{}},
 			want: []Exception{
 				{
-					Type:       "*sentry.customErr",
+					Type:       "*mytracelight.customErr",
 					Value:      "wat",
 					Stacktrace: nil,
 					Mechanism: &Mechanism{
@@ -274,7 +274,7 @@ func TestCaptureException(t *testing.T) {
 					},
 				},
 				{
-					Type:       "*sentry.customErrWithCause",
+					Type:       "*mytracelight.customErrWithCause",
 					Value:      "err",
 					Stacktrace: &Stacktrace{Frames: []Frame{}},
 					Mechanism: &Mechanism{
@@ -304,7 +304,7 @@ func TestCaptureException(t *testing.T) {
 					},
 				},
 				{
-					Type:       "sentry.wrappedError",
+					Type:       "mytracelight.wrappedError",
 					Value:      "wrapped: original",
 					Stacktrace: &Stacktrace{Frames: []Frame{}},
 					Mechanism: &Mechanism{
@@ -371,14 +371,14 @@ func TestCaptureEvent(t *testing.T) {
 		Level:      LevelInfo,
 		Platform:   "go",
 		Sdk: SdkInfo{
-			Name:         "sentry.go",
+			Name:         "mytracelight.go",
 			Version:      SDKVersion,
 			Integrations: []string{},
 			Packages: []SdkPackage{
 				{
 					// FIXME: name format doesn't follow spec in
-					// https://docs.sentry.io/development/sdk-dev/event-payloads/sdk/
-					Name:    "sentry-go",
+					// https://docs.mytracelight.my.id/development/sdk-dev/event-payloads/sdk/
+					Name:    "mytracelight-go",
 					Version: SDKVersion,
 				},
 				// TODO: perhaps the list of packages is incomplete or there
@@ -408,7 +408,7 @@ func TestCaptureEventNil(t *testing.T) {
 	want := &Event{
 		Exception: []Exception{
 			{
-				Type:       "sentry.usageError",
+				Type:       "mytracelight.usageError",
 				Value:      "CaptureEvent called with nil event",
 				Stacktrace: &Stacktrace{Frames: []Frame{}},
 			},
@@ -955,7 +955,7 @@ func TestSampleRate(t *testing.T) {
 }
 func TestClient_ParseOrgID(t *testing.T) {
 	c, err := NewClient(ClientOptions{
-		Dsn: "https://example@o1.ingest.us.sentry.io/1337",
+		Dsn: "https://example@o1.ingest.us.mytracelight.my.id/1337",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -966,7 +966,7 @@ func TestClient_ParseOrgID(t *testing.T) {
 func TestClient_ParseOrgIDInvalid(t *testing.T) {
 	c, err := NewClient(ClientOptions{
 		// org id is MaxUint64 + 1, should be considered empty
-		Dsn: "https://example@o18446744073709551616.ingest.us.sentry.io/1337",
+		Dsn: "https://example@o18446744073709551616.ingest.us.mytracelight.my.id/1337",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -976,7 +976,7 @@ func TestClient_ParseOrgIDInvalid(t *testing.T) {
 
 func TestClientOptions_OrgIDShouldOverrideParsed(t *testing.T) {
 	c, err := NewClient(ClientOptions{
-		Dsn:   "https://example@o1.ingest.us.sentry.io/1337",
+		Dsn:   "https://example@o1.ingest.us.mytracelight.my.id/1337",
 		OrgID: 2,
 	})
 	if err != nil {
@@ -1111,10 +1111,10 @@ func TestCustomMaxSpansProperty(t *testing.T) {
 
 func TestSDKIdentifier(t *testing.T) {
 	client, _, _ := setupClientTest()
-	assertEqual(t, client.GetSDKIdentifier(), "sentry.go")
+	assertEqual(t, client.GetSDKIdentifier(), "mytracelight.go")
 
-	client.SetSDKIdentifier("sentry.go.test")
-	assertEqual(t, client.GetSDKIdentifier(), "sentry.go.test")
+	client.SetSDKIdentifier("mytracelight.go.test")
+	assertEqual(t, client.GetSDKIdentifier(), "mytracelight.go.test")
 }
 
 func TestClientSetsUpTransport(t *testing.T) {
@@ -1234,8 +1234,8 @@ func setupMultiClientEnv(t *testing.T) *multiClientEnv {
 	}
 
 	e := &multiClientEnv{}
-	e.client1, e.transport1 = mkClient("https://public@example.com/sentry/1")
-	e.client2, e.transport2 = mkClient("https://public@example.com/sentry/2")
+	e.client1, e.transport1 = mkClient("https://public@example.com/mytracelight/1")
+	e.client2, e.transport2 = mkClient("https://public@example.com/mytracelight/2")
 	e.traceID1 = TraceIDFromHex("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1")
 	e.traceID2 = TraceIDFromHex("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2")
 

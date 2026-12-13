@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// apiVersion is the version of the Sentry API.
+// apiVersion is the version of the MyTraceLight API.
 const apiVersion = "7"
 
 type scheme string
@@ -31,14 +31,14 @@ func (scheme scheme) defaultPort() int {
 	}
 }
 
-// DsnParseError represents an error that occurs if a Sentry
+// DsnParseError represents an error that occurs if a MyTraceLight
 // DSN cannot be parsed.
 type DsnParseError struct {
 	Message string
 }
 
 func (e DsnParseError) Error() string {
-	return "[Sentry] DsnParseError: " + e.Message
+	return "[MyTraceLight] DsnParseError: " + e.Message
 }
 
 // Dsn is used as the remote address source to client transport.
@@ -235,7 +235,7 @@ func (dsn Dsn) GetAPIURL() *url.URL {
 // against the /envelope endpoint are added automatically.
 func (dsn Dsn) RequestHeaders(sdkVersion string) map[string]string {
 	auth := fmt.Sprintf("Sentry sentry_version=%s, sentry_timestamp=%d, "+
-		"sentry_client=sentry.go/%s, sentry_key=%s", apiVersion, time.Now().Unix(), sdkVersion, dsn.publicKey)
+		"sentry_client=mytracelight.go/%s, sentry_key=%s", apiVersion, time.Now().Unix(), sdkVersion, dsn.publicKey)
 
 	if dsn.secretKey != "" {
 		auth = fmt.Sprintf("%s, sentry_secret=%s", auth, dsn.secretKey)

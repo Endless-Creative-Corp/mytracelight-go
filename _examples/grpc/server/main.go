@@ -7,9 +7,9 @@ import (
 	"net"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/_examples/grpc/server/examplepb"
-	sentrygrpc "github.com/getsentry/sentry-go/grpc"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/_examples/grpc/server/examplepb"
+	mytracelightgrpc "github.com/enrichoalkalas01/mytracelight-go/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )
@@ -58,22 +58,22 @@ func (s *ExampleServiceServer) StreamExample(stream examplepb.ExampleService_Str
 }
 
 func main() {
-	// Initialize Sentry
-	err := sentry.Init(sentry.ClientOptions{
+	// Initialize MyTraceLight
+	err := mytracelight.Init(mytracelight.ClientOptions{
 		Dsn:              "",
 		TracesSampleRate: 1.0,
 	})
 	if err != nil {
-		log.Fatalf("sentry.Init: %s", err)
+		log.Fatalf("mytracelight.Init: %s", err)
 	}
-	defer sentry.Flush(2 * time.Second)
+	defer mytracelight.Flush(2 * time.Second)
 
-	// Create a new gRPC server with Sentry interceptors
+	// Create a new gRPC server with MyTraceLight interceptors
 	server := grpc.NewServer(
-		grpc.UnaryInterceptor(sentrygrpc.UnaryServerInterceptor(sentrygrpc.ServerOptions{
+		grpc.UnaryInterceptor(mytracelightgrpc.UnaryServerInterceptor(mytracelightgrpc.ServerOptions{
 			Repanic: true,
 		})),
-		grpc.StreamInterceptor(sentrygrpc.StreamServerInterceptor(sentrygrpc.ServerOptions{
+		grpc.StreamInterceptor(mytracelightgrpc.StreamServerInterceptor(mytracelightgrpc.ServerOptions{
 			Repanic: true,
 		})),
 	)

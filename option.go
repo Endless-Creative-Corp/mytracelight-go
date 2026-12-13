@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 // Option represents an optional configuration value.
 //

@@ -10,7 +10,7 @@ import (
 
 var errInvalidXSRLRetryAfter = errors.New("invalid retry-after value")
 
-// parseXSentryRateLimits returns a RateLimits map by parsing an input string in
+// parseXMyTraceLightRateLimits returns a RateLimits map by parsing an input string in
 // the format of the X-Sentry-Rate-Limits header.
 //
 // Example
@@ -21,7 +21,7 @@ var errInvalidXSRLRetryAfter = errors.New("invalid retry-after value")
 // next 2700 seconds.
 //
 // Limits for unknown categories are ignored.
-func parseXSentryRateLimits(s string, now time.Time) Map {
+func parseXMyTraceLightRateLimits(s string, now time.Time) Map {
 	// https://github.com/getsentry/relay/blob/0424a2e017d193a93918053c90cdae9472d164bf/relay-server/src/utils/rate_limits.rs#L44-L82
 	m := make(Map, len(knownCategories))
 	for _, limit := range strings.Split(s, ",") {

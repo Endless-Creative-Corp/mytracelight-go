@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 )
@@ -479,7 +479,7 @@ func TestConcurrentHubClone(t *testing.T) {
 		hub.PopScope()
 		hub.BindClient(client)
 		// Clone scope in a new Goroutine as documented in
-		// https://docs.sentry.io/platforms/go/goroutines/.
+		// https://docs.mytracelight.my.id/platforms/go/goroutines/.
 		go func(i int) {
 			defer wg.Done()
 			localHub := hub.Clone()

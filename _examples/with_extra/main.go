@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 func prettyPrint(v interface{}) string {
@@ -15,14 +15,14 @@ func prettyPrint(v interface{}) string {
 
 type devNullTransport struct{}
 
-func (t *devNullTransport) Configure(options sentry.ClientOptions) {
-	dsn, _ := sentry.NewDsn(options.Dsn)
+func (t *devNullTransport) Configure(options mytracelight.ClientOptions) {
+	dsn, _ := mytracelight.NewDsn(options.Dsn)
 	fmt.Println()
 	fmt.Println("Store Endpoint:", dsn.StoreAPIURL())
 	fmt.Println("Headers:", dsn.RequestHeaders())
 	fmt.Println()
 }
-func (t *devNullTransport) SendEvent(event *sentry.Event) {
+func (t *devNullTransport) SendEvent(event *mytracelight.Event) {
 	fmt.Println("Faked Transport")
 }
 
@@ -49,8 +49,8 @@ func (ee ExtractExtra) Name() string {
 	return "ExtractExtra"
 }
 
-func (ee ExtractExtra) SetupOnce(client *sentry.Client) {
-	client.AddEventProcessor(func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+func (ee ExtractExtra) SetupOnce(client *mytracelight.Client) {
+	client.AddEventProcessor(func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 		if ex, ok := hint.OriginalException.(CustomComplexError); ok {
 			for key, val := range ex.GimmeMoreData() {
 				event.Extra[key] = val
@@ -62,10 +62,10 @@ func (ee ExtractExtra) SetupOnce(client *sentry.Client) {
 }
 
 func main() {
-	if err := sentry.Init(sentry.ClientOptions{
+	if err := mytracelight.Init(mytracelight.ClientOptions{
 		Debug: true,
 		Dsn:   "https://hello@example.com/1337",
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			// Solution 1 (use beforeSend, which will be applied to
 			// error events and is usually application specific):
 			if ex, ok := hint.OriginalException.(CustomComplexError); ok {
@@ -83,7 +83,7 @@ func main() {
 		// Solution 2 (use custom integration, which will be
 		// applied to all events, can be extracted as a
 		// separate utility, and reused across projects):
-		Integrations: func(integrations []sentry.Integration) []sentry.Integration {
+		Integrations: func(integrations []mytracelight.Integration) []mytracelight.Integration {
 			return append(integrations, new(ExtractExtra))
 		},
 	}); err != nil {
@@ -93,8 +93,8 @@ func main() {
 	// Solution 3 and 4 (use scope event processors, which can be either
 	// applied to all events - if used with ConfigureScope or per
 	// event/block if used with WithScope):
-	sentry.ConfigureScope(func(scope *sentry.Scope) {
-		scope.AddEventProcessor(func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+	mytracelight.ConfigureScope(func(scope *mytracelight.Scope) {
+		scope.AddEventProcessor(func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			if ex, ok := hint.OriginalException.(CustomComplexError); ok {
 				for key, val := range ex.GimmeMoreData() {
 					event.Extra[key] = val
@@ -112,5 +112,5 @@ func main() {
 		},
 	}
 
-	sentry.CaptureException(errWithExtra)
+	mytracelight.CaptureException(errWithExtra)
 }

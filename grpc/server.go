@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Part of this code is derived from [github.com/johnbellone/grpc-middleware-sentry], licensed under the Apache 2.0 License.
+// Part of this code is derived from [github.com/johnbellone/grpc-middleware-mytracelight], licensed under the Apache 2.0 License.
 
-package sentrygrpc
+package mytracelightgrpc
 
 import (
 	"context"
 	"strings"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	sdkIdentifier              = "sentry.go.grpc"
+	sdkIdentifier              = "mytracelight.go.grpc"
 	defaultServerOperationName = "rpc.server"
 	internalServerErrorMessage = "internal server error"
 )
@@ -25,20 +25,20 @@ type ServerOptions struct {
 	// Repanic determines whether the application should re-panic after recovery.
 	Repanic bool
 
-	// WaitForDelivery determines if the interceptor should block until events are sent to Sentry.
+	// WaitForDelivery determines if the interceptor should block until events are sent to MyTraceLight.
 	WaitForDelivery bool
 
-	// Timeout sets the maximum duration for Sentry event delivery.
+	// Timeout sets the maximum duration for MyTraceLight event delivery.
 	Timeout time.Duration
 }
 
 func (o *ServerOptions) setDefaults() {
 	if o.Timeout == 0 {
-		o.Timeout = sentry.DefaultFlushTimeout
+		o.Timeout = mytracelight.DefaultFlushTimeout
 	}
 }
 
-func recoverWithSentry(ctx context.Context, hub *sentry.Hub, o ServerOptions, onRecover func()) {
+func recoverWithMyTraceLight(ctx context.Context, hub *mytracelight.Hub, o ServerOptions, onRecover func()) {
 	if r := recover(); r != nil {
 		eventID := hub.RecoverWithContext(ctx, r)
 
@@ -56,10 +56,10 @@ func recoverWithSentry(ctx context.Context, hub *sentry.Hub, o ServerOptions, on
 	}
 }
 
-func hubFromServerContext(ctx context.Context) *sentry.Hub {
-	hub := sentry.GetHubFromContext(ctx)
+func hubFromServerContext(ctx context.Context) *mytracelight.Hub {
+	hub := mytracelight.GetHubFromContext(ctx)
 	if hub == nil {
-		hub = sentry.CurrentHub().Clone()
+		hub = mytracelight.CurrentHub().Clone()
 	}
 
 	if client := hub.Client(); client != nil {
@@ -71,24 +71,24 @@ func hubFromServerContext(ctx context.Context) *sentry.Hub {
 
 func traceHeadersFromContext(ctx context.Context) (metadata.MD, string, string) {
 	md, _ := metadata.FromIncomingContext(ctx)
-	return md, getFirstHeader(md, sentry.SentryTraceHeader), getFirstHeader(md, sentry.SentryBaggageHeader)
+	return md, getFirstHeader(md, mytracelight.MyTraceLightTraceHeader), getFirstHeader(md, mytracelight.MyTraceLightBaggageHeader)
 }
 
-func startServerTransaction(ctx context.Context, fullMethod string) (context.Context, *sentry.Hub, *sentry.Span) {
+func startServerTransaction(ctx context.Context, fullMethod string) (context.Context, *mytracelight.Hub, *mytracelight.Span) {
 	hub := hubFromServerContext(ctx)
-	md, sentryTraceHeader, sentryBaggageHeader := traceHeadersFromContext(ctx)
+	md, mytracelightTraceHeader, mytracelightBaggageHeader := traceHeadersFromContext(ctx)
 	name, service, method := parseGRPCMethod(fullMethod)
 
 	setScopeMetadata(hub, name, md)
 
-	transaction := sentry.StartTransaction(
-		sentry.SetHubOnContext(ctx, hub),
+	transaction := mytracelight.StartTransaction(
+		mytracelight.SetHubOnContext(ctx, hub),
 		name,
-		sentry.ContinueTrace(hub, sentryTraceHeader, sentryBaggageHeader),
-		sentry.WithOpName(defaultServerOperationName),
-		sentry.WithDescription(name),
-		sentry.WithTransactionSource(sentry.SourceRoute),
-		sentry.WithSpanOrigin(sentry.SpanOriginGrpc),
+		mytracelight.ContinueTrace(hub, mytracelightTraceHeader, mytracelightBaggageHeader),
+		mytracelight.WithOpName(defaultServerOperationName),
+		mytracelight.WithDescription(name),
+		mytracelight.WithTransactionSource(mytracelight.SourceRoute),
+		mytracelight.WithSpanOrigin(mytracelight.SpanOriginGrpc),
 	)
 	if service != "" {
 		transaction.SetData("rpc.service", service)
@@ -101,7 +101,7 @@ func startServerTransaction(ctx context.Context, fullMethod string) (context.Con
 	return transaction.Context(), hub, transaction
 }
 
-func setRPCStatus(span *sentry.Span, err error) {
+func setRPCStatus(span *mytracelight.Span, err error) {
 	code := grpcStatusCode(err)
 	span.Status = toSpanStatus(code)
 	span.SetData("rpc.grpc.status_code", int(code))
@@ -126,7 +126,7 @@ func UnaryServerInterceptor(opts ServerOptions) grpc.UnaryServerInterceptor {
 		ctx, hub, transaction := startServerTransaction(ctx, info.FullMethod)
 		defer transaction.Finish()
 
-		defer recoverWithSentry(ctx, hub, opts, func() {
+		defer recoverWithMyTraceLight(ctx, hub, opts, func() {
 			err = status.Error(codes.Internal, internalServerErrorMessage)
 			setRPCStatus(transaction, err)
 		})
@@ -138,7 +138,7 @@ func UnaryServerInterceptor(opts ServerOptions) grpc.UnaryServerInterceptor {
 	}
 }
 
-// StreamServerInterceptor provides Sentry integration for streaming gRPC calls.
+// StreamServerInterceptor provides MyTraceLight integration for streaming gRPC calls.
 func StreamServerInterceptor(opts ServerOptions) grpc.StreamServerInterceptor {
 	opts.setDefaults()
 	return func(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) (err error) {
@@ -147,7 +147,7 @@ func StreamServerInterceptor(opts ServerOptions) grpc.StreamServerInterceptor {
 
 		stream := wrapServerStream(ctx, ss)
 
-		defer recoverWithSentry(ctx, hub, opts, func() {
+		defer recoverWithMyTraceLight(ctx, hub, opts, func() {
 			err = status.Error(codes.Internal, internalServerErrorMessage)
 			setRPCStatus(transaction, err)
 		})
@@ -166,16 +166,16 @@ func getFirstHeader(md metadata.MD, key string) string {
 	return ""
 }
 
-func setScopeMetadata(hub *sentry.Hub, method string, md metadata.MD) {
-	hub.ConfigureScope(func(scope *sentry.Scope) {
-		scope.SetContext("grpc", sentry.Context{
+func setScopeMetadata(hub *mytracelight.Hub, method string, md metadata.MD) {
+	hub.ConfigureScope(func(scope *mytracelight.Scope) {
+		scope.SetContext("grpc", mytracelight.Context{
 			"method":   method,
 			"metadata": metadataToContext(hub.Client(), md),
 		})
 	})
 }
 
-func filterMetadataCookies(dc sentry.DataCollection, key string, values []string) (string, bool) {
+func filterMetadataCookies(dc mytracelight.DataCollection, key string, values []string) (string, bool) {
 	var cookies string
 	if strings.EqualFold(key, "set-cookie") {
 		cookies = dc.FilterSetCookies(values)
@@ -185,7 +185,7 @@ func filterMetadataCookies(dc sentry.DataCollection, key string, values []string
 	return cookies, cookies != ""
 }
 
-func metadataToContext(client *sentry.Client, md metadata.MD) map[string]any {
+func metadataToContext(client *mytracelight.Client, md metadata.MD) map[string]any {
 	if len(md) == 0 {
 		return nil
 	}
@@ -253,29 +253,29 @@ func (w *wrappedServerStream) Context() context.Context {
 	return w.ctx
 }
 
-var codeToSpanStatus = map[codes.Code]sentry.SpanStatus{
-	codes.OK:                 sentry.SpanStatusOK,
-	codes.Canceled:           sentry.SpanStatusCanceled,
-	codes.Unknown:            sentry.SpanStatusUnknown,
-	codes.InvalidArgument:    sentry.SpanStatusInvalidArgument,
-	codes.DeadlineExceeded:   sentry.SpanStatusDeadlineExceeded,
-	codes.NotFound:           sentry.SpanStatusNotFound,
-	codes.AlreadyExists:      sentry.SpanStatusAlreadyExists,
-	codes.PermissionDenied:   sentry.SpanStatusPermissionDenied,
-	codes.ResourceExhausted:  sentry.SpanStatusResourceExhausted,
-	codes.FailedPrecondition: sentry.SpanStatusFailedPrecondition,
-	codes.Aborted:            sentry.SpanStatusAborted,
-	codes.OutOfRange:         sentry.SpanStatusOutOfRange,
-	codes.Unimplemented:      sentry.SpanStatusUnimplemented,
-	codes.Internal:           sentry.SpanStatusInternalError,
-	codes.Unavailable:        sentry.SpanStatusUnavailable,
-	codes.DataLoss:           sentry.SpanStatusDataLoss,
-	codes.Unauthenticated:    sentry.SpanStatusUnauthenticated,
+var codeToSpanStatus = map[codes.Code]mytracelight.SpanStatus{
+	codes.OK:                 mytracelight.SpanStatusOK,
+	codes.Canceled:           mytracelight.SpanStatusCanceled,
+	codes.Unknown:            mytracelight.SpanStatusUnknown,
+	codes.InvalidArgument:    mytracelight.SpanStatusInvalidArgument,
+	codes.DeadlineExceeded:   mytracelight.SpanStatusDeadlineExceeded,
+	codes.NotFound:           mytracelight.SpanStatusNotFound,
+	codes.AlreadyExists:      mytracelight.SpanStatusAlreadyExists,
+	codes.PermissionDenied:   mytracelight.SpanStatusPermissionDenied,
+	codes.ResourceExhausted:  mytracelight.SpanStatusResourceExhausted,
+	codes.FailedPrecondition: mytracelight.SpanStatusFailedPrecondition,
+	codes.Aborted:            mytracelight.SpanStatusAborted,
+	codes.OutOfRange:         mytracelight.SpanStatusOutOfRange,
+	codes.Unimplemented:      mytracelight.SpanStatusUnimplemented,
+	codes.Internal:           mytracelight.SpanStatusInternalError,
+	codes.Unavailable:        mytracelight.SpanStatusUnavailable,
+	codes.DataLoss:           mytracelight.SpanStatusDataLoss,
+	codes.Unauthenticated:    mytracelight.SpanStatusUnauthenticated,
 }
 
-func toSpanStatus(code codes.Code) sentry.SpanStatus {
+func toSpanStatus(code codes.Code) mytracelight.SpanStatus {
 	if spanStatus, ok := codeToSpanStatus[code]; ok {
 		return spanStatus
 	}
-	return sentry.SpanStatusUndefined
+	return mytracelight.SpanStatusUndefined
 }

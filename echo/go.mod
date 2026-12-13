@@ -1,11 +1,11 @@
-module github.com/getsentry/sentry-go/echo
+module github.com/enrichoalkalas01/mytracelight-go/echo
 
 go 1.26.0
 
-replace github.com/getsentry/sentry-go => ../
+replace github.com/enrichoalkalas01/mytracelight-go => ../
 
 require (
-	github.com/getsentry/sentry-go v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go v0.50.1
 	github.com/google/go-cmp v0.7.0
 	github.com/labstack/echo/v5 v5.2.0
 )

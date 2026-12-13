@@ -1,20 +1,18 @@
 <p align="center">
-  <a href="https://sentry.io" target="_blank" align="center">
-    <img src="https://sentry-brand.storage.googleapis.com/sentry-logo-black.png" width="280">
-  </a>
+  <b>MyTraceLight</b>
   <br />
 </p>
 
-# Official Sentry net/http Handler for Sentry-go SDK
+# Official MyTraceLight net/http Handler for MyTraceLight-go SDK
 
-**go.dev:** https://pkg.go.dev/github.com/getsentry/sentry-go/http
+**go.dev:** https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/http
 
-**Example:** https://github.com/getsentry/sentry-go/tree/master/_examples/http
+**Example:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/http
 
 ## Installation
 
 ```sh
-go get github.com/getsentry/sentry-go/http
+go get github.com/enrichoalkalas01/mytracelight-go/http
 ```
 
 ```go
@@ -22,23 +20,23 @@ import (
     "fmt"
     "net/http"
 
-    "github.com/getsentry/sentry-go"
-    sentryhttp "github.com/getsentry/sentry-go/http"
+    "github.com/enrichoalkalas01/mytracelight-go"
+    mytracelighthttp "github.com/enrichoalkalas01/mytracelight-go/http"
 )
 
-// To initialize Sentry's handler, you need to initialize Sentry itself beforehand
-if err := sentry.Init(sentry.ClientOptions{
+// To initialize MyTraceLight's handler, you need to initialize MyTraceLight itself beforehand
+if err := mytracelight.Init(mytracelight.ClientOptions{
     Dsn: "your-public-dsn",
 }); err != nil {
-    fmt.Printf("Sentry initialization failed: %v\n", err)
+    fmt.Printf("MyTraceLight initialization failed: %v\n", err)
 }
 
-// Create an instance of sentryhttp
-sentryHandler := sentryhttp.New(sentryhttp.Options{})
+// Create an instance of mytracelighthttp
+mytracelightHandler := mytracelighthttp.New(mytracelighthttp.Options{})
 
 // Once it's done, you can setup routes and attach the handler as one of your middleware
-http.Handle("/", sentryHandler.Handle(&handler{}))
-http.HandleFunc("/foo", sentryHandler.HandleFunc(func(rw http.ResponseWriter, r *http.Request) {
+http.Handle("/", mytracelightHandler.Handle(&handler{}))
+http.HandleFunc("/foo", mytracelightHandler.HandleFunc(func(rw http.ResponseWriter, r *http.Request) {
     panic("y tho")
 }))
 
@@ -52,12 +50,12 @@ if err := http.ListenAndServe(":3000", nil); err != nil {
 
 ## Configuration
 
-`sentryhttp` accepts a struct of `Options` that allows you to configure how the handler will behave.
+`mytracelighthttp` accepts a struct of `Options` that allows you to configure how the handler will behave.
 
 Currently it respects 3 options:
 
 ```go
-// Whether Sentry should repanic after recovery, in most cases it should be set to true,
+// Whether MyTraceLight should repanic after recovery, in most cases it should be set to true,
 // and you should gracefully handle http responses.
 Repanic         bool
 // Whether you want to block the request before moving forward with the response.
@@ -69,18 +67,18 @@ Timeout         time.Duration
 
 ## Usage
 
-`sentryhttp` attaches an instance of `*sentry.Hub` (https://pkg.go.dev/github.com/getsentry/sentry-go#Hub) to the request's context, which makes it available throughout the rest of the request's lifetime.
-You can access it by using the `sentry.GetHubFromContext()` method on the request itself in any of your proceeding middleware and routes.
-And it should be used instead of the global `sentry.CaptureMessage`, `sentry.CaptureException`, or any other calls, as it keeps the separation of data between the requests.
+`mytracelighthttp` attaches an instance of `*mytracelight.Hub` (https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go#Hub) to the request's context, which makes it available throughout the rest of the request's lifetime.
+You can access it by using the `mytracelight.GetHubFromContext()` method on the request itself in any of your proceeding middleware and routes.
+And it should be used instead of the global `mytracelight.CaptureMessage`, `mytracelight.CaptureException`, or any other calls, as it keeps the separation of data between the requests.
 
-**Keep in mind that `*sentry.Hub` won't be available in middleware attached before to `sentryhttp`!**
+**Keep in mind that `*mytracelight.Hub` won't be available in middleware attached before to `mytracelighthttp`!**
 
 ```go
 type handler struct{}
 
 func (h *handler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
-	if hub := sentry.GetHubFromContext(r.Context()); hub != nil {
-		hub.WithScope(func(scope *sentry.Scope) {
+	if hub := mytracelight.GetHubFromContext(r.Context()); hub != nil {
+		hub.WithScope(func(scope *mytracelight.Scope) {
 			scope.SetTag("unwantedQuery", "someQueryDataMaybe")
 			hub.CaptureMessage("User provided unwanted query string, but we recovered just fine")
 		})
@@ -88,9 +86,9 @@ func (h *handler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 	rw.WriteHeader(http.StatusOK)
 }
 
-func enhanceSentryEvent(handler http.HandlerFunc) http.HandlerFunc {
+func enhanceMyTraceLightEvent(handler http.HandlerFunc) http.HandlerFunc {
 	return func(rw http.ResponseWriter, r *http.Request) {
-		if hub := sentry.GetHubFromContext(r.Context()); hub != nil {
+		if hub := mytracelight.GetHubFromContext(r.Context()); hub != nil {
 			hub.Scope().SetTag("someRandomTag", "maybeYouNeedIt")
 		}
 		handler(rw, r)
@@ -99,13 +97,13 @@ func enhanceSentryEvent(handler http.HandlerFunc) http.HandlerFunc {
 
 // Later in the code
 
-sentryHandler := sentryhttp.New(sentryhttp.Options{
+mytracelightHandler := mytracelighthttp.New(mytracelighthttp.Options{
     Repanic: true,
 })
 
-http.Handle("/", sentryHandler.Handle(&handler{}))
-http.HandleFunc("/foo", sentryHandler.HandleFunc(
-    enhanceSentryEvent(func(rw http.ResponseWriter, r *http.Request) {
+http.Handle("/", mytracelightHandler.Handle(&handler{}))
+http.HandleFunc("/foo", mytracelightHandler.HandleFunc(
+    enhanceMyTraceLightEvent(func(rw http.ResponseWriter, r *http.Request) {
         panic("y tho")
     }),
 ))
@@ -120,11 +118,11 @@ if err := http.ListenAndServe(":3000", nil); err != nil {
 ### Accessing Request in `BeforeSend` callback
 
 ```go
-sentry.Init(sentry.ClientOptions{
+mytracelight.Init(mytracelight.ClientOptions{
     Dsn: "your-public-dsn",
-    BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+    BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
         if hint.Context != nil {
-            if req, ok := hint.Context.Value(sentry.RequestContextKey).(*http.Request); ok {
+            if req, ok := hint.Context.Value(mytracelight.RequestContextKey).(*http.Request); ok {
                 // You have access to the original Request here
             }
         }

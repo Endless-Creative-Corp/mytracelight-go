@@ -1,13 +1,13 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
 	"testing"
 
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 )
 
-func TestSentryLogger_ShouldLinkToCorrectSpan(t *testing.T) {
+func TestMyTraceLightLogger_ShouldLinkToCorrectSpan(t *testing.T) {
 	transport := &MockTransport{}
 	err := Init(ClientOptions{
 		Dsn:              testDsn,

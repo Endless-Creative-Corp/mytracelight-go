@@ -1,7 +1,7 @@
-package sentry
+package mytracelight
 
 import (
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 )
 
 var assertEqual = testutils.AssertEqual

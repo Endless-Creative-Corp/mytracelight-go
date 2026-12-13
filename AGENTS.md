@@ -1,6 +1,6 @@
-# Sentry Go SDK
+# MyTraceLight Go SDK
 
-Single-module Go SDK with integration sub-modules in `github.com/getsentry/sentry-go`.
+Single-module Go SDK with integration sub-modules in `github.com/enrichoalkalas01/mytracelight-go`.
 
 ## Commit Attribution
 
@@ -18,7 +18,7 @@ Co-Authored-By: <agent model name> <agent-email-or-noreply@example.com>
 
 ### Core (`/`)
 
-The root package `sentry` contains the entire public API.
+The root package `mytracelight` contains the entire public API.
 
 ### Attribute Package (`/attribute/`)
 
@@ -69,16 +69,16 @@ The `internalAsyncTransportAdapter` in `transport.go` bridges old `Transport` to
 
 Test tier preference (use the highest tier that covers what you need):
 
-1. **Integration tests** (default) — Prefer `internal/sentrytest` with `sentrytest.Run` or `sentrytest.NewFixture`, plus real routers / `httptest` requests where needed. Prefer tests that use the public API.
-2. **Context-level tests** — Prefer `sentrytest.NewContext` or `fixture.NewContext(parent)` for tracing / context propagation tests. Prefer `sentrytest.NewFixture` for isolated client + hub setup when no HTTP server is needed.
-3. **Unit tests** (sparingly) — Direct `NewClient` + `MockScope` only for self-contained logic where `sentrytest` would add unnecessary indirection.
+1. **Integration tests** (default) — Prefer `internal/mytracelighttest` with `mytracelighttest.Run` or `mytracelighttest.NewFixture`, plus real routers / `httptest` requests where needed. Prefer tests that use the public API.
+2. **Context-level tests** — Prefer `mytracelighttest.NewContext` or `fixture.NewContext(parent)` for tracing / context propagation tests. Prefer `mytracelighttest.NewFixture` for isolated client + hub setup when no HTTP server is needed.
+3. **Unit tests** (sparingly) — Direct `NewClient` + `MockScope` only for self-contained logic where `mytracelighttest` would add unnecessary indirection.
 
 Conventions:
 
 - Table-driven tests for multiple inputs through the same code path
 - `t.Parallel()` for tests that don't share global state
 - `cmp.Diff` with `cmpopts.IgnoreFields` for `*Event` comparison — ignore `EventID`, `Timestamp`, `Sdk`, `sdkMetaData`
-- Prefer `fixture.Flush()` over direct `sentry.Flush(...)` in tests built on `internal/sentrytest`
+- Prefer `fixture.Flush()` over direct `mytracelight.Flush(...)` in tests built on `internal/mytracelighttest`
 - Prefer `fixture.Events()` as the captured event stream; inspect `event.Type` in assertions instead of relying on separate fixture streams
 - `testify` for assertions, `internal/testutils/` for non-assert test helpers like mocks and flush timing
 - All tests must pass `make test-race`
@@ -95,13 +95,13 @@ Thread safety:
 
 ## Reference
 
-- [SDK Development Guide](https://develop.sentry.dev/sdk/)
-- [Commit Guidelines](https://develop.sentry.dev/engineering-practices/commit-messages/)
-- [Hubs & Scopes](https://develop.sentry.dev/sdk/unified-api/#hub)
+- [SDK Development Guide](https://docs.mytracelight.my.id/develop/sdk/)
+- [Commit Guidelines](https://docs.mytracelight.my.id/develop/engineering-practices/commit-messages/)
+- [Hubs & Scopes](https://docs.mytracelight.my.id/develop/sdk/unified-api/#hub)
 
 ## Skills
 
-- `/commit` — Commit with Sentry conventional format
-- `/create-pr` — Create PRs following Sentry conventions
-- `/code-review` — Review PRs following Sentry practices
+- `/commit` — Commit with MyTraceLight conventional format
+- `/create-pr` — Create PRs following MyTraceLight conventions
+- `/code-review` — Review PRs following MyTraceLight practices
 - `/find-bugs` — Audit local changes for bugs and security issues

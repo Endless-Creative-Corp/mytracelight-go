@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 type pickleIntegration struct{}
@@ -13,42 +13,42 @@ func (pi *pickleIntegration) Name() string {
 	return "PickleIntegration"
 }
 
-func (pi *pickleIntegration) SetupOnce(client *sentry.Client) {
+func (pi *pickleIntegration) SetupOnce(client *mytracelight.Client) {
 	client.AddEventProcessor(pi.processor)
 }
 
-func (pi *pickleIntegration) processor(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+func (pi *pickleIntegration) processor(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 	event.Message = fmt.Sprintf("PickleRick Says: %s", event.Message)
 	return event
 }
 
 func main() {
-	scope1 := sentry.NewScope()
-	client1, _ := sentry.NewClient(sentry.ClientOptions{
+	scope1 := mytracelight.NewScope()
+	client1, _ := mytracelight.NewClient(mytracelight.ClientOptions{
 		Dsn: "https://hello@example.com/1",
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			log.Println(event.Message)
 			return nil
 		},
-		Integrations: func(integrations []sentry.Integration) []sentry.Integration {
+		Integrations: func(integrations []mytracelight.Integration) []mytracelight.Integration {
 			return append(integrations, &pickleIntegration{})
 		},
 	})
-	hub1 := sentry.NewHub(client1, scope1)
+	hub1 := mytracelight.NewHub(client1, scope1)
 
-	scope2 := sentry.NewScope()
-	client2, _ := sentry.NewClient(sentry.ClientOptions{
+	scope2 := mytracelight.NewScope()
+	client2, _ := mytracelight.NewClient(mytracelight.ClientOptions{
 		Dsn: "https://hello@example.com/2",
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			log.Println(event.Message)
 			return nil
 		},
 	})
-	hub2 := sentry.NewHub(client2, scope2)
+	hub2 := mytracelight.NewHub(client2, scope2)
 
 	hub1.CaptureMessage("Hub: altered message by pickleIntegration")
 	hub2.CaptureMessage("Hub: _NOT_ altered message by pickleIntegration")
 
-	client1.CaptureMessage("Client: altered message by pickleIntegration", &sentry.EventHint{}, scope1)
-	client2.CaptureMessage("Client: _NOT_ altered message by pickleIntegration", &sentry.EventHint{}, scope2)
+	client1.CaptureMessage("Client: altered message by pickleIntegration", &mytracelight.EventHint{}, scope1)
+	client2.CaptureMessage("Client: _NOT_ altered message by pickleIntegration", &mytracelight.EventHint{}, scope2)
 }

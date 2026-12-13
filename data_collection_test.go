@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"testing"
@@ -33,7 +33,7 @@ func TestNewClientDataCollection(t *testing.T) {
 		{
 			name: "empty explicit config applies spec defaults",
 			options: ClientOptions{
-				Dsn:            "https://key@sentry.io/1",
+				Dsn:            "https://key@mytracelight.my.id/1",
 				DataCollection: &DataCollection{},
 			},
 			want: specDefaults,
@@ -41,7 +41,7 @@ func TestNewClientDataCollection(t *testing.T) {
 		{
 			name: "nil config with SendDefaultPII true applies spec defaults",
 			options: ClientOptions{
-				Dsn:            "https://key@sentry.io/1",
+				Dsn:            "https://key@mytracelight.my.id/1",
 				SendDefaultPII: true,
 			},
 			want: specDefaults,
@@ -49,14 +49,14 @@ func TestNewClientDataCollection(t *testing.T) {
 		{
 			name: "nil config with SendDefaultPII false applies legacy privacy compatibility",
 			options: ClientOptions{
-				Dsn: "https://key@sentry.io/1",
+				Dsn: "https://key@mytracelight.my.id/1",
 			},
 			want: legacyPrivacyDefaults,
 		},
 		{
 			name: "zero-value key-value behaviors use default deny list",
 			options: ClientOptions{
-				Dsn: "https://key@sentry.io/1",
+				Dsn: "https://key@mytracelight.my.id/1",
 				DataCollection: &DataCollection{
 					Cookies:     &KeyValueCollectionBehavior{},
 					HTTPHeaders: &HeaderCollectionConfig{Request: &KeyValueCollectionBehavior{}, Response: &KeyValueCollectionBehavior{}},
@@ -68,7 +68,7 @@ func TestNewClientDataCollection(t *testing.T) {
 		{
 			name: "explicit overrides are preserved and missing fields default",
 			options: ClientOptions{
-				Dsn: "https://key@sentry.io/1",
+				Dsn: "https://key@mytracelight.my.id/1",
 				DataCollection: &DataCollection{
 					UserInfo:    Set(false),
 					Cookies:     &KeyValueCollectionBehavior{Mode: CollectionAllowList, Terms: []string{"session_id"}},
@@ -112,7 +112,7 @@ func TestNewClientDataCollectionSnapshotting(t *testing.T) {
 		HTTPBodies: []BodyType{BodyIncomingRequest},
 	}
 	client, err := NewClient(ClientOptions{
-		Dsn:            "https://key@sentry.io/1",
+		Dsn:            "https://key@mytracelight.my.id/1",
 		DataCollection: input,
 	})
 	if err != nil {
@@ -148,7 +148,7 @@ func TestNewClientDataCollectionSnapshotting(t *testing.T) {
 func TestNewClientLegacyDataCollectionSensitiveTerms(t *testing.T) {
 	t.Parallel()
 
-	client, err := NewClient(ClientOptions{Dsn: "https://key@sentry.io/1"})
+	client, err := NewClient(ClientOptions{Dsn: "https://key@mytracelight.my.id/1"})
 	if err != nil {
 		t.Fatal(err)
 	}

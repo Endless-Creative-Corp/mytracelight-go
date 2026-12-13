@@ -9,8 +9,8 @@ import (
 
 	"grpcdemo/cmd/server/examplepb"
 
-	"github.com/getsentry/sentry-go"
-	sentrygrpc "github.com/getsentry/sentry-go/grpc"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightgrpc "github.com/enrichoalkalas01/mytracelight-go/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
@@ -19,22 +19,22 @@ import (
 const grpcServerAddress = "localhost:50051"
 
 func main() {
-	// Initialize Sentry
-	err := sentry.Init(sentry.ClientOptions{
+	// Initialize MyTraceLight
+	err := mytracelight.Init(mytracelight.ClientOptions{
 		Dsn:              "",
 		TracesSampleRate: 1.0,
 	})
 	if err != nil {
-		log.Fatalf("sentry.Init: %s", err)
+		log.Fatalf("mytracelight.Init: %s", err)
 	}
-	defer sentry.Flush(2 * time.Second)
+	defer mytracelight.Flush(2 * time.Second)
 
-	// Create a connection to the gRPC server with Sentry interceptors
+	// Create a connection to the gRPC server with MyTraceLight interceptors
 	conn, err := grpc.NewClient(
 		grpcServerAddress,
 		grpc.WithTransportCredentials(insecure.NewCredentials()), // Use TLS in production
-		grpc.WithUnaryInterceptor(sentrygrpc.UnaryClientInterceptor()),
-		grpc.WithStreamInterceptor(sentrygrpc.StreamClientInterceptor()),
+		grpc.WithUnaryInterceptor(mytracelightgrpc.UnaryClientInterceptor()),
+		grpc.WithStreamInterceptor(mytracelightgrpc.StreamClientInterceptor()),
 	)
 	if err != nil {
 		log.Fatalf("Failed to connect to gRPC server: %s", err)
@@ -68,7 +68,7 @@ func unaryExample(client examplepb.ExampleServiceClient) {
 	res, err := client.UnaryExample(ctx, req)
 	if err != nil {
 		fmt.Printf("Unary Call Error: %v\n", err)
-		sentry.CaptureException(err)
+		mytracelight.CaptureException(err)
 		return
 	}
 
@@ -86,7 +86,7 @@ func streamExample(client examplepb.ExampleServiceClient) {
 	stream, err := client.StreamExample(ctx)
 	if err != nil {
 		fmt.Printf("Failed to establish stream: %v\n", err)
-		sentry.CaptureException(err)
+		mytracelight.CaptureException(err)
 		return
 	}
 
@@ -96,7 +96,7 @@ func streamExample(client examplepb.ExampleServiceClient) {
 		err := stream.Send(&examplepb.ExampleRequest{Message: msg})
 		if err != nil {
 			fmt.Printf("Stream Send Error: %v\n", err)
-			sentry.CaptureException(err)
+			mytracelight.CaptureException(err)
 			return
 		}
 	}
@@ -110,7 +110,7 @@ func streamExample(client examplepb.ExampleServiceClient) {
 		if err != nil {
 			if err != io.EOF {
 				fmt.Printf("Stream Recv Error: %v\n", err)
-				sentry.CaptureException(err)
+				mytracelight.CaptureException(err)
 			}
 			break
 		}

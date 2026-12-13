@@ -19,7 +19,7 @@ var errInvalidRetryAfter = errors.New("invalid input")
 //
 // parseRetryAfter always returns a usable deadline, even in case of an error.
 //
-// This is the original rate limiting mechanism used by Sentry, superseeded by
+// This is the original rate limiting mechanism used by MyTraceLight, superseeded by
 // the X-Sentry-Rate-Limits response header.
 func parseRetryAfter(s string, now time.Time) (Deadline, error) {
 	if s == "" {

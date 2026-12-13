@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
 )
 
 // Duration Units.
@@ -77,7 +77,7 @@ func NewMeter(ctx context.Context) Meter {
 			}
 		}
 
-		return &sentryMeter{
+		return &mytracelightMeter{
 			ctx:               ctx,
 			hub:               hub,
 			attributes:        make(map[string]attribute.Value),
@@ -90,7 +90,7 @@ func NewMeter(ctx context.Context) Meter {
 	return &noopMeter{}
 }
 
-type sentryMeter struct {
+type mytracelightMeter struct {
 	ctx               context.Context
 	hub               *Hub
 	attributes        map[string]attribute.Value
@@ -98,7 +98,7 @@ type sentryMeter struct {
 	mu                sync.RWMutex
 }
 
-func (m *sentryMeter) emit(ctx context.Context, metricType MetricType, name string, value MetricValue, unit string, attributes map[string]attribute.Value, customScope *Scope) {
+func (m *mytracelightMeter) emit(ctx context.Context, metricType MetricType, name string, value MetricValue, unit string, attributes map[string]attribute.Value, customScope *Scope) {
 	if name == "" {
 		debuglog.Println("empty name provided, dropping metric")
 		return
@@ -157,12 +157,12 @@ func (m *sentryMeter) emit(ctx context.Context, metricType MetricType, name stri
 }
 
 // WithCtx returns a new Meter that uses the given context for trace/span association.
-func (m *sentryMeter) WithCtx(ctx context.Context) Meter {
+func (m *mytracelightMeter) WithCtx(ctx context.Context) Meter {
 	m.mu.RLock()
 	attrsCopy := maps.Clone(m.attributes)
 	m.mu.RUnlock()
 
-	return &sentryMeter{
+	return &mytracelightMeter{
 		ctx:               ctx,
 		hub:               m.hub,
 		attributes:        attrsCopy,
@@ -171,7 +171,7 @@ func (m *sentryMeter) WithCtx(ctx context.Context) Meter {
 	}
 }
 
-func (m *sentryMeter) applyOptions(opts []MeterOption) *meterOptions {
+func (m *mytracelightMeter) applyOptions(opts []MeterOption) *meterOptions {
 	o := &meterOptions{}
 	for _, opt := range opts {
 		opt(o)
@@ -180,25 +180,25 @@ func (m *sentryMeter) applyOptions(opts []MeterOption) *meterOptions {
 }
 
 // Count implements Meter.
-func (m *sentryMeter) Count(name string, count int64, opts ...MeterOption) {
+func (m *mytracelightMeter) Count(name string, count int64, opts ...MeterOption) {
 	o := m.applyOptions(opts)
 	m.emit(m.ctx, MetricTypeCounter, name, Int64MetricValue(count), o.unit, o.attributes, o.scope)
 }
 
 // Distribution implements Meter.
-func (m *sentryMeter) Distribution(name string, sample float64, opts ...MeterOption) {
+func (m *mytracelightMeter) Distribution(name string, sample float64, opts ...MeterOption) {
 	o := m.applyOptions(opts)
 	m.emit(m.ctx, MetricTypeDistribution, name, Float64MetricValue(sample), o.unit, o.attributes, o.scope)
 }
 
 // Gauge implements Meter.
-func (m *sentryMeter) Gauge(name string, value float64, opts ...MeterOption) {
+func (m *mytracelightMeter) Gauge(name string, value float64, opts ...MeterOption) {
 	o := m.applyOptions(opts)
 	m.emit(m.ctx, MetricTypeGauge, name, Float64MetricValue(value), o.unit, o.attributes, o.scope)
 }
 
 // SetAttributes implements Meter.
-func (m *sentryMeter) SetAttributes(attrs ...attribute.Builder) {
+func (m *mytracelightMeter) SetAttributes(attrs ...attribute.Builder) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 

@@ -3,18 +3,18 @@ package main
 import (
 	"fmt"
 
-	"github.com/getsentry/sentry-go"
-	sentryfiber "github.com/getsentry/sentry-go/fiber"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightfiber "github.com/enrichoalkalas01/mytracelight-go/fiber"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/utils"
 )
 
 func main() {
-	_ = sentry.Init(sentry.ClientOptions{
+	_ = mytracelight.Init(mytracelight.ClientOptions{
 		Dsn: "",
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			if hint.Context != nil {
-				if ctx, ok := hint.Context.Value(sentry.RequestContextKey).(*fiber.Ctx); ok {
+				if ctx, ok := hint.Context.Value(mytracelight.RequestContextKey).(*fiber.Ctx); ok {
 					// You have access to the original Context if it panicked
 					fmt.Println(utils.CopyString(ctx.Hostname()))
 				}
@@ -27,13 +27,13 @@ func main() {
 	})
 
 	// Later in the code
-	sentryHandler := sentryfiber.New(sentryfiber.Options{
+	mytracelightHandler := mytracelightfiber.New(mytracelightfiber.Options{
 		Repanic:         true,
 		WaitForDelivery: true,
 	})
 
-	enhanceSentryEvent := func(ctx *fiber.Ctx) error {
-		if hub := sentryfiber.GetHubFromContext(ctx); hub != nil {
+	enhanceMyTraceLightEvent := func(ctx *fiber.Ctx) error {
+		if hub := mytracelightfiber.GetHubFromContext(ctx); hub != nil {
 			hub.Scope().SetTag("someRandomTag", "maybeYouNeedIt")
 		}
 		return ctx.Next()
@@ -41,15 +41,15 @@ func main() {
 
 	app := fiber.New()
 
-	app.Use(sentryHandler)
+	app.Use(mytracelightHandler)
 
-	app.All("/foo", enhanceSentryEvent, func(c *fiber.Ctx) error {
+	app.All("/foo", enhanceMyTraceLightEvent, func(c *fiber.Ctx) error {
 		panic("y tho")
 	})
 
 	app.All("/", func(ctx *fiber.Ctx) error {
-		if hub := sentryfiber.GetHubFromContext(ctx); hub != nil {
-			hub.WithScope(func(scope *sentry.Scope) {
+		if hub := mytracelightfiber.GetHubFromContext(ctx); hub != nil {
+			hub.WithScope(func(scope *mytracelight.Scope) {
 				scope.SetTag("unwantedQuery", "someQueryDataMaybe")
 				hub.CaptureMessage("User provided unwanted query string, but we recovered just fine")
 			})

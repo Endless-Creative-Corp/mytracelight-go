@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
 )
 
-// ClientReport is the payload sent to Sentry for tracking discarded events.
+// ClientReport is the payload sent to MyTraceLight for tracking discarded events.
 type ClientReport struct {
 	Timestamp       time.Time        `json:"timestamp"`
 	DiscardedEvents []DiscardedEvent `json:"discarded_events"`

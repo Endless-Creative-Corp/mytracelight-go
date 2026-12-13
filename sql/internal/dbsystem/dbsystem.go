@@ -1,7 +1,7 @@
 package dbsystem
 
 // Name identifies the DBMS for the db.system span attribute. Use one of the
-// provided constants, or a custom value that matches the Sentry Queries module
+// provided constants, or a custom value that matches the MyTraceLight Queries module
 // expectations.
 type Name string
 

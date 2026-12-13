@@ -1,6 +1,6 @@
 {
   "type": "default",
-  "category": "sentryhttp",
+  "category": "mytracelighthttp",
   "message": "breadcrumb message",
   "data": {
     "key": "value"

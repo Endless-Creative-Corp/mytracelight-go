@@ -4,32 +4,32 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsentry/sentry-go"
-	sentryfasthttp "github.com/getsentry/sentry-go/fasthttp"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightfasthttp "github.com/enrichoalkalas01/mytracelight-go/fasthttp"
 	"github.com/valyala/fasthttp"
 )
 
-func enhanceSentryEvent(handler fasthttp.RequestHandler) fasthttp.RequestHandler {
+func enhanceMyTraceLightEvent(handler fasthttp.RequestHandler) fasthttp.RequestHandler {
 	return func(ctx *fasthttp.RequestCtx) {
-		if hub := sentryfasthttp.GetHubFromContext(ctx); hub != nil {
+		if hub := mytracelightfasthttp.GetHubFromContext(ctx); hub != nil {
 			hub.Scope().SetTag("someRandomTag", "maybeYouNeedIt")
 		}
 
 		expensiveThing := func(ctx context.Context) error {
-			span := sentry.StartTransaction(ctx, "expensive_thing")
+			span := mytracelight.StartTransaction(ctx, "expensive_thing")
 			defer span.Finish()
 			// do resource intensive thing
 			return nil
 		}
 
 		// Acquire transaction on current hub that's created by the SDK.
-		// Be careful, it might be a nil value if you didn't set up sentryecho middleware.
-		sentrySpan := sentryfasthttp.GetSpanFromContext(ctx)
-		// Pass in the `.Context()` method from `*sentry.Span` struct.
+		// Be careful, it might be a nil value if you didn't set up mytracelightecho middleware.
+		mytracelightSpan := mytracelightfasthttp.GetSpanFromContext(ctx)
+		// Pass in the `.Context()` method from `*mytracelight.Span` struct.
 		// The `context.Context` instance inherits the context from `echo.Context`.
-		err := expensiveThing(sentrySpan.Context())
+		err := expensiveThing(mytracelightSpan.Context())
 		if err != nil {
-			sentry.CaptureException(err)
+			mytracelight.CaptureException(err)
 		}
 
 		handler(ctx)
@@ -37,11 +37,11 @@ func enhanceSentryEvent(handler fasthttp.RequestHandler) fasthttp.RequestHandler
 }
 
 func main() {
-	_ = sentry.Init(sentry.ClientOptions{
+	_ = mytracelight.Init(mytracelight.ClientOptions{
 		Dsn: "",
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			if hint.Context != nil {
-				if ctx, ok := hint.Context.Value(sentry.RequestContextKey).(*fasthttp.RequestCtx); ok {
+				if ctx, ok := hint.Context.Value(mytracelight.RequestContextKey).(*fasthttp.RequestCtx); ok {
 					// You have access to the original Context if it panicked
 					fmt.Println(string(ctx.Request.Host()))
 				}
@@ -53,11 +53,11 @@ func main() {
 		AttachStacktrace: true,
 	})
 
-	sentryHandler := sentryfasthttp.New(sentryfasthttp.Options{})
+	mytracelightHandler := mytracelightfasthttp.New(mytracelightfasthttp.Options{})
 
 	defaultHandler := func(ctx *fasthttp.RequestCtx) {
-		if hub := sentryfasthttp.GetHubFromContext(ctx); hub != nil {
-			hub.WithScope(func(scope *sentry.Scope) {
+		if hub := mytracelightfasthttp.GetHubFromContext(ctx); hub != nil {
+			hub.WithScope(func(scope *mytracelight.Scope) {
 				scope.SetTag("unwantedQuery", "someQueryDataMaybe")
 				hub.CaptureMessage("User provided unwanted query string, but we recovered just fine")
 			})
@@ -65,7 +65,7 @@ func main() {
 		ctx.SetStatusCode(fasthttp.StatusOK)
 	}
 
-	fooHandler := enhanceSentryEvent(func(ctx *fasthttp.RequestCtx) {
+	fooHandler := enhanceMyTraceLightEvent(func(ctx *fasthttp.RequestCtx) {
 		panic("y tho")
 	})
 
@@ -80,7 +80,7 @@ func main() {
 
 	fmt.Println("Listening and serving HTTP on :3000")
 
-	if err := fasthttp.ListenAndServe(":3000", sentryHandler.Handle(fastHTTPHandler)); err != nil {
+	if err := fasthttp.ListenAndServe(":3000", mytracelightHandler.Handle(fastHTTPHandler)); err != nil {
 		panic(err)
 	}
 }

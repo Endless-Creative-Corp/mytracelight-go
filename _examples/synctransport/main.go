@@ -4,37 +4,37 @@ import (
 	"log"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 func main() {
-	sentrySyncTransport := sentry.NewHTTPSyncTransport()
-	sentrySyncTransport.Timeout = time.Second * 3
+	mytracelightSyncTransport := mytracelight.NewHTTPSyncTransport()
+	mytracelightSyncTransport.Timeout = time.Second * 3
 
-	_ = sentry.Init(sentry.ClientOptions{
+	_ = mytracelight.Init(mytracelight.ClientOptions{
 		Dsn:       "https://hello@example.com/1337",
 		Debug:     true,
-		Transport: sentrySyncTransport,
+		Transport: mytracelightSyncTransport,
 	})
 
 	go func() {
-		sentry.CaptureMessage("Event #1")
+		mytracelight.CaptureMessage("Event #1")
 		log.Println(1)
-		sentry.CaptureMessage("Event #2")
+		mytracelight.CaptureMessage("Event #2")
 		log.Println(2)
 	}()
 
-	sentry.CaptureMessage("Event #3")
+	mytracelight.CaptureMessage("Event #3")
 	log.Println(3)
-	sentry.CaptureMessage("Event #4")
+	mytracelight.CaptureMessage("Event #4")
 	log.Println(4)
-	sentry.CaptureMessage("Event #5")
+	mytracelight.CaptureMessage("Event #5")
 	log.Println(5)
 
 	go func() {
-		sentry.CaptureMessage("Event #6")
+		mytracelight.CaptureMessage("Event #6")
 		log.Println(6)
-		sentry.CaptureMessage("Event #7")
+		mytracelight.CaptureMessage("Event #7")
 		log.Println(7)
 	}()
 }

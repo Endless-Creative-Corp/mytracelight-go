@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"bytes"
@@ -12,12 +12,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	httpinternal "github.com/getsentry/sentry-go/internal/http"
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/internal/util"
-	"github.com/getsentry/sentry-go/report"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	httpinternal "github.com/enrichoalkalas01/mytracelight-go/internal/http"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/util"
+	"github.com/enrichoalkalas01/mytracelight-go/report"
 )
 
 const (
@@ -109,7 +109,7 @@ func encodeAttachment(enc *json.Encoder, b io.Writer, attachment *Attachment) er
 
 	// "Envelopes should be terminated with a trailing newline."
 	//
-	// [1]: https://develop.sentry.dev/sdk/envelopes/#envelopes
+	// [1]: https://docs.mytracelight.my.id/develop/sdk/envelopes/#envelopes
 	if _, err := b.Write([]byte("\n")); err != nil {
 		return err
 	}
@@ -215,7 +215,7 @@ func recordForBatchItem(recorder report.ClientReportRecorder, reason report.Disc
 	}
 }
 
-// envelopeHeader represents the header of a Sentry envelope.
+// envelopeHeader represents the header of a MyTraceLight envelope.
 type envelopeHeader struct {
 	EventID EventID           `json:"event_id,omitempty"`
 	SentAt  time.Time         `json:"sent_at"`
@@ -305,7 +305,7 @@ func getRequestFromEnvelope(ctx context.Context, dsn *Dsn, envelope *bytes.Buffe
 
 	// The key sentry_secret is effectively deprecated and no longer needs to be set.
 	// However, since it was required in older self-hosted versions,
-	// it should still be passed through to Sentry if set.
+	// it should still be passed through to MyTraceLight if set.
 	if dsn.GetSecretKey() != "" {
 		auth = fmt.Sprintf("%s, sentry_secret=%s", auth, dsn.GetSecretKey())
 	}
@@ -342,7 +342,7 @@ type batchItem struct {
 //
 // Clients using this transport will enqueue requests in a buffer and return to
 // the caller before any network communication has happened. Requests are sent
-// to Sentry sequentially from a background goroutine.
+// to MyTraceLight sequentially from a background goroutine.
 type HTTPTransport struct {
 	dsn       *Dsn
 	client    *http.Client
@@ -500,7 +500,7 @@ func (t *HTTPTransport) SendEventWithContext(ctx context.Context, event *Event) 
 	t.buffer <- b
 }
 
-// Flush waits until any buffered events are sent to the Sentry server, blocking
+// Flush waits until any buffered events are sent to the MyTraceLight server, blocking
 // for at most the given timeout. It returns false if the timeout was reached.
 // In that case, some events may not have been sent.
 //
@@ -697,7 +697,7 @@ func (t *HTTPTransport) disabled(c ratelimit.Category) bool {
 
 // HTTPSyncTransport is a blocking implementation of Transport.
 //
-// Clients using this transport will send requests to Sentry sequentially and
+// Clients using this transport will send requests to MyTraceLight sequentially and
 // block until a response is returned.
 //
 // The blocking behavior is useful in a limited set of use cases. For example,
@@ -864,7 +864,7 @@ type noopTransport struct{}
 var _ Transport = noopTransport{}
 
 func (noopTransport) Configure(ClientOptions) {
-	debuglog.Println("Sentry client initialized with an empty DSN. Using noopTransport. No events will be delivered.")
+	debuglog.Println("MyTraceLight client initialized with an empty DSN. Using noopTransport. No events will be delivered.")
 }
 
 func (noopTransport) SendEvent(*Event) {

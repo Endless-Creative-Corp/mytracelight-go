@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
 )
 
 // TelemetryItem represents any telemetry data that can be stored in buffers.
@@ -31,7 +31,7 @@ type EnvelopeConvertible interface {
 	// GetDynamicSamplingContext returns trace context for the envelope header.
 	GetDynamicSamplingContext() map[string]string
 
-	// ToEnvelope converts the item to a Sentry envelope using the provided header.
+	// ToEnvelope converts the item to a MyTraceLight envelope using the provided header.
 	ToEnvelope(*EnvelopeHeader) (*Envelope, error)
 }
 
@@ -39,7 +39,7 @@ type EnvelopeConvertible interface {
 // This interface is designed for the telemetry buffer system and provides
 // non-blocking sends with backpressure signals.
 type TelemetryTransport interface {
-	// SendEnvelope sends an envelope to Sentry. Returns immediately with
+	// SendEnvelope sends an envelope to MyTraceLight. Returns immediately with
 	// backpressure error if the queue is full.
 	SendEnvelope(envelope *Envelope) error
 

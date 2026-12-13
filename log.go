@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
 )
 
 type LogLevel string
@@ -33,7 +33,7 @@ const (
 	LogSeverityFatal   int = 21
 )
 
-type sentryLogger struct {
+type mytracelightLogger struct {
 	ctx               context.Context
 	hub               *Hub
 	attributes        map[string]attribute.Value
@@ -42,7 +42,7 @@ type sentryLogger struct {
 }
 
 type logEntry struct {
-	logger      *sentryLogger
+	logger      *mytracelightLogger
 	ctx         context.Context
 	level       LogLevel
 	severity    int
@@ -51,7 +51,7 @@ type logEntry struct {
 	shouldFatal bool
 }
 
-// NewLogger returns a Logger that emits logs to Sentry.
+// NewLogger returns a Logger that emits logs to MyTraceLight.
 func NewLogger(ctx context.Context) Logger { // nolint: dupl
 	var hub *Hub
 	hub = GetHubFromContext(ctx)
@@ -82,7 +82,7 @@ func NewLogger(ctx context.Context) Logger { // nolint: dupl
 			}
 		}
 
-		return &sentryLogger{
+		return &mytracelightLogger{
 			ctx:               ctx,
 			hub:               hub,
 			attributes:        make(map[string]attribute.Value),
@@ -95,13 +95,13 @@ func NewLogger(ctx context.Context) Logger { // nolint: dupl
 	return &noopLogger{}
 }
 
-func (l *sentryLogger) Write(p []byte) (int, error) {
+func (l *mytracelightLogger) Write(p []byte) (int, error) {
 	msg := strings.TrimRight(string(p), "\n")
 	l.Info().Emit(msg)
 	return len(p), nil
 }
 
-func (l *sentryLogger) log(ctx context.Context, level LogLevel, severity int, message string, entryAttrs map[string]attribute.Value, format bool, args ...interface{}) {
+func (l *mytracelightLogger) log(ctx context.Context, level LogLevel, severity int, message string, entryAttrs map[string]attribute.Value, format bool, args ...interface{}) {
 	if message == "" {
 		return
 	}
@@ -167,7 +167,7 @@ func (l *sentryLogger) log(ctx context.Context, level LogLevel, severity int, me
 	}
 }
 
-func (l *sentryLogger) SetAttributes(attrs ...attribute.Builder) {
+func (l *mytracelightLogger) SetAttributes(attrs ...attribute.Builder) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
@@ -180,7 +180,7 @@ func (l *sentryLogger) SetAttributes(attrs ...attribute.Builder) {
 	}
 }
 
-func (l *sentryLogger) Trace() LogEntry {
+func (l *mytracelightLogger) Trace() LogEntry {
 	return &logEntry{
 		logger:     l,
 		ctx:        l.ctx,
@@ -190,7 +190,7 @@ func (l *sentryLogger) Trace() LogEntry {
 	}
 }
 
-func (l *sentryLogger) Debug() LogEntry {
+func (l *mytracelightLogger) Debug() LogEntry {
 	return &logEntry{
 		logger:     l,
 		ctx:        l.ctx,
@@ -200,7 +200,7 @@ func (l *sentryLogger) Debug() LogEntry {
 	}
 }
 
-func (l *sentryLogger) Info() LogEntry {
+func (l *mytracelightLogger) Info() LogEntry {
 	return &logEntry{
 		logger:     l,
 		ctx:        l.ctx,
@@ -210,7 +210,7 @@ func (l *sentryLogger) Info() LogEntry {
 	}
 }
 
-func (l *sentryLogger) Warn() LogEntry {
+func (l *mytracelightLogger) Warn() LogEntry {
 	return &logEntry{
 		logger:     l,
 		ctx:        l.ctx,
@@ -220,7 +220,7 @@ func (l *sentryLogger) Warn() LogEntry {
 	}
 }
 
-func (l *sentryLogger) Error() LogEntry {
+func (l *mytracelightLogger) Error() LogEntry {
 	return &logEntry{
 		logger:     l,
 		ctx:        l.ctx,
@@ -230,7 +230,7 @@ func (l *sentryLogger) Error() LogEntry {
 	}
 }
 
-func (l *sentryLogger) Fatal() LogEntry {
+func (l *mytracelightLogger) Fatal() LogEntry {
 	return &logEntry{
 		logger:      l,
 		ctx:         l.ctx,
@@ -241,7 +241,7 @@ func (l *sentryLogger) Fatal() LogEntry {
 	}
 }
 
-func (l *sentryLogger) Panic() LogEntry {
+func (l *mytracelightLogger) Panic() LogEntry {
 	return &logEntry{
 		logger:      l,
 		ctx:         l.ctx,
@@ -252,7 +252,7 @@ func (l *sentryLogger) Panic() LogEntry {
 	}
 }
 
-func (l *sentryLogger) LFatal() LogEntry {
+func (l *mytracelightLogger) LFatal() LogEntry {
 	return &logEntry{
 		logger:     l,
 		ctx:        l.ctx,
@@ -262,7 +262,7 @@ func (l *sentryLogger) LFatal() LogEntry {
 	}
 }
 
-func (l *sentryLogger) GetCtx() context.Context {
+func (l *mytracelightLogger) GetCtx() context.Context {
 	return l.ctx
 }
 

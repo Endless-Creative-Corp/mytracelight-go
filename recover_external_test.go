@@ -1,4 +1,4 @@
-package sentry_test
+package mytracelight_test
 
 import (
 	"errors"
@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 //go:noinline
@@ -43,7 +43,7 @@ func panicWithArbitraryValue() {
 }
 
 //go:noinline
-func recoverPanic(client *sentry.Client, panicFunc func()) {
+func recoverPanic(client *mytracelight.Client, panicFunc func()) {
 	defer func() {
 		if err := recover(); err != nil {
 			client.Recover(err, nil, nil)
@@ -54,18 +54,18 @@ func recoverPanic(client *sentry.Client, panicFunc func()) {
 }
 
 //go:noinline
-func recoverHandledError(client *sentry.Client) {
+func recoverHandledError(client *mytracelight.Client) {
 	client.Recover(errors.New("boom"), nil, nil)
 }
 
-func newRecoverTestClient(t *testing.T) (*sentry.Client, *sentry.MockTransport) {
+func newRecoverTestClient(t *testing.T) (*mytracelight.Client, *mytracelight.MockTransport) {
 	t.Helper()
 
-	transport := &sentry.MockTransport{}
-	client, err := sentry.NewClient(sentry.ClientOptions{
+	transport := &mytracelight.MockTransport{}
+	client, err := mytracelight.NewClient(mytracelight.ClientOptions{
 		Transport:        transport,
 		AttachStacktrace: true,
-		Integrations: func([]sentry.Integration) []sentry.Integration {
+		Integrations: func([]mytracelight.Integration) []mytracelight.Integration {
 			return nil
 		},
 	})
@@ -74,7 +74,7 @@ func newRecoverTestClient(t *testing.T) (*sentry.Client, *sentry.MockTransport) 
 	return client, transport
 }
 
-func requireTopFrame(t *testing.T, stacktrace *sentry.Stacktrace, function string) {
+func requireTopFrame(t *testing.T, stacktrace *mytracelight.Stacktrace, function string) {
 	t.Helper()
 	require.NotNil(t, stacktrace)
 	require.NotEmpty(t, stacktrace.Frames)

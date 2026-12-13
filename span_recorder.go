@@ -1,9 +1,9 @@
-package sentry
+package mytracelight
 
 import (
 	"sync"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
 )
 
 // A spanRecorder stores a span tree that makes up a transaction. Safe for

@@ -1,4 +1,4 @@
-package sentryslog
+package mytracelightslog
 
 import (
 	"context"

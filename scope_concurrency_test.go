@@ -1,4 +1,4 @@
-package sentry_test
+package mytracelight_test
 
 import (
 	"fmt"
@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
 )
 
 func TestConcurrentScopeUsage(_ *testing.T) {
@@ -17,14 +17,14 @@ func TestConcurrentScopeUsage(_ *testing.T) {
 		wg.Add(1)
 		go func(x int) {
 			defer wg.Done()
-			sentry.WithScope(func(scope *sentry.Scope) {
+			mytracelight.WithScope(func(scope *mytracelight.Scope) {
 				touchScope(scope, x)
 			})
 		}(i)
 		wg.Add(1)
 		go func(x int) {
 			defer wg.Done()
-			sentry.ConfigureScope(func(scope *sentry.Scope) {
+			mytracelight.ConfigureScope(func(scope *mytracelight.Scope) {
 				touchScope(scope, x)
 			})
 		}(i)
@@ -32,13 +32,13 @@ func TestConcurrentScopeUsage(_ *testing.T) {
 
 	for i := 0; i < 10; i++ {
 		func(x int) {
-			sentry.WithScope(func(scope *sentry.Scope) {
+			mytracelight.WithScope(func(scope *mytracelight.Scope) {
 				touchScope(scope, x)
 			})
 		}(i)
 
 		func(x int) {
-			sentry.ConfigureScope(func(scope *sentry.Scope) {
+			mytracelight.ConfigureScope(func(scope *mytracelight.Scope) {
 				touchScope(scope, x)
 			})
 		}(i)
@@ -48,21 +48,21 @@ func TestConcurrentScopeUsage(_ *testing.T) {
 	wg.Wait()
 }
 
-func touchScope(scope *sentry.Scope, x int) {
+func touchScope(scope *mytracelight.Scope, x int) {
 	scope.SetTag("foo", "bar")
-	scope.SetContext("foo", sentry.Context{"foo": "bar"})
+	scope.SetContext("foo", mytracelight.Context{"foo": "bar"})
 	scope.SetAttributes(attribute.String("foo", "bar"))
 	scope.RemoveAttribute("foo")
-	scope.SetLevel(sentry.LevelDebug)
+	scope.SetLevel(mytracelight.LevelDebug)
 	scope.SetFingerprint([]string{"foo"})
-	scope.AddBreadcrumb(&sentry.Breadcrumb{Message: "foo"}, 100)
-	scope.AddAttachment(&sentry.Attachment{Filename: "foo.txt"})
-	scope.SetUser(sentry.User{ID: "foo"})
+	scope.AddBreadcrumb(&mytracelight.Breadcrumb{Message: "foo"}, 100)
+	scope.AddAttachment(&mytracelight.Attachment{Filename: "foo.txt"})
+	scope.SetUser(mytracelight.User{ID: "foo"})
 	scope.SetRequest(httptest.NewRequest("GET", "/foo", nil))
-	scope.SetPropagationContext(sentry.NewPropagationContext())
-	scope.SetSpan(&sentry.Span{TraceID: sentry.TraceIDFromHex("d49d9bf66f13450b81f65bc51cf49c03")})
+	scope.SetPropagationContext(mytracelight.NewPropagationContext())
+	scope.SetSpan(&mytracelight.Span{TraceID: mytracelight.TraceIDFromHex("d49d9bf66f13450b81f65bc51cf49c03")})
 
-	sentry.CaptureException(fmt.Errorf("error %d", x))
+	mytracelight.CaptureException(fmt.Errorf("error %d", x))
 
 	scope.ClearBreadcrumbs()
 	scope.Clone()

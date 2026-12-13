@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"encoding/json"
@@ -486,7 +486,7 @@ func newClientDataCollection(t *testing.T, dc *DataCollection) DataCollection {
 		dc = &DataCollection{}
 	}
 	client, err := NewClient(ClientOptions{
-		Dsn:            "https://key@sentry.io/1",
+		Dsn:            "https://key@mytracelight.my.id/1",
 		DataCollection: dc,
 	})
 	if err != nil {

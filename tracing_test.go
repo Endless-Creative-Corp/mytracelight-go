@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"bytes"
@@ -460,7 +460,7 @@ func (c SpanCheck) Check(t *testing.T, span *Span) {
 	}
 }
 
-func TestToSentryTrace(t *testing.T) {
+func TestToMyTraceLightTrace(t *testing.T) {
 	tests := []struct {
 		span *Span
 		want string
@@ -472,7 +472,7 @@ func TestToSentryTrace(t *testing.T) {
 		{&Span{SpanID: SpanID{1}}, "00000000000000000000000000000000-0100000000000000"},
 	}
 	for _, tt := range tests {
-		if got := tt.span.ToSentryTrace(); got != tt.want {
+		if got := tt.span.ToMyTraceLightTrace(); got != tt.want {
 			t.Errorf("got %q, want %q", got, tt.want)
 		}
 	}
@@ -492,7 +492,7 @@ func TestContinueSpanFromRequest(t *testing.T) {
 				TraceID: traceID,
 				SpanID:  spanID,
 				Sampled: sampled,
-			}).ToSentryTrace()
+			}).ToMyTraceLightTrace()
 			header := http.Header{hkey: []string{hval}}
 			ContinueFromRequest(&http.Request{Header: header})(&s)
 			if s.TraceID != traceID {
@@ -554,7 +554,7 @@ func TestContinueTransactionFromHeaders(t *testing.T) {
 			},
 		},
 		{
-			name:       "sentry-trace and baggage with Sentry values => we freeze immediately.",
+			name:       "sentry-trace and baggage with MyTraceLight values => we freeze immediately.",
 			traceStr:   "bc6d53f15eb88f4320054569b8c553d4-b72fa28504b07285-1",
 			baggageStr: "sentry-trace_id=d49d9bf66f13450b81f65bc51cf49c03,sentry-public_key=public,sentry-sample_rate=1",
 			wantSpan: &Span{
@@ -572,7 +572,7 @@ func TestContinueTransactionFromHeaders(t *testing.T) {
 			},
 		},
 		{
-			name:       "no sentry-trace and baggage with Sentry values => unfrozen DSC",
+			name:       "no sentry-trace and baggage with MyTraceLight values => unfrozen DSC",
 			baggageStr: "sentry-trace_id=d49d9bf66f13450b81f65bc51cf49c03,sentry-public_key=public,sentry-sample_rate=1",
 			wantSpan: &Span{
 				Sampled: 0,
@@ -614,7 +614,7 @@ func TestContinueSpanFromTrace(t *testing.T) {
 				TraceID: traceID,
 				SpanID:  spanID,
 				Sampled: sampled,
-			}).ToSentryTrace()
+			}).ToMyTraceLightTrace()
 			ContinueFromTrace(trace)(s)
 			if s.TraceID != traceID {
 				t.Errorf("got %q, want %q", s.TraceID, traceID)
@@ -994,7 +994,7 @@ func TestTracesSamplerReceivesRemoteParent(t *testing.T) {
 
 func TestDoesNotCrashWithEmptyContext(_ *testing.T) {
 	// This test makes sure that we can still start and finish transactions
-	// with empty context (for example, when Sentry SDK is not initialized)
+	// with empty context (for example, when MyTraceLight SDK is not initialized)
 	ctx := context.Background()
 	tx := StartTransaction(ctx, "op")
 	tx.Sampled = SampledTrue
@@ -1039,19 +1039,19 @@ func TestSetDynamicSamplingContextDoesNothingOnSpan(t *testing.T) {
 func TestParseTraceParentContext(t *testing.T) {
 	tests := []struct {
 		name        string
-		sentryTrace string
+		mytracelightTrace string
 		wantContext TraceParentContext
 		wantValid   bool
 	}{
 		{
 			name:        "Malformed header",
-			sentryTrace: "xxx-malformed",
+			mytracelightTrace: "xxx-malformed",
 			wantContext: TraceParentContext{},
 			wantValid:   false,
 		},
 		{
 			name:        "Valid header, sampled",
-			sentryTrace: "d49d9bf66f13450b81f65bc51cf49c03-1cc4b26ab9094ef0-1",
+			mytracelightTrace: "d49d9bf66f13450b81f65bc51cf49c03-1cc4b26ab9094ef0-1",
 			wantContext: TraceParentContext{
 				TraceID:      TraceIDFromHex("d49d9bf66f13450b81f65bc51cf49c03"),
 				ParentSpanID: SpanIDFromHex("1cc4b26ab9094ef0"),
@@ -1061,7 +1061,7 @@ func TestParseTraceParentContext(t *testing.T) {
 		},
 		{
 			name:        "Valid header, unsampled",
-			sentryTrace: "d49d9bf66f13450b81f65bc51cf49c03-1cc4b26ab9094ef0-0",
+			mytracelightTrace: "d49d9bf66f13450b81f65bc51cf49c03-1cc4b26ab9094ef0-0",
 			wantContext: TraceParentContext{
 				TraceID:      TraceIDFromHex("d49d9bf66f13450b81f65bc51cf49c03"),
 				ParentSpanID: SpanIDFromHex("1cc4b26ab9094ef0"),
@@ -1074,7 +1074,7 @@ func TestParseTraceParentContext(t *testing.T) {
 	for _, tt := range tests {
 		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
-			traceParentContext, valid := ParseTraceParentContext([]byte(tt.sentryTrace))
+			traceParentContext, valid := ParseTraceParentContext([]byte(tt.mytracelightTrace))
 
 			if diff := cmp.Diff(tt.wantContext, traceParentContext); diff != "" {
 				t.Errorf("Context mismatch (-want +got):\n%s", diff)
@@ -1178,7 +1178,7 @@ func TestSpanSetContextOverrides(t *testing.T) {
 
 // This test checks that there are no concurrent reads/writes to
 // substructures in scope.contexts.
-// See https://github.com/getsentry/sentry-go/issues/570 for more details.
+// See https://github.com/enrichoalkalas01/mytracelight-go/issues/570 for more details.
 func TestConcurrentContextAccess(_ *testing.T) {
 	ctx := NewTestContext(ClientOptions{
 		EnableTracing:    true,
@@ -1265,7 +1265,7 @@ func TestAdjustingTransactionSourceBeforeSending(t *testing.T) {
 	}
 }
 
-// This is a regression test for https://github.com/getsentry/sentry-go/issues/587
+// This is a regression test for https://github.com/enrichoalkalas01/mytracelight-go/issues/587
 // Without the "spans can be finished only once" fix, this test will fail
 // when run with race detection ("-race").
 func TestSpanFinishConcurrentlyWithoutRaces(_ *testing.T) {
@@ -1360,7 +1360,7 @@ func TestSpanScopeManagement(t *testing.T) {
 
 func TestStrictTraceContinuation(t *testing.T) {
 	incomingTraceID := TraceIDFromHex("bc6d53f15eb88f4320054569b8c553d4")
-	sentryTrace := "bc6d53f15eb88f4320054569b8c553d4-b72fa28504b07285-1"
+	mytracelightTrace := "bc6d53f15eb88f4320054569b8c553d4-b72fa28504b07285-1"
 
 	baggageWithOrg := func(orgID string) string {
 		return "sentry-org_id=" + orgID + ",sentry-trace_id=bc6d53f15eb88f4320054569b8c553d4"
@@ -1406,7 +1406,7 @@ func TestStrictTraceContinuation(t *testing.T) {
 
 			hub := GetHubFromContext(ctx)
 			transaction := StartTransaction(ctx, "test",
-				ContinueTrace(hub, sentryTrace, baggage),
+				ContinueTrace(hub, mytracelightTrace, baggage),
 			)
 			transaction.Finish()
 

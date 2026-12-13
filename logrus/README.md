@@ -1,19 +1,17 @@
 <p align="center">
-  <a href="https://sentry.io" target="_blank" align="center">
-    <img src="https://sentry-brand.storage.googleapis.com/sentry-logo-black.png" width="280">
-  </a>
+  <b>MyTraceLight</b>
   <br />
 </p>
 
-# Official Sentry Logrus Hook for Sentry-go SDK
+# Official MyTraceLight Logrus Hook for MyTraceLight-go SDK
 
-**Go.dev Documentation:** https://pkg.go.dev/github.com/getsentry/sentry-go/logrus  
-**Example Usage:** https://github.com/getsentry/sentry-go/tree/master/_examples/logrus
+**Go.dev Documentation:** https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/logrus  
+**Example Usage:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/logrus
 
 ## Installation
 
 ```sh
-go get github.com/getsentry/sentry-go/logrus
+go get github.com/enrichoalkalas01/mytracelight-go/logrus
 ```
 
 ## Usage
@@ -25,8 +23,8 @@ import (
 	"time"
 
 	"github.com/sirupsen/logrus"
-	"github.com/getsentry/sentry-go"
-	sentrylogrus "github.com/getsentry/sentry-go/logrus"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightlogrus "github.com/enrichoalkalas01/mytracelight-go/logrus"
 )
 
 func main() {
@@ -38,18 +36,18 @@ func main() {
 	logger.Out = os.Stderr
 
 	// send logs on InfoLevel and above
-	logHook, err := sentrylogrus.NewLogHook(
+	logHook, err := mytracelightlogrus.NewLogHook(
 		[]logrus.Level{
 			logrus.InfoLevel,
 			logrus.ErrorLevel,
 			logrus.FatalLevel,
 			logrus.PanicLevel,
 		},
-		sentry.ClientOptions{
+		mytracelight.ClientOptions{
 			Dsn: "your-public-dsn",
-			BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+			BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 				if hint.Context != nil {
-					if req, ok := hint.Context.Value(sentry.RequestContextKey).(*http.Request); ok {
+					if req, ok := hint.Context.Value(mytracelight.RequestContextKey).(*http.Request); ok {
 						// You have access to the original Request
 						fmt.Println(req)
 					}
@@ -69,18 +67,18 @@ func main() {
 	logger.AddHook(logHook)
 
 	// Flushes before calling os.Exit(1) when using logger.Fatal
-	// (else all defers are not called, and Sentry does not have time to send the log)
+	// (else all defers are not called, and MyTraceLight does not have time to send the log)
 	logrus.RegisterExitHandler(func() {
 		logHook.Flush(5 * time.Second)
 	})
 
-    // Log a InfoLevel entry STDERR which is sent as a log to Sentry
+    // Log a InfoLevel entry STDERR which is sent as a log to MyTraceLight
     logger.Infof("Application has started")
 
-	// Log an error to STDERR which is also sent to Sentry as a log
+	// Log an error to STDERR which is also sent to MyTraceLight as a log
 	logger.Errorf("oh no!")
 
-	// Log a fatal error to STDERR, which sends a log to Sentry and terminates the application
+	// Log a fatal error to STDERR, which sends a log to MyTraceLight and terminates the application
 	logger.Fatalf("can't continue...")
 	
     // Example of logging with attributes
@@ -90,43 +88,43 @@ func main() {
 
 ## Configuration
 
-The `sentrylogrus` package accepts an array of `logrus.Level` and a struct of `sentry.ClientOptions` that allows you to configure how the hook will behave.
-The `logrus.Level` array defines which log levels should be sent to Sentry.
+The `mytracelightlogrus` package accepts an array of `logrus.Level` and a struct of `mytracelight.ClientOptions` that allows you to configure how the hook will behave.
+The `logrus.Level` array defines which log levels should be sent to MyTraceLight.
 
-In addition, the Hook returned by `sentrylogrus.New` can be configured with the following options:
+In addition, the Hook returned by `mytracelightlogrus.New` can be configured with the following options:
 
 - Fallback Functionality: Configure a fallback for handling errors during log transmission.
 
 ```go
-sentryHook.Fallback = func(entry *logrus.Entry, err error) {
+mytracelightHook.Fallback = func(entry *logrus.Entry, err error) {
     // Handle error
 }
 ```
 
-- Setting default tags for all events sent to Sentry
+- Setting default tags for all events sent to MyTraceLight
 
 ```go
-sentryHook.AddTags(map[string]string{
+mytracelightHook.AddTags(map[string]string{
     "key": "value",
 })
 ```
 
-- Using `hubProvider` for Scoped Sentry Hubs
+- Using `hubProvider` for Scoped MyTraceLight Hubs
 
-The hubProvider allows you to configure the Sentry hook to use a custom Sentry hub. This can be particularly useful when you want to scope logs to specific goroutines or operations, enabling more precise grouping and context in Sentry.
+The hubProvider allows you to configure the MyTraceLight hook to use a custom MyTraceLight hub. This can be particularly useful when you want to scope logs to specific goroutines or operations, enabling more precise grouping and context in MyTraceLight.
 
 You can set a custom hubProvider function using the SetHubProvider method:
 
 ```go
-sentryHook.SetHubProvider(func() *sentry.Hub {
-    // Create or return a specific Sentry hub
-    return sentry.NewHub(sentry.GetCurrentHub().Client(), sentry.NewScope())
+mytracelightHook.SetHubProvider(func() *mytracelight.Hub {
+    // Create or return a specific MyTraceLight hub
+    return mytracelight.NewHub(mytracelight.GetCurrentHub().Client(), mytracelight.NewScope())
 })
 ```
 
-This ensures that logs from specific contexts or threads use the appropriate Sentry hub and scope.
+This ensures that logs from specific contexts or threads use the appropriate MyTraceLight hub and scope.
 
 
 ## Notes
 
-- Always call `Flush` or `FlushWithContext` to ensure all logs are sent to Sentry before program termination
+- Always call `Flush` or `FlushWithContext` to ensure all logs are sent to MyTraceLight before program termination

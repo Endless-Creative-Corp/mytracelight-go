@@ -1,6 +1,6 @@
-package sentrysql
+package mytracelightsql
 
-import "github.com/getsentry/sentry-go"
+import "github.com/enrichoalkalas01/mytracelight-go"
 
 // SpanOrigin identifies spans emitted by this package.
-const SpanOrigin sentry.SpanOrigin = "auto.db.sentrysql"
+const SpanOrigin mytracelight.SpanOrigin = "auto.db.mytracelightsql"

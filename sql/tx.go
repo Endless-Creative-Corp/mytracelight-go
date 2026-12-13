@@ -1,48 +1,48 @@
-package sentrysql
+package mytracelightsql
 
 import (
 	"database/sql/driver"
 	"sync/atomic"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
-// sentryTx wraps a driver.Tx. It also holds the current active span of
+// mytracelightTx wraps a driver.Tx. It also holds the current active span of
 // the transaction. On Commit/Rollback the span is set to nil.
-type sentryTx struct {
+type mytracelightTx struct {
 	tx   driver.Tx
-	span atomic.Pointer[sentry.Span]
+	span atomic.Pointer[mytracelight.Span]
 }
 
-func newTx(tx driver.Tx, span *sentry.Span) *sentryTx {
-	t := &sentryTx{tx: tx}
+func newTx(tx driver.Tx, span *mytracelight.Span) *mytracelightTx {
+	t := &mytracelightTx{tx: tx}
 	t.span.Store(span)
 	return t
 }
 
 // Commit implements driver.Tx.
-func (t *sentryTx) Commit() error {
+func (t *mytracelightTx) Commit() error {
 	err := t.tx.Commit()
-	t.finish(err, sentry.SpanStatusOK)
+	t.finish(err, mytracelight.SpanStatusOK)
 	return err
 }
 
 // Rollback implements driver.Tx.
-func (t *sentryTx) Rollback() error {
+func (t *mytracelightTx) Rollback() error {
 	err := t.tx.Rollback()
-	t.finish(err, sentry.SpanStatusAborted)
+	t.finish(err, mytracelight.SpanStatusAborted)
 	return err
 }
 
 // spanOrNil returns the transaction span of an active transaction or nil.
-func (t *sentryTx) spanOrNil() *sentry.Span {
+func (t *mytracelightTx) spanOrNil() *mytracelight.Span {
 	if t == nil {
 		return nil
 	}
 	return t.span.Load()
 }
 
-func (t *sentryTx) finish(err error, status sentry.SpanStatus) {
+func (t *mytracelightTx) finish(err error, status mytracelight.SpanStatus) {
 	if t == nil {
 		return
 	}
@@ -51,7 +51,7 @@ func (t *sentryTx) finish(err error, status sentry.SpanStatus) {
 		return
 	}
 	if err != nil {
-		span.Status = sentry.SpanStatusInternalError
+		span.Status = mytracelight.SpanStatusInternalError
 	} else {
 		span.Status = status
 	}

@@ -1,4 +1,4 @@
-package sentryzap
+package mytracelightzap
 
 import (
 	"encoding/base64"
@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
 	"go.uber.org/zap/zapcore"
 )
 
@@ -91,10 +91,10 @@ func isSafeToCall(v interface{}) bool {
 }
 
 // uint64LogEntry is used to pass uint64 values without conversion.
-// The concrete sentry.logEntry type satisfies this interface,
-// but it is intentionally not part of the public sentry.LogEntry API.
+// The concrete mytracelight.logEntry type satisfies this interface,
+// but it is intentionally not part of the public mytracelight.LogEntry API.
 type uint64LogEntry interface {
-	Uint64(key string, value uint64) sentry.LogEntry
+	Uint64(key string, value uint64) mytracelight.LogEntry
 }
 
 func toUint64(value int64) uint64 {
@@ -107,10 +107,10 @@ func toUint32(value int64) uint32 {
 	return uint32(value)
 }
 
-// zapFieldToLogEntry converts a zap Field to a sentry LogEntry attribute.
+// zapFieldToLogEntry converts a zap Field to a mytracelight LogEntry attribute.
 //
 //nolint:gocyclo
-func zapFieldToLogEntry(entry sentry.LogEntry, field zapcore.Field) sentry.LogEntry {
+func zapFieldToLogEntry(entry mytracelight.LogEntry, field zapcore.Field) mytracelight.LogEntry {
 	key := field.Key
 
 	switch field.Type {

@@ -1,4 +1,4 @@
-package sentrysql_test
+package mytracelightsql_test
 
 import (
 	"context"
@@ -9,10 +9,10 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/internal/sentrytest"
-	sentrysql "github.com/getsentry/sentry-go/sql"
-	"github.com/getsentry/sentry-go/sql/internal/fakedriver"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/mytracelighttest"
+	mytracelightsql "github.com/enrichoalkalas01/mytracelight-go/sql"
+	"github.com/enrichoalkalas01/mytracelight-go/sql/internal/fakedriver"
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -42,10 +42,10 @@ func driverShapes(t *testing.T) []driverShape {
 		{
 			name: "CtxDriver",
 			newDB: func(t *testing.T) *sql.DB {
-				db, err := sentrysql.Open(ctxName, "",
-					sentrysql.WithDatabaseSystem(sentrysql.SystemPostgreSQL),
-					sentrysql.WithDatabaseName("appdb"),
-					sentrysql.WithServerAddress("localhost", 5432),
+				db, err := mytracelightsql.Open(ctxName, "",
+					mytracelightsql.WithDatabaseSystem(mytracelightsql.SystemPostgreSQL),
+					mytracelightsql.WithDatabaseName("appdb"),
+					mytracelightsql.WithServerAddress("localhost", 5432),
 				)
 				require.NoError(t, err)
 				t.Cleanup(func() { _ = db.Close() })
@@ -62,10 +62,10 @@ func driverShapes(t *testing.T) []driverShape {
 		{
 			name: "LegacyDriver",
 			newDB: func(t *testing.T) *sql.DB {
-				db, err := sentrysql.Open(legacyName, "",
-					sentrysql.WithDatabaseSystem(sentrysql.SystemMySQL),
-					sentrysql.WithDatabaseName("appdb"),
-					sentrysql.WithServerAddress("localhost", 3306),
+				db, err := mytracelightsql.Open(legacyName, "",
+					mytracelightsql.WithDatabaseSystem(mytracelightsql.SystemMySQL),
+					mytracelightsql.WithDatabaseName("appdb"),
+					mytracelightsql.WithServerAddress("localhost", 3306),
 				)
 				require.NoError(t, err)
 				t.Cleanup(func() { _ = db.Close() })
@@ -82,8 +82,8 @@ func driverShapes(t *testing.T) []driverShape {
 		{
 			name: "MinimalDriver",
 			newDB: func(t *testing.T) *sql.DB {
-				db, err := sentrysql.Open(minName, "",
-					sentrysql.WithDatabaseSystem(sentrysql.SystemSQLite),
+				db, err := mytracelightsql.Open(minName, "",
+					mytracelightsql.WithDatabaseSystem(mytracelightsql.SystemSQLite),
 				)
 				require.NoError(t, err)
 				t.Cleanup(func() { _ = db.Close() })
@@ -97,15 +97,15 @@ func driverShapes(t *testing.T) []driverShape {
 	}
 }
 
-func tracingOpts() sentrytest.Option {
-	return sentrytest.WithClientOptions(sentry.ClientOptions{
+func tracingOpts() mytracelighttest.Option {
+	return mytracelighttest.WithClientOptions(mytracelight.ClientOptions{
 		EnableTracing:    true,
 		TracesSampleRate: 1.0,
 	})
 }
 
-func transactionEvents(f *sentrytest.Fixture) []*sentry.Event {
-	var out []*sentry.Event
+func transactionEvents(f *mytracelighttest.Fixture) []*mytracelight.Event {
+	var out []*mytracelight.Event
 	for _, e := range f.Events() {
 		if e.Type == "transaction" {
 			out = append(out, e)
@@ -119,12 +119,12 @@ func TestIntegration_EmitsQueryAndExecSpans(t *testing.T) {
 
 	for _, shape := range driverShapes(t) {
 		t.Run(shape.name, func(t *testing.T) {
-			sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+			mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 				db := shape.newDB(t)
 
 				ctx := f.NewContext(context.Background())
-				parent := sentry.StartSpan(ctx, "root",
-					sentry.WithTransactionName("root"))
+				parent := mytracelight.StartSpan(ctx, "root",
+					mytracelight.WithTransactionName("root"))
 				ctx = parent.Context()
 
 				_, err := db.ExecContext(ctx, "INSERT INTO t VALUES (1)")
@@ -144,7 +144,7 @@ func TestIntegration_EmitsQueryAndExecSpans(t *testing.T) {
 				require.GreaterOrEqual(t, len(spans), 2,
 					"expected at least exec + query spans, got %d", len(spans))
 
-				var gotExec, gotQuery *sentry.Span
+				var gotExec, gotQuery *mytracelight.Span
 				for _, s := range spans {
 					switch s.Op {
 					case "db.sql.exec":
@@ -161,12 +161,12 @@ func TestIntegration_EmitsQueryAndExecSpans(t *testing.T) {
 				assert.Equal(t, parent.SpanID, gotQuery.ParentSpanID,
 					"query span must be a direct child of the root transaction")
 
-				assert.Equal(t, sentrysql.SpanOrigin, gotExec.Origin)
-				assert.Equal(t, sentrysql.SpanOrigin, gotQuery.Origin)
+				assert.Equal(t, mytracelightsql.SpanOrigin, gotExec.Origin)
+				assert.Equal(t, mytracelightsql.SpanOrigin, gotQuery.Origin)
 				assert.Equal(t, "INSERT INTO t VALUES (?)", gotExec.Description)
 				assert.Equal(t, "SELECT * FROM t", gotQuery.Description)
-				assert.Equal(t, sentry.SpanStatusOK, gotExec.Status)
-				assert.Equal(t, sentry.SpanStatusOK, gotQuery.Status)
+				assert.Equal(t, mytracelight.SpanStatusOK, gotExec.Status)
+				assert.Equal(t, mytracelight.SpanStatusOK, gotQuery.Status)
 
 				assert.NotEmpty(t, gotExec.Data["db.system.name"])
 				assert.Equal(t, "INSERT INTO t VALUES (?)", gotExec.Data["db.query.text"])
@@ -182,10 +182,10 @@ func TestIntegration_TransactionSpansParentQueries(t *testing.T) {
 	tests := []struct {
 		name       string
 		finish     func(*sql.Tx) error
-		wantStatus sentry.SpanStatus
+		wantStatus mytracelight.SpanStatus
 	}{
-		{name: "Commit", finish: func(tx *sql.Tx) error { return tx.Commit() }, wantStatus: sentry.SpanStatusOK},
-		{name: "Rollback", finish: func(tx *sql.Tx) error { return tx.Rollback() }, wantStatus: sentry.SpanStatusAborted},
+		{name: "Commit", finish: func(tx *sql.Tx) error { return tx.Commit() }, wantStatus: mytracelight.SpanStatusOK},
+		{name: "Rollback", finish: func(tx *sql.Tx) error { return tx.Rollback() }, wantStatus: mytracelight.SpanStatusAborted},
 	}
 
 	for _, shape := range driverShapes(t) {
@@ -193,12 +193,12 @@ func TestIntegration_TransactionSpansParentQueries(t *testing.T) {
 		for _, tc := range tests {
 			tc := tc
 			t.Run(shape.name+"/"+tc.name, func(t *testing.T) {
-				sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+				mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 					db := shape.newDB(t)
 
 					ctx := f.NewContext(context.Background())
-					parent := sentry.StartSpan(ctx, "root",
-						sentry.WithTransactionName("root"))
+					parent := mytracelight.StartSpan(ctx, "root",
+						mytracelight.WithTransactionName("root"))
 					ctx = parent.Context()
 
 					tx, err := db.BeginTx(ctx, nil)
@@ -218,7 +218,7 @@ func TestIntegration_TransactionSpansParentQueries(t *testing.T) {
 					txns := transactionEvents(f)
 					require.Len(t, txns, 1)
 
-					var txnSpan, execSpan, querySpan *sentry.Span
+					var txnSpan, execSpan, querySpan *mytracelight.Span
 					for _, span := range txns[0].Spans {
 						switch span.Op {
 						case "db.sql.transaction":
@@ -238,7 +238,7 @@ func TestIntegration_TransactionSpansParentQueries(t *testing.T) {
 					assert.Equal(t, txnSpan.SpanID, execSpan.ParentSpanID)
 					assert.Equal(t, txnSpan.SpanID, querySpan.ParentSpanID)
 					assert.Equal(t, tc.wantStatus, txnSpan.Status)
-					assert.Equal(t, sentrysql.SpanOrigin, txnSpan.Origin)
+					assert.Equal(t, mytracelightsql.SpanOrigin, txnSpan.Origin)
 					assert.Equal(t, "transaction", txnSpan.Description)
 					assert.Equal(t, "INSERT INTO t VALUES (?)", execSpan.Description)
 					assert.Equal(t, "SELECT * FROM t WHERE id = ?", querySpan.Description)
@@ -271,12 +271,12 @@ func TestIntegration_TransactionExecObfuscatesPII(t *testing.T) {
 	for _, shape := range driverShapes(t) {
 		shape := shape
 		t.Run(shape.name, func(t *testing.T) {
-			sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+			mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 				db := shape.newDB(t)
 
 				ctx := f.NewContext(context.Background())
-				parent := sentry.StartSpan(ctx, "root",
-					sentry.WithTransactionName("root"))
+				parent := mytracelight.StartSpan(ctx, "root",
+					mytracelight.WithTransactionName("root"))
 
 				tx, err := db.BeginTx(parent.Context(), nil)
 				require.NoError(t, err)
@@ -307,21 +307,21 @@ func TestIntegration_TransactionExecObfuscatesPII(t *testing.T) {
 func TestIntegration_ErrSkipDoesNotDuplicateSpans(t *testing.T) {
 	t.Parallel()
 
-	sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+	mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 		drv := fakedriver.NewSkip()
 		name := fmt.Sprintf("fake-skip-integration-%p", drv)
 		fakedriver.Register(name, drv)
 
-		db, err := sentrysql.Open(name, "",
-			sentrysql.WithDatabaseSystem(sentrysql.SystemPostgreSQL),
-			sentrysql.WithDatabaseName("appdb"),
+		db, err := mytracelightsql.Open(name, "",
+			mytracelightsql.WithDatabaseSystem(mytracelightsql.SystemPostgreSQL),
+			mytracelightsql.WithDatabaseName("appdb"),
 		)
 		require.NoError(t, err)
 		t.Cleanup(func() { _ = db.Close() })
 
 		ctx := f.NewContext(context.Background())
-		parent := sentry.StartSpan(ctx, "root",
-			sentry.WithTransactionName("root"))
+		parent := mytracelight.StartSpan(ctx, "root",
+			mytracelight.WithTransactionName("root"))
 		ctx = parent.Context()
 
 		_, err = db.ExecContext(ctx, "INSERT INTO t VALUES (1)")
@@ -341,7 +341,7 @@ func TestIntegration_ErrSkipDoesNotDuplicateSpans(t *testing.T) {
 		var execCount, queryCount int
 		for _, span := range txns[0].Spans {
 			assert.Equal(t, parent.SpanID, span.ParentSpanID)
-			assert.Equal(t, sentry.SpanStatusOK, span.Status)
+			assert.Equal(t, mytracelight.SpanStatusOK, span.Status)
 
 			switch span.Op {
 			case "db.sql.exec":
@@ -363,7 +363,7 @@ func TestIntegration_ErrorStatusPropagates(t *testing.T) {
 		name    string
 		newDrv  func() driver.Driver
 		setFail func(d driver.Driver, err error)
-		system  sentrysql.DatabaseSystem
+		system  mytracelightsql.DatabaseSystem
 	}{
 		{
 			name:   "CtxDriver",
@@ -371,7 +371,7 @@ func TestIntegration_ErrorStatusPropagates(t *testing.T) {
 			setFail: func(d driver.Driver, err error) {
 				d.(*fakedriver.CtxDriver).SetFailure(err)
 			},
-			system: sentrysql.SystemPostgreSQL,
+			system: mytracelightsql.SystemPostgreSQL,
 		},
 		{
 			name:   "LegacyDriver",
@@ -379,7 +379,7 @@ func TestIntegration_ErrorStatusPropagates(t *testing.T) {
 			setFail: func(d driver.Driver, err error) {
 				d.(*fakedriver.LegacyDriver).SetFailure(err)
 			},
-			system: sentrysql.SystemMySQL,
+			system: mytracelightsql.SystemMySQL,
 		},
 		{
 			name:   "MinimalDriver",
@@ -387,27 +387,27 @@ func TestIntegration_ErrorStatusPropagates(t *testing.T) {
 			setFail: func(d driver.Driver, err error) {
 				d.(*fakedriver.MinimalDriver).SetFailure(err)
 			},
-			system: sentrysql.SystemSQLite,
+			system: mytracelightsql.SystemSQLite,
 		},
 	}
 
 	for _, shape := range shapes {
 		t.Run(shape.name, func(t *testing.T) {
-			sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+			mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 				drv := shape.newDrv()
 				shape.setFail(drv, fakedriver.ErrDriver)
 				name := fmt.Sprintf("fake-err-%s-%p", shape.name, drv)
 				fakedriver.Register(name, drv)
 
-				db, err := sentrysql.Open(name, "",
-					sentrysql.WithDatabaseSystem(shape.system),
+				db, err := mytracelightsql.Open(name, "",
+					mytracelightsql.WithDatabaseSystem(shape.system),
 				)
 				require.NoError(t, err)
 				t.Cleanup(func() { _ = db.Close() })
 
 				ctx := f.NewContext(context.Background())
-				parent := sentry.StartSpan(ctx, "root",
-					sentry.WithTransactionName("root"))
+				parent := mytracelight.StartSpan(ctx, "root",
+					mytracelight.WithTransactionName("root"))
 				ctx = parent.Context()
 
 				_, err = db.ExecContext(ctx, "INSERT INTO t VALUES (1)")
@@ -421,7 +421,7 @@ func TestIntegration_ErrorStatusPropagates(t *testing.T) {
 				require.Len(t, txns, 1)
 				require.NotEmpty(t, txns[0].Spans)
 
-				var execSpan *sentry.Span
+				var execSpan *mytracelight.Span
 				for _, s := range txns[0].Spans {
 					if s.Op == "db.sql.exec" {
 						execSpan = s
@@ -429,7 +429,7 @@ func TestIntegration_ErrorStatusPropagates(t *testing.T) {
 					}
 				}
 				require.NotNil(t, execSpan, "missing db.sql.exec span")
-				assert.Equal(t, sentry.SpanStatusInternalError, execSpan.Status)
+				assert.Equal(t, mytracelight.SpanStatusInternalError, execSpan.Status)
 			}, tracingOpts())
 		})
 	}
@@ -437,10 +437,10 @@ func TestIntegration_ErrorStatusPropagates(t *testing.T) {
 
 func TestIntegration_NoParentSpanEmitsNothing(t *testing.T) {
 	t.Parallel()
-	sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+	mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 		fakedriver.Register("fake-ctx-nops", fakedriver.NewCtx())
-		db, err := sentrysql.Open("fake-ctx-nops", "",
-			sentrysql.WithDatabaseSystem(sentrysql.SystemPostgreSQL),
+		db, err := mytracelightsql.Open("fake-ctx-nops", "",
+			mytracelightsql.WithDatabaseSystem(mytracelightsql.SystemPostgreSQL),
 		)
 		require.NoError(t, err)
 		t.Cleanup(func() { _ = db.Close() })

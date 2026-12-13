@@ -5,18 +5,18 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/getsentry/sentry-go"
-	sentryecho "github.com/getsentry/sentry-go/echo"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightecho "github.com/enrichoalkalas01/mytracelight-go/echo"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 )
 
 func main() {
-	_ = sentry.Init(sentry.ClientOptions{
+	_ = mytracelight.Init(mytracelight.ClientOptions{
 		Dsn: "",
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			if hint.Context != nil {
-				if req, ok := hint.Context.Value(sentry.RequestContextKey).(*http.Request); ok {
+				if req, ok := hint.Context.Value(mytracelight.RequestContextKey).(*http.Request); ok {
 					// You have access to the original Request
 					fmt.Println(req)
 				}
@@ -33,13 +33,13 @@ func main() {
 	app.Use(middleware.Logger())
 	app.Use(middleware.Recover())
 
-	app.Use(sentryecho.New(sentryecho.Options{
+	app.Use(mytracelightecho.New(mytracelightecho.Options{
 		Repanic: true,
 	}))
 
 	app.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(ctx echo.Context) error {
-			if hub := sentryecho.GetHubFromContext(ctx); hub != nil {
+			if hub := mytracelightecho.GetHubFromContext(ctx); hub != nil {
 				hub.Scope().SetTag("someRandomTag", "maybeYouNeedIt")
 			}
 			return next(ctx)
@@ -47,26 +47,26 @@ func main() {
 	})
 
 	app.GET("/", func(ctx echo.Context) error {
-		if hub := sentryecho.GetHubFromContext(ctx); hub != nil {
-			hub.WithScope(func(scope *sentry.Scope) {
+		if hub := mytracelightecho.GetHubFromContext(ctx); hub != nil {
+			hub.WithScope(func(scope *mytracelight.Scope) {
 				scope.SetTag("unwantedQuery", "someQueryDataMaybe")
 				hub.CaptureMessage("User provided unwanted query string, but we recovered just fine")
 			})
 		}
 
 		expensiveThing := func(ctx context.Context) error {
-			span := sentry.StartTransaction(ctx, "expensive_thing")
+			span := mytracelight.StartTransaction(ctx, "expensive_thing")
 			defer span.Finish()
 			// do resource intensive thing
 			return nil
 		}
 
 		// Acquire transaction on current hub that's created by the SDK.
-		// Be careful, it might be a nil value if you didn't set up sentryecho middleware.
-		sentrySpan := sentryecho.GetSpanFromContext(ctx)
-		// Pass in the `.Context()` method from `*sentry.Span` struct.
+		// Be careful, it might be a nil value if you didn't set up mytracelightecho middleware.
+		mytracelightSpan := mytracelightecho.GetSpanFromContext(ctx)
+		// Pass in the `.Context()` method from `*mytracelight.Span` struct.
 		// The `context.Context` instance inherits the context from `echo.Context`.
-		err := expensiveThing(sentrySpan.Context())
+		err := expensiveThing(mytracelightSpan.Context())
 		if err != nil {
 			return err
 		}
@@ -75,7 +75,7 @@ func main() {
 	})
 
 	app.GET("/foo", func(ctx echo.Context) error {
-		// sentryecho handler will catch it just fine, and because we attached "someRandomTag"
+		// mytracelightecho handler will catch it just fine, and because we attached "someRandomTag"
 		// in the middleware before, it will be sent through as well
 		panic("y tho")
 	})

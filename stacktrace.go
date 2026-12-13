@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"go/build"
@@ -183,7 +183,7 @@ func extractXErrorsPC(err error) []uintptr {
 type Frame struct {
 	Function string `json:"function,omitempty"`
 	Symbol   string `json:"symbol,omitempty"`
-	// Module is, despite the name, the Sentry protocol equivalent of a Go
+	// Module is, despite the name, the MyTraceLight protocol equivalent of a Go
 	// package's import path.
 	Module      string                 `json:"module,omitempty"`
 	Filename    string                 `json:"filename,omitempty"`
@@ -317,7 +317,7 @@ func trimPanicFrames(frames []runtime.Frame) []runtime.Frame {
 }
 
 // createFrames creates Frame objects while filtering out frames that are not
-// meant to be reported to Sentry, those are frames internal to the SDK or Go.
+// meant to be reported to MyTraceLight, those are frames internal to the SDK or Go.
 func createFrames(frames []runtime.Frame) []Frame {
 	if len(frames) == 0 {
 		return nil
@@ -344,7 +344,7 @@ func createFrames(frames []runtime.Frame) []Frame {
 }
 
 // TODO ID: why do we want to do this?
-// I'm not aware of other SDKs skipping all Sentry frames, regardless of their position in the stactrace.
+// I'm not aware of other SDKs skipping all MyTraceLight frames, regardless of their position in the stactrace.
 // For example, in the .NET SDK, only the first frames are skipped until the call to the SDK.
 // As is, this will also hide any intermediate frames in the stack and make debugging issues harder.
 func shouldSkipFrame(module string) bool {
@@ -353,8 +353,8 @@ func shouldSkipFrame(module string) bool {
 		return true
 	}
 
-	// Skip Sentry internal frames, except for frames in _test packages (for testing).
-	if strings.HasPrefix(module, "github.com/getsentry/sentry-go") &&
+	// Skip MyTraceLight internal frames, except for frames in _test packages (for testing).
+	if strings.HasPrefix(module, "github.com/enrichoalkalas01/mytracelight-go") &&
 		!strings.HasSuffix(module, "_test") {
 		return true
 	}

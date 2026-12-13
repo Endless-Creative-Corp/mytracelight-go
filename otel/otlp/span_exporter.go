@@ -1,4 +1,4 @@
-package sentryotlp
+package mytracelightotlp
 
 import (
 	"context"
@@ -9,14 +9,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 )
 
 const apiVersion = "7"
 
-// Option configures safe OTLP HTTP client behavior for the Sentry exporter.
+// Option configures safe OTLP HTTP client behavior for the MyTraceLight exporter.
 // Target selection and auth remain derived from the DSN.
 type Option func(*config)
 
@@ -62,11 +62,11 @@ func WithProxy(proxy otlptracehttp.HTTPTransportProxyFunc) Option {
 	}
 }
 
-type sentryOTLPExporter struct {
+type mytracelightOTLPExporter struct {
 	inner sdktrace.SpanExporter
 }
 
-// NewTraceExporter creates a new SpanExporter that sends spans to Sentry via the OTLP HTTP protocol.
+// NewTraceExporter creates a new SpanExporter that sends spans to MyTraceLight via the OTLP HTTP protocol.
 //
 // The endpoint, URL path, headers, and HTTP/HTTPS mode are derived from the DSN.
 func NewTraceExporter(ctx context.Context, dsn string, opts ...Option) (sdktrace.SpanExporter, error) {
@@ -82,27 +82,27 @@ func NewTraceExporter(ctx context.Context, dsn string, opts ...Option) (sdktrace
 
 	inner, err := otlptracehttp.New(ctx, otlpOpts...)
 	if err != nil {
-		return nil, fmt.Errorf("sentryotlp: failed to create OTLP exporter: %w", err)
+		return nil, fmt.Errorf("mytracelightotlp: failed to create OTLP exporter: %w", err)
 	}
 
-	return &sentryOTLPExporter{inner: inner}, nil
+	return &mytracelightOTLPExporter{inner: inner}, nil
 }
 
 func buildOTLPOptions(dsn string, opts ...otlptracehttp.Option) ([]otlptracehttp.Option, error) {
 	if dsn == "" {
-		return nil, errors.New("sentryotlp: dsn must be provided")
+		return nil, errors.New("mytracelightotlp: dsn must be provided")
 	}
 
-	parsedDSN, err := sentry.NewDsn(dsn)
+	parsedDSN, err := mytracelight.NewDsn(dsn)
 	if err != nil {
-		return nil, fmt.Errorf("sentryotlp: invalid DSN: %w", err)
+		return nil, fmt.Errorf("mytracelightotlp: invalid DSN: %w", err)
 	}
 
 	otlpURL := otlpTracesURL(parsedDSN)
 	otlpOpts := []otlptracehttp.Option{
 		otlptracehttp.WithEndpoint(otlpURL.Host),
 		otlptracehttp.WithURLPath(otlpURL.EscapedPath()),
-		otlptracehttp.WithHeaders(sentryAuthHeaders(parsedDSN)),
+		otlptracehttp.WithHeaders(mytracelightAuthHeaders(parsedDSN)),
 	}
 	if otlpURL.Scheme == "http" {
 		otlpOpts = append(otlpOpts, otlptracehttp.WithInsecure())
@@ -111,27 +111,27 @@ func buildOTLPOptions(dsn string, opts ...otlptracehttp.Option) ([]otlptracehttp
 	return otlpOpts, nil
 }
 
-func otlpTracesURL(dsn *sentry.Dsn) *url.URL {
+func otlpTracesURL(dsn *mytracelight.Dsn) *url.URL {
 	apiURL := dsn.GetAPIURL()
 	apiURL.Path = strings.TrimSuffix(apiURL.Path, "/envelope/") + "/integration/otlp/v1/traces/"
 	return apiURL
 }
 
-// ExportSpans exports a batch of spans to Sentry via OTLP HTTP.
-func (e *sentryOTLPExporter) ExportSpans(ctx context.Context, spans []sdktrace.ReadOnlySpan) error {
+// ExportSpans exports a batch of spans to MyTraceLight via OTLP HTTP.
+func (e *mytracelightOTLPExporter) ExportSpans(ctx context.Context, spans []sdktrace.ReadOnlySpan) error {
 	return e.inner.ExportSpans(ctx, spans)
 }
 
 // Shutdown shuts down the exporter, flushing any remaining spans.
-func (e *sentryOTLPExporter) Shutdown(ctx context.Context) error {
+func (e *mytracelightOTLPExporter) Shutdown(ctx context.Context) error {
 	return e.inner.Shutdown(ctx)
 }
 
-// sentryAuthHeaders builds the X-Sentry-Auth header map for OTLP requests.
-func sentryAuthHeaders(dsn *sentry.Dsn) map[string]string {
+// mytracelightAuthHeaders builds the X-Sentry-Auth header map for OTLP requests.
+func mytracelightAuthHeaders(dsn *mytracelight.Dsn) map[string]string {
 	auth := fmt.Sprintf(
-		"Sentry sentry_version=%s, sentry_client=sentry.go/%s, sentry_key=%s",
-		apiVersion, sentry.SDKVersion, dsn.GetPublicKey(),
+		"Sentry sentry_version=%s, sentry_client=mytracelight.go/%s, sentry_key=%s",
+		apiVersion, mytracelight.SDKVersion, dsn.GetPublicKey(),
 	)
 	return map[string]string{
 		"X-Sentry-Auth": auth,

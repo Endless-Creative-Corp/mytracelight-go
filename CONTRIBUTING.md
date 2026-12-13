@@ -1,4 +1,4 @@
-# Contributing to sentry-go
+# Contributing to mytracelight-go
 
 Hey, thank you if you're reading this, we welcome your contribution!
 
@@ -32,17 +32,16 @@ process:
    - Be your own first reviewer. Make sure your code compiles and passes the
      existing tests.
 
-[new-issue]: https://github.com/getsentry/sentry-go/issues/new/choose
-[commit-guide]: https://develop.sentry.dev/code-review/#commit-guidelines
-[pr-guide]: https://develop.sentry.dev/code-review/#guidelines-for-submitters
+[new-issue]: https://github.com/enrichoalkalas01/mytracelight-go/issues/new/choose
+[commit-guide]: https://docs.mytracelight.my.id/develop/code-review/#commit-guidelines
+[pr-guide]: https://docs.mytracelight.my.id/develop/code-review/#guidelines-for-submitters
 
-Please also read through our [SDK Development docs](https://develop.sentry.dev/sdk/).
+Please also read through our [SDK Development docs](https://docs.mytracelight.my.id/develop/sdk/).
 It contains information about SDK features, expected payloads and best practices for
-contributing to Sentry SDKs.
+contributing to MyTraceLight SDKs.
 
 ## Community
 
-The public-facing channels for support and development of Sentry SDKs can be found on [Discord](https://discord.gg/Ww9hbqr).
 
 ## Testing
 

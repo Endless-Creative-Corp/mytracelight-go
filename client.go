@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
@@ -13,31 +13,31 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/debug"
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	httpInternal "github.com/getsentry/sentry-go/internal/http"
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/internal/telemetry"
-	"github.com/getsentry/sentry-go/report"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debug"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	httpInternal "github.com/enrichoalkalas01/mytracelight-go/internal/http"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/telemetry"
+	"github.com/enrichoalkalas01/mytracelight-go/report"
 )
 
 // The identifier of the SDK.
-const sdkIdentifier = "sentry.go"
+const sdkIdentifier = "mytracelight.go"
 
 const (
 	// maxErrorDepth is the maximum number of errors reported in a chain of errors.
 	// This protects the SDK from an arbitrarily long chain of wrapped errors.
 	//
 	// An additional consideration is that arguably reporting a long chain of errors
-	// is of little use when debugging production errors with Sentry. The Sentry UI
+	// is of little use when debugging production errors with MyTraceLight. The MyTraceLight UI
 	// is not optimized for long chains either. The top-level error together with a
 	// stack trace is often the most useful information.
 	maxErrorDepth = 100
 
 	// defaultMaxSpans limits the default number of recorded spans per transaction. The limit is
 	// meant to bound memory usage and prevent too large transaction events that
-	// would be rejected by Sentry.
+	// would be rejected by MyTraceLight.
 	defaultMaxSpans = 1000
 
 	// defaultMaxBreadcrumbs is the default maximum number of breadcrumbs added to
@@ -80,7 +80,7 @@ var rng = &lockedRand{
 	r: rand.New(rand.NewSource(time.Now().UnixNano())),
 }
 
-// usageError is used to report to Sentry an SDK usage error.
+// usageError is used to report to MyTraceLight an SDK usage error.
 //
 // It is not exported because it is never returned by any function or method in
 // the exported API.
@@ -88,12 +88,12 @@ type usageError struct {
 	error
 }
 
-// DebugLogger is an instance of log.Logger that is used to provide debug information about running Sentry Client
+// DebugLogger is an instance of log.Logger that is used to provide debug information about running MyTraceLight Client
 // can be enabled by either using debuglog.SetOutput directly or with Debug client option.
 var DebugLogger = debuglog.GetLogger()
 
 // EventProcessor is a function that processes an event.
-// Event processors are used to change an event before it is sent to Sentry.
+// Event processors are used to change an event before it is sent to MyTraceLight.
 type EventProcessor func(event *Event, hint *EventHint) *Event
 
 // externalContextTraceResolver extracts trace and span IDs from an external context source.
@@ -156,13 +156,13 @@ type ClientOptions struct {
 	// is propagated on outgoing http requests.
 	PropagateTraceparent bool
 	// StrictTraceContinuation is used to control trace continuation from 3rd party services that happen to be
-	// instrumented by Sentry.
+	// instrumented by MyTraceLight.
 	//
 	// Enabling the option means that the SDK will require the org ids from baggage to match for continuing the trace.
 	StrictTraceContinuation bool
 	// OrgID configures the orgID used for trace propagation and features like StrictTraceContinuation.
 	//
-	// In most cases the orgID is already parsed from the DSN. This option should be used when non-standard Sentry DSNs
+	// In most cases the orgID is already parsed from the DSN. This option should be used when non-standard MyTraceLight DSNs
 	// are used, such as self-hosted or when using a local Relay.
 	OrgID uint64
 	// List of regexp strings that will be used to match against event's message
@@ -182,20 +182,20 @@ type ClientOptions struct {
 	// DataCollection configures what data the SDK collects automatically. All fields are optional. By default
 	// the SDK collects rich context for debugging while scrubbing sensitive values.
 	//
-	// See https://docs.sentry.io/platforms/go/configuration/options/#DataCollection
+	// See https://docs.mytracelight.my.id/platforms/go/configuration/options/#DataCollection
 	DataCollection *DataCollection
-	// BeforeSend is called before error events are sent to Sentry.
+	// BeforeSend is called before error events are sent to MyTraceLight.
 	// You can use it to mutate the event or return nil to discard it.
 	BeforeSend func(event *Event, hint *EventHint) *Event
-	// BeforeSendLong is called before log events are sent to Sentry.
+	// BeforeSendLong is called before log events are sent to MyTraceLight.
 	// You can use it to mutate the log event or return nil to discard it.
 	BeforeSendLog func(event *Log) *Log
-	// BeforeSendTransaction is called before transaction events are sent to Sentry.
+	// BeforeSendTransaction is called before transaction events are sent to MyTraceLight.
 	// Use it to mutate the transaction or return nil to discard the transaction.
 	BeforeSendTransaction func(event *Event, hint *EventHint) *Event
 	// Before breadcrumb add callback.
 	BeforeBreadcrumb func(breadcrumb *Breadcrumb, hint *BreadcrumbHint) *Breadcrumb
-	// BeforeSendMetric is called before metric events are sent to Sentry.
+	// BeforeSendMetric is called before metric events are sent to MyTraceLight.
 	// You can use it to mutate the metric or return nil to discard it.
 	BeforeSendMetric func(metric *Metric) *Metric
 	// Integrations to be installed on the current Client, receives default
@@ -209,9 +209,9 @@ type ClientOptions struct {
 	ServerName string
 	// The release to be sent with events.
 	//
-	// Some Sentry features are built around releases, and, thus, reporting
+	// Some MyTraceLight features are built around releases, and, thus, reporting
 	// events with a non-empty release improves the product experience. See
-	// https://docs.sentry.io/product/releases/.
+	// https://docs.mytracelight.my.id/product/releases/.
 	//
 	// If Release is not set, the SDK will try to derive a default value
 	// from environment variables or the Git repository in the working
@@ -226,7 +226,7 @@ type ClientOptions struct {
 	// 'main' package to 'VALUE'. Then, use that variable when initializing
 	// the SDK:
 	//
-	// 	sentry.Init(ClientOptions{Release: release})
+	// 	mytracelight.Init(ClientOptions{Release: release})
 	//
 	// See https://golang.org/cmd/go/ and https://golang.org/cmd/link/ for
 	// the official documentation of -ldflags and -X, respectively.
@@ -240,7 +240,7 @@ type ClientOptions struct {
 	MaxBreadcrumbs int
 	// Maximum number of spans.
 	//
-	// See https://develop.sentry.dev/sdk/envelopes/#size-limits for size limits
+	// See https://docs.mytracelight.my.id/develop/sdk/envelopes/#size-limits for size limits
 	// applied during event ingestion. Events that exceed these limits might get dropped.
 	MaxSpans int
 	// An optional pointer to http.Client that will be used with a default
@@ -264,7 +264,7 @@ type ClientOptions struct {
 	// This protects the SDK from an arbitrarily long chain of wrapped errors.
 	//
 	// An additional consideration is that arguably reporting a long chain of errors
-	// is of little use when debugging production errors with Sentry. The Sentry UI
+	// is of little use when debugging production errors with MyTraceLight. The MyTraceLight UI
 	// is not optimized for long chains either. The top-level error together with a
 	// stack trace is often the most useful information.
 	MaxErrorDepth int
@@ -277,7 +277,7 @@ type ClientOptions struct {
 	// - A single-element slice [code] for a specific status code
 	// - A two-element slice [min, max] for a range of status codes (inclusive)
 	// When an HTTP request results in a status code that matches any of these codes or ranges,
-	// the transaction will not be sent to Sentry.
+	// the transaction will not be sent to MyTraceLight.
 	//
 	// Examples:
 	//   [][]int{{404}}                           // ignore only status code 404
@@ -355,7 +355,7 @@ func NewClient(options ClientOptions) (*Client, error) {
 	}
 
 	if options.Dsn == "" {
-		options.Dsn = os.Getenv("SENTRY_DSN")
+		options.Dsn = os.Getenv("MYTRACELIGHT_DSN")
 	}
 
 	if options.Release == "" {
@@ -363,7 +363,7 @@ func NewClient(options ClientOptions) (*Client, error) {
 	}
 
 	if options.Environment == "" {
-		options.Environment = os.Getenv("SENTRY_ENVIRONMENT")
+		options.Environment = os.Getenv("MYTRACELIGHT_ENVIRONMENT")
 	}
 
 	if options.MaxErrorDepth == 0 {
@@ -381,16 +381,16 @@ func NewClient(options ClientOptions) (*Client, error) {
 	resolvedDataCollection := snapshotDataCollection(options.DataCollection, options.SendDefaultPII)
 	options.DataCollection = cloneDataCollection(&resolvedDataCollection)
 
-	// SENTRYGODEBUG is a comma-separated list of key=value pairs (similar
+	// MYTRACELIGHTGODEBUG is a comma-separated list of key=value pairs (similar
 	// to GODEBUG). It is not a supported feature: recognized debug options
 	// may change any time.
 	//
 	// The intended public is SDK developers. It is orthogonal to
 	// options.Debug, which is also available for SDK users.
-	dbg := strings.Split(os.Getenv("SENTRYGODEBUG"), ",")
+	dbg := strings.Split(os.Getenv("MYTRACELIGHTGODEBUG"), ",")
 	sort.Strings(dbg)
 	// dbgOpt returns true when the given debug option is enabled, for
-	// example SENTRYGODEBUG=someopt=1.
+	// example MYTRACELIGHTGODEBUG=someopt=1.
 	dbgOpt := func(opt string) bool {
 		s := opt + "=1"
 		return dbg[sort.SearchStrings(dbg, s)%len(dbg)] == s
@@ -528,7 +528,7 @@ func (client *Client) sdkInfo() *protocol.SdkInfo {
 		Version:      SDKVersion,
 		Integrations: client.listIntegrations(),
 		Packages: []SdkPackage{{
-			Name:    "sentry-go",
+			Name:    "mytracelight-go",
 			Version: SDKVersion,
 		}},
 	}
@@ -684,7 +684,7 @@ func (client *Client) CaptureCheckIn(checkIn *CheckIn, monitorConfig *MonitorCon
 //
 // The event must already be assembled. Typically, code would instead use
 // the utility methods like CaptureException. The return value is the
-// event ID. In case Sentry is disabled or event was dropped, the return value will be nil.
+// event ID. In case MyTraceLight is disabled or event was dropped, the return value will be nil.
 func (client *Client) CaptureEvent(event *Event, hint *EventHint, scope EventModifier) *EventID {
 	if !client.IsEnabled() {
 		return nil
@@ -812,7 +812,7 @@ func (client *Client) RecoverWithContext(
 }
 
 // Flush waits until the underlying Transport sends any buffered events to the
-// Sentry server, blocking for at most the given timeout. It returns false if
+// MyTraceLight server, blocking for at most the given timeout. It returns false if
 // the client is disabled or the timeout was reached. In the latter case, some
 // events may not have been sent.
 //
@@ -836,7 +836,7 @@ func (client *Client) Flush(timeout time.Duration) bool {
 }
 
 // FlushWithContext waits until the underlying Transport sends any buffered events
-// to the Sentry server, blocking for at most the duration specified by the
+// to the MyTraceLight server, blocking for at most the duration specified by the
 // context. It returns false if the client is disabled or the context is
 // canceled before the events are sent. In the latter case, some events may not
 // be delivered.
@@ -905,7 +905,7 @@ func (client *Client) EventFromMessage(message string, level Level) *Event {
 	return event
 }
 
-// EventFromException creates a new Sentry event from the given `error` instance.
+// EventFromException creates a new MyTraceLight event from the given `error` instance.
 func (client *Client) EventFromException(exception error, level Level) *Event {
 	event := NewEvent()
 	event.Level = level
@@ -920,7 +920,7 @@ func (client *Client) EventFromException(exception error, level Level) *Event {
 	return event
 }
 
-// EventFromCheckIn creates a new Sentry event from the given `check_in` instance.
+// EventFromCheckIn creates a new MyTraceLight event from the given `check_in` instance.
 func (client *Client) EventFromCheckIn(checkIn *CheckIn, monitorConfig *MonitorConfig) *Event {
 	if checkIn == nil {
 		return nil
@@ -1065,7 +1065,7 @@ func (client *Client) prepareEvent(event *Event, hint *EventHint, scope EventMod
 		Version:      SDKVersion,
 		Integrations: client.listIntegrations(),
 		Packages: []SdkPackage{{
-			Name:    "sentry-go",
+			Name:    "mytracelight-go",
 			Version: SDKVersion,
 		}},
 	}

@@ -8,12 +8,12 @@ import (
 
 	"log/slog"
 
-	"github.com/getsentry/sentry-go"
-	sentryslog "github.com/getsentry/sentry-go/slog"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightslog "github.com/enrichoalkalas01/mytracelight-go/slog"
 )
 
 func main() {
-	err := sentry.Init(sentry.ClientOptions{
+	err := mytracelight.Init(mytracelight.ClientOptions{
 		Dsn:           "",
 		EnableTracing: false,
 	})
@@ -21,12 +21,12 @@ func main() {
 		log.Fatal(err)
 	}
 
-	defer sentry.Flush(2 * time.Second)
+	defer mytracelight.Flush(2 * time.Second)
 
 	ctx := context.Background()
-	handler := sentryslog.Option{
-		LogLevel: []slog.Level{slog.LevelWarn, slog.LevelInfo, slog.LevelError, sentryslog.LevelFatal},
-	}.NewSentryHandler(ctx)
+	handler := mytracelightslog.Option{
+		LogLevel: []slog.Level{slog.LevelWarn, slog.LevelInfo, slog.LevelError, mytracelightslog.LevelFatal},
+	}.NewMyTraceLightHandler(ctx)
 	logger := slog.New(handler)
 	logger = logger.With("release", "v1.0.0")
 

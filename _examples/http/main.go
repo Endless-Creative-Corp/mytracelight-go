@@ -1,13 +1,13 @@
 // This is an example web server to demonstrate how to instrument error and
-// performance monitoring with Sentry.
+// performance monitoring with MyTraceLight.
 //
 // Try it by running:
 //
 //	go run main.go
 //
-// To actually report events to Sentry, set the DSN either by editing the
-// appropriate line below or setting the environment variable SENTRY_DSN to
-// match the DSN of your Sentry project.
+// To actually report events to MyTraceLight, set the DSN either by editing the
+// appropriate line below or setting the environment variable MYTRACELIGHT_DSN to
+// match the DSN of your MyTraceLight project.
 package main
 
 import (
@@ -24,8 +24,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	sentryhttp "github.com/getsentry/sentry-go/http"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelighthttp "github.com/enrichoalkalas01/mytracelight-go/http"
 )
 
 var addr = flag.String("addr", "127.0.0.1:3000", "bind address")
@@ -41,19 +41,19 @@ func main() {
 // run runs a web server. As with http.ListenAndServe, the returned error is
 // always non-nil.
 func run() error {
-	err := sentry.Init(sentry.ClientOptions{
-		// Either set your DSN here or set the SENTRY_DSN environment variable.
+	err := mytracelight.Init(mytracelight.ClientOptions{
+		// Either set your DSN here or set the MYTRACELIGHT_DSN environment variable.
 		Dsn: "",
 		// Enable printing of SDK debug messages.
 		// Useful when getting started or trying to figure something out.
 		Debug: true,
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			// Here you can inspect/modify non-transaction events (for example, errors) before they are sent.
 			// Returning nil drops the event.
 			log.Printf("BeforeSend event [%s]", event.EventID)
 			return event
 		},
-		BeforeSendTransaction: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSendTransaction: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			// Here you can inspect/modify transaction events before they are sent.
 			// Returning nil drops the event.
 			if strings.Contains(event.Message, "test-transaction") {
@@ -69,7 +69,7 @@ func run() error {
 		// Specify either a TracesSampleRate...
 		TracesSampleRate: 1.0,
 		// ... or a TracesSampler
-		TracesSampler: sentry.TracesSampler(func(ctx sentry.SamplingContext) float64 {
+		TracesSampler: mytracelight.TracesSampler(func(ctx mytracelight.SamplingContext) float64 {
 			// Don't sample health checks.
 			if ctx.Span.Name == "GET /health" {
 				return 0.0
@@ -83,11 +83,11 @@ func run() error {
 	}
 	// Flush buffered events before the program terminates.
 	// Set the timeout to the maximum duration the program can afford to wait.
-	defer sentry.Flush(2 * time.Second)
+	defer mytracelight.Flush(2 * time.Second)
 
 	// Main HTTP handler, renders an HTML page with a random image.
 	//
-	// A new transaction is automatically sent to Sentry when the handler is
+	// A new transaction is automatically sent to MyTraceLight when the handler is
 	// invoked.
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		// Use GetHubFromContext to get a hub associated with the
@@ -95,7 +95,7 @@ func run() error {
 		// breadcrumbs and other attributes are never mixed up across
 		// requests.
 		ctx := r.Context()
-		hub := sentry.GetHubFromContext(ctx)
+		hub := mytracelight.GetHubFromContext(ctx)
 
 		if r.URL.Path != "/" {
 			hub.Scope().SetTag("url", r.URL.Path)
@@ -106,7 +106,7 @@ func run() error {
 
 		// Set a custom transaction name: use "Home" instead of the
 		// default "/" based on r.URL.Path.
-		sentry.TransactionFromContext(ctx).Name = "Home"
+		mytracelight.TransactionFromContext(ctx).Name = "Home"
 
 		// The next block of code shows how to instrument concurrent
 		// tasks.
@@ -114,7 +114,7 @@ func run() error {
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			span := sentry.StartSpan(ctx, "template.execute")
+			span := mytracelight.StartSpan(ctx, "template.execute")
 			defer span.Finish()
 			err := t.Execute(w, time.Now().UnixNano())
 			if err != nil {
@@ -124,7 +124,7 @@ func run() error {
 		}()
 		go func() {
 			defer wg.Done()
-			span := sentry.StartSpan(ctx, "sleep")
+			span := mytracelight.StartSpan(ctx, "sleep")
 			defer span.Finish()
 			// For demonstration only, ensure homepage loading takes
 			// at least 40ms.
@@ -135,8 +135,8 @@ func run() error {
 
 	// HTTP handler for the random image.
 	//
-	// A new transaction is automatically sent to Sentry when the handler is
-	// invoked. We use sentry.StartSpan and span.Finish to create additional
+	// A new transaction is automatically sent to MyTraceLight when the handler is
+	// invoked. We use mytracelight.StartSpan and span.Finish to create additional
 	// child spans measuring specific parts of the image computation.
 	//
 	// In general, wrap potentially slow parts of your handlers (external
@@ -153,17 +153,17 @@ func run() error {
 
 		q := r.URL.Query().Get("q")
 
-		span := sentry.StartSpan(ctx, "NewImage")
+		span := mytracelight.StartSpan(ctx, "NewImage")
 		img := NewImage(span.Context(), 128, 128, []byte(q))
 		span.Finish()
 
-		span = sentry.StartSpan(ctx, "png.Encode")
+		span = mytracelight.StartSpan(ctx, "png.Encode")
 		err := png.Encode(w, img)
 		span.Finish()
 
 		if err != nil {
 			log.Printf("[%q] %s", r.URL.Path, err)
-			hub := sentry.GetHubFromContext(ctx)
+			hub := mytracelight.GetHubFromContext(ctx)
 			hub.CaptureException(err)
 			code := http.StatusInternalServerError
 			http.Error(w, http.StatusText(code), code)
@@ -178,12 +178,12 @@ func run() error {
 
 	log.Printf("Serving http://%s", *addr)
 
-	// Wrap the default mux with Sentry to capture panics, report errors and
+	// Wrap the default mux with MyTraceLight to capture panics, report errors and
 	// measure performance.
 	//
 	// Alternatively, you can also wrap individual handlers if you need to
 	// use different options for different parts of your app.
-	handler := sentryhttp.New(sentryhttp.Options{}).Handle(http.DefaultServeMux)
+	handler := mytracelighthttp.New(mytracelighthttp.Options{}).Handle(http.DefaultServeMux)
 	return http.ListenAndServe(*addr, handler)
 }
 
@@ -202,7 +202,7 @@ img {
 <body>
 <h1>Random Image</h1>
 <img src="/random.png?q={{.}}" alt="Random Image">
-<h2>Click one of these links to send an event to Sentry</h2>
+<h2>Click one of these links to send an event to MyTraceLight</h2>
 <ul>
 <li><a href="/random.png?q={{.}}&timeout=20ms">Open random image and abort if it takes longer than 20ms</a></li>
 <li><a href="/404">Trigger 404 not found error</a></li>
@@ -217,13 +217,13 @@ img {
 // NewImage uses the context to create spans that measure the performance of its
 // internal parts.
 func NewImage(ctx context.Context, width, height int, seed []byte) image.Image {
-	span := sentry.StartSpan(ctx, "sha256")
+	span := mytracelight.StartSpan(ctx, "sha256")
 	b := sha256.Sum256(seed)
 	span.Finish()
 
 	img := image.NewGray(image.Rect(0, 0, width, height))
 
-	span = sentry.StartSpan(ctx, "img")
+	span = mytracelight.StartSpan(ctx, "img")
 	defer span.Finish()
 	for i := 0; i < len(img.Pix); i += len(b) {
 		select {
@@ -240,11 +240,11 @@ func NewImage(ctx context.Context, width, height int, seed []byte) image.Image {
 			// tags, use a mutex to synchronize changes, or use a
 			// channel to communicate the desired changes back into
 			// the goroutine where the span was created.
-			sentry.TransactionFromContext(ctx).SetTag("img.canceled", "yes")
+			mytracelight.TransactionFromContext(ctx).SetTag("img.canceled", "yes")
 
 			// Spot the bug: the returned image cannot be encoded as
 			// PNG and will cause an error that will be reported to
-			// Sentry.
+			// MyTraceLight.
 			return img.SubImage(image.Rect(0, 0, 0, 0))
 		default:
 		}
@@ -259,13 +259,13 @@ func NewImage(ctx context.Context, width, height int, seed []byte) image.Image {
 }
 
 // configureLoggers configures the standard logger and the logger used by the
-// Sentry SDK.
+// MyTraceLight SDK.
 //
 // The only reason to change logger configuration in this example is aesthetics.
 func configureLoggers() {
 	logFlags := log.Ldate | log.Ltime
-	sentry.DebugLogger.SetPrefix("[sentry sdk]   ")
-	sentry.DebugLogger.SetFlags(logFlags)
+	mytracelight.DebugLogger.SetPrefix("[mytracelight sdk]   ")
+	mytracelight.DebugLogger.SetFlags(logFlags)
 	log.SetPrefix("[http example] ")
 	log.SetFlags(logFlags)
 }

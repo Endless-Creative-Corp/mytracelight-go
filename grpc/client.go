@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Part of this code is derived from [github.com/johnbellone/grpc-middleware-sentry], licensed under the Apache 2.0 License.
+// Part of this code is derived from [github.com/johnbellone/grpc-middleware-mytracelight], licensed under the Apache 2.0 License.
 
-package sentrygrpc
+package mytracelightgrpc
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -20,10 +20,10 @@ import (
 const defaultClientOperationName = "rpc.client"
 
 func hubFromClientContext(ctx context.Context) context.Context {
-	hub := sentry.GetHubFromContext(ctx)
+	hub := mytracelight.GetHubFromContext(ctx)
 	if hub == nil {
-		hub = sentry.CurrentHub().Clone()
-		ctx = sentry.SetHubOnContext(ctx, hub)
+		hub = mytracelight.CurrentHub().Clone()
+		ctx = mytracelight.SetHubOnContext(ctx, hub)
 	}
 
 	if client := hub.Client(); client != nil {
@@ -33,34 +33,34 @@ func hubFromClientContext(ctx context.Context) context.Context {
 	return ctx
 }
 
-func createOrUpdateMetadata(ctx context.Context, span *sentry.Span) context.Context {
+func createOrUpdateMetadata(ctx context.Context, span *mytracelight.Span) context.Context {
 	md, _ := metadata.FromOutgoingContext(ctx)
 	md = md.Copy()
-	md.Set(sentry.SentryTraceHeader, span.ToSentryTrace())
+	md.Set(mytracelight.MyTraceLightTraceHeader, span.ToMyTraceLightTrace())
 
-	existingBaggage := strings.Join(md.Get(sentry.SentryBaggageHeader), ",")
-	mergedBaggage, err := sentry.MergeBaggage(existingBaggage, span.ToBaggage())
+	existingBaggage := strings.Join(md.Get(mytracelight.MyTraceLightBaggageHeader), ",")
+	mergedBaggage, err := mytracelight.MergeBaggage(existingBaggage, span.ToBaggage())
 	if err == nil {
-		md.Set(sentry.SentryBaggageHeader, mergedBaggage)
+		md.Set(mytracelight.MyTraceLightBaggageHeader, mergedBaggage)
 	}
 
 	return metadata.NewOutgoingContext(ctx, md)
 }
 
-func finishSpan(span *sentry.Span, err error) {
+func finishSpan(span *mytracelight.Span, err error) {
 	setRPCStatus(span, err)
 	span.Finish()
 }
 
-func startClientSpan(ctx context.Context, method string) (context.Context, *sentry.Span) {
+func startClientSpan(ctx context.Context, method string) (context.Context, *mytracelight.Span) {
 	ctx = hubFromClientContext(ctx)
 	name, service, rpcMethod := parseGRPCMethod(method)
-	span := sentry.StartSpan(
+	span := mytracelight.StartSpan(
 		ctx,
 		defaultClientOperationName,
-		sentry.WithTransactionName(name),
-		sentry.WithDescription(name),
-		sentry.WithSpanOrigin(sentry.SpanOriginGrpc),
+		mytracelight.WithTransactionName(name),
+		mytracelight.WithDescription(name),
+		mytracelight.WithSpanOrigin(mytracelight.SpanOriginGrpc),
 	)
 	if service != "" {
 		span.SetData("rpc.service", service)
@@ -111,7 +111,7 @@ func StreamClientInterceptor() grpc.StreamClientInterceptor {
 			return nil, nilErr
 		}
 
-		wrappedStream := &sentryClientStream{
+		wrappedStream := &mytracelightClientStream{
 			ClientStream:  stream,
 			serverStreams: desc != nil && desc.ServerStreams,
 			span:          span,
@@ -123,22 +123,22 @@ func StreamClientInterceptor() grpc.StreamClientInterceptor {
 	}
 }
 
-type sentryClientStream struct {
+type mytracelightClientStream struct {
 	grpc.ClientStream
 	serverStreams bool
-	span          *sentry.Span
+	span          *mytracelight.Span
 	stopMonitor   func() bool
 	finishOnce    sync.Once
 }
 
-func (s *sentryClientStream) Header() (metadata.MD, error) {
+func (s *mytracelightClientStream) Header() (metadata.MD, error) {
 	md, err := s.ClientStream.Header()
 	if err != nil {
 		s.finish(err)
 	}
 	return md, err
 }
-func (s *sentryClientStream) SendMsg(m any) error {
+func (s *mytracelightClientStream) SendMsg(m any) error {
 	err := s.ClientStream.SendMsg(m)
 	if err != nil && !errors.Is(err, io.EOF) {
 		s.finish(err)
@@ -146,7 +146,7 @@ func (s *sentryClientStream) SendMsg(m any) error {
 	return err
 }
 
-func (s *sentryClientStream) RecvMsg(m any) error {
+func (s *mytracelightClientStream) RecvMsg(m any) error {
 	err := s.ClientStream.RecvMsg(m)
 	switch {
 	case err == nil && !s.serverStreams:
@@ -159,7 +159,7 @@ func (s *sentryClientStream) RecvMsg(m any) error {
 	return err
 }
 
-func (s *sentryClientStream) finish(err error) {
+func (s *mytracelightClientStream) finish(err error) {
 	s.finishOnce.Do(func() {
 		if s.stopMonitor != nil {
 			s.stopMonitor()

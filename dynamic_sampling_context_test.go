@@ -1,11 +1,11 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
 	"testing"
 
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 )
 
 func TestDynamicSamplingContextFromHeader(t *testing.T) {
@@ -30,7 +30,7 @@ func TestDynamicSamplingContextFromHeader(t *testing.T) {
 				Entries: map[string]string{},
 			},
 		},
-		// Sentry-only baggage
+		// MyTraceLight-only baggage
 		{
 			input: []byte("sentry-trace_id=d49d9bf66f13450b81f65bc51cf49c03,sentry-public_key=public,sentry-sample_rate=1"),
 			want: DynamicSamplingContext{
@@ -84,7 +84,7 @@ func TestDynamicSamplingContextFromTransaction(t *testing.T) {
 				ctx := NewTestContext(ClientOptions{
 					EnableTracing:    true,
 					TracesSampleRate: 1.0,
-					Dsn:              "http://public@example.com/sentry/1",
+					Dsn:              "http://public@example.com/mytracelight/1",
 					Release:          "1.0.0",
 					Environment:      "test",
 				})
@@ -111,7 +111,7 @@ func TestDynamicSamplingContextFromTransaction(t *testing.T) {
 				ctx := NewTestContext(ClientOptions{
 					EnableTracing:    true,
 					TracesSampleRate: 0.0,
-					Dsn:              "http://public@example.com/sentry/1",
+					Dsn:              "http://public@example.com/mytracelight/1",
 					Release:          "1.0.0",
 				})
 				txn := StartTransaction(ctx, "name", WithTransactionSource(SourceURL))
@@ -195,7 +195,7 @@ func TestDynamicSamplingContextFromScope(t *testing.T) {
 				},
 			},
 			client: func() *Client {
-				dsn, _ := protocol.NewDsn("http://public@example.com/sentry/1")
+				dsn, _ := protocol.NewDsn("http://public@example.com/mytracelight/1")
 				return &Client{
 					options: ClientOptions{
 						Dsn:         dsn.String(),

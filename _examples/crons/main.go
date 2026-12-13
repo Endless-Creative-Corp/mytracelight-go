@@ -4,17 +4,17 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 func runTask(monitorSlug string, duration time.Duration, shouldFail bool) {
-	checkinId := sentry.CaptureCheckIn(
-		&sentry.CheckIn{
+	checkinId := mytracelight.CaptureCheckIn(
+		&mytracelight.CheckIn{
 			MonitorSlug: monitorSlug,
-			Status:      sentry.CheckInStatusInProgress,
+			Status:      mytracelight.CheckInStatusInProgress,
 		},
-		&sentry.MonitorConfig{
-			Schedule:      sentry.CrontabSchedule("* * * * *"),
+		&mytracelight.MonitorConfig{
+			Schedule:      mytracelight.CrontabSchedule("* * * * *"),
 			MaxRuntime:    2,
 			CheckInMargin: 1,
 		},
@@ -24,15 +24,15 @@ func runTask(monitorSlug string, duration time.Duration, shouldFail bool) {
 
 	time.Sleep(duration)
 
-	var status sentry.CheckInStatus
+	var status mytracelight.CheckInStatus
 	if shouldFail {
-		status = sentry.CheckInStatusError
+		status = mytracelight.CheckInStatusError
 	} else {
-		status = sentry.CheckInStatusOK
+		status = mytracelight.CheckInStatusOK
 	}
 
-	sentry.CaptureCheckIn(
-		&sentry.CheckIn{
+	mytracelight.CaptureCheckIn(
+		&mytracelight.CheckIn{
 			ID:          *checkinId,
 			MonitorSlug: monitorSlug,
 			Status:      status,
@@ -42,12 +42,12 @@ func runTask(monitorSlug string, duration time.Duration, shouldFail bool) {
 	fmt.Printf("Task finished: %s; Status: %s\n", task, status)
 }
 
-// runMonitoredTask does the same as runTask using sentry.WithMonitor, which
+// runMonitoredTask does the same as runTask using mytracelight.WithMonitor, which
 // sends the in_progress and final check-ins around the job and creates or
 // updates the monitor from the given config.
 func runMonitoredTask(monitorSlug string, duration time.Duration) {
-	err := sentry.WithMonitor(monitorSlug, &sentry.MonitorConfig{
-		Schedule:      sentry.CrontabSchedule("* * * * *"),
+	err := mytracelight.WithMonitor(monitorSlug, &mytracelight.MonitorConfig{
+		Schedule:      mytracelight.CrontabSchedule("* * * * *"),
 		MaxRuntime:    2,
 		CheckInMargin: 1,
 	}, func() error {
@@ -58,7 +58,7 @@ func runMonitoredTask(monitorSlug string, duration time.Duration) {
 }
 
 func main() {
-	_ = sentry.Init(sentry.ClientOptions{
+	_ = mytracelight.Init(mytracelight.ClientOptions{
 		Dsn:   "",
 		Debug: true,
 	})
@@ -66,7 +66,7 @@ func main() {
 	// Start a task that runs every minute and always succeeds
 	go func() {
 		for {
-			go runTask("sentry-go-periodic-task-success", time.Second, false)
+			go runTask("mytracelight-go-periodic-task-success", time.Second, false)
 			time.Sleep(time.Minute)
 		}
 	}()
@@ -77,7 +77,7 @@ func main() {
 	go func() {
 		shouldFail := true
 		for {
-			go runTask("sentry-go-periodic-task-sometimes-fail", 2*time.Second, shouldFail)
+			go runTask("mytracelight-go-periodic-task-sometimes-fail", 2*time.Second, shouldFail)
 			time.Sleep(time.Minute)
 			shouldFail = !shouldFail
 		}
@@ -85,10 +85,10 @@ func main() {
 
 	time.Sleep(3 * time.Second)
 
-	// Start a task that runs every minute, wrapped with sentry.WithMonitor
+	// Start a task that runs every minute, wrapped with mytracelight.WithMonitor
 	go func() {
 		for {
-			go runMonitoredTask("sentry-go-periodic-task-with-monitor", time.Second)
+			go runMonitoredTask("mytracelight-go-periodic-task-with-monitor", time.Second)
 			time.Sleep(time.Minute)
 		}
 	}()

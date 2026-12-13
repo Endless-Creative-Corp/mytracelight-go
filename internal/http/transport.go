@@ -12,11 +12,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/internal/util"
-	"github.com/getsentry/sentry-go/report"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/util"
+	"github.com/enrichoalkalas01/mytracelight-go/report"
 )
 
 const (
@@ -72,7 +72,7 @@ func getTLSConfig(options TransportOptions) *tls.Config {
 	return nil
 }
 
-func getSentryRequestFromEnvelope(ctx context.Context, dsn *protocol.Dsn, envelope *protocol.Envelope) (r *http.Request, err error) {
+func getMyTraceLightRequestFromEnvelope(ctx context.Context, dsn *protocol.Dsn, envelope *protocol.Envelope) (r *http.Request, err error) {
 	defer func() {
 		if r != nil {
 			var sdkName, sdkVersion string
@@ -140,7 +140,7 @@ func categoryFromEnvelope(envelope *protocol.Envelope) ratelimit.Category {
 
 // SyncTransport is a blocking implementation of Transport.
 //
-// Clients using this transport will send requests to Sentry sequentially and
+// Clients using this transport will send requests to MyTraceLight sequentially and
 // block until a response is returned.
 //
 // The blocking behavior is useful in a limited set of use cases. For example,
@@ -234,7 +234,7 @@ func (t *SyncTransport) SendEnvelopeWithContext(ctx context.Context, envelope *p
 	// the sync transport needs to attach client reports when available
 	t.provider.AttachToEnvelope(envelope)
 
-	request, err := getSentryRequestFromEnvelope(ctx, t.dsn, envelope)
+	request, err := getMyTraceLightRequestFromEnvelope(ctx, t.dsn, envelope)
 	if err != nil {
 		debuglog.Printf("There was an issue creating the request: %v", err)
 		t.recorder.RecordForEnvelope(report.ReasonInternalError, envelope)
@@ -287,7 +287,7 @@ func (t *SyncTransport) disabled(c ratelimit.Category) bool {
 //
 // Clients using this transport will enqueue requests in a queue and return to
 // the caller before any network communication has happened. Requests are sent
-// to Sentry sequentially from a background goroutine.
+// to MyTraceLight sequentially from a background goroutine.
 type AsyncTransport struct {
 	dsn       *protocol.Dsn
 	client    *http.Client
@@ -532,7 +532,7 @@ func (t *AsyncTransport) sendClientReport() {
 	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
 	defer cancel()
 
-	request, err := getSentryRequestFromEnvelope(ctx, t.dsn, envelope)
+	request, err := getMyTraceLightRequestFromEnvelope(ctx, t.dsn, envelope)
 	if err != nil {
 		debuglog.Printf("Failed to create client report request: %v", err)
 		return
@@ -574,7 +574,7 @@ func (t *AsyncTransport) sendEnvelopeHTTP(envelope *protocol.Envelope) bool { //
 	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
 	defer cancel()
 
-	request, err := getSentryRequestFromEnvelope(ctx, t.dsn, envelope)
+	request, err := getMyTraceLightRequestFromEnvelope(ctx, t.dsn, envelope)
 	if err != nil {
 		debuglog.Printf("Failed to create request from envelope: %v", err)
 		t.recorder.RecordForEnvelope(report.ReasonInternalError, envelope)

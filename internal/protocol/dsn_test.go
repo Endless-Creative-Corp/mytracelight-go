@@ -205,9 +205,9 @@ func TestRequestHeadersWithoutSecretKey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	headers := dsn.RequestHeaders("sentry.go/1.0.0")
+	headers := dsn.RequestHeaders("mytracelight.go/1.0.0")
 	authRegexp := regexp.MustCompile("^Sentry sentry_version=7, sentry_timestamp=\\d+, " +
-		"sentry_client=sentry.go/.+, sentry_key=public$")
+		"sentry_client=mytracelight.go/.+, sentry_key=public$")
 
 	if len(headers) != 2 {
 		t.Error("expected request to have 2 headers")
@@ -226,9 +226,9 @@ func TestRequestHeadersWithSecretKey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	headers := dsn.RequestHeaders("sentry.go/1.0.0")
+	headers := dsn.RequestHeaders("mytracelight.go/1.0.0")
 	authRegexp := regexp.MustCompile("^Sentry sentry_version=7, sentry_timestamp=\\d+, " +
-		"sentry_client=sentry.go/.+, sentry_key=public, sentry_secret=secret$")
+		"sentry_client=mytracelight.go/.+, sentry_key=public, sentry_secret=secret$")
 
 	if len(headers) != 2 {
 		t.Error("expected request to have 2 headers")

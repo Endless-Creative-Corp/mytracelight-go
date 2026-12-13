@@ -10,7 +10,7 @@ import (
 
 var now = time.Date(2008, 5, 12, 16, 26, 19, 0, time.UTC)
 
-func TestParseXSentryRateLimits(t *testing.T) {
+func TestParseXMyTraceLightRateLimits(t *testing.T) {
 	tests := []struct {
 		input      string
 		wantLimits Map
@@ -78,7 +78,7 @@ func TestParseXSentryRateLimits(t *testing.T) {
 	for _, tt := range tests {
 		tt := tt
 		t.Run(fmt.Sprintf("%q", tt.input), func(t *testing.T) {
-			got, want := parseXSentryRateLimits(tt.input, now), tt.wantLimits
+			got, want := parseXMyTraceLightRateLimits(tt.input, now), tt.wantLimits
 			if diff := cmp.Diff(want, got); diff != "" {
 				t.Errorf("(-want +got):\n%s", diff)
 			}

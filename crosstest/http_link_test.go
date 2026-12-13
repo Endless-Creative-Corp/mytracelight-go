@@ -7,16 +7,16 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/getsentry/sentry-go"
-	sentryecho "github.com/getsentry/sentry-go/echo"
-	sentryfasthttp "github.com/getsentry/sentry-go/fasthttp"
-	sentryfiber "github.com/getsentry/sentry-go/fiber"
-	sentryfiberv3 "github.com/getsentry/sentry-go/fiberv3"
-	sentrygin "github.com/getsentry/sentry-go/gin"
-	sentryhttp "github.com/getsentry/sentry-go/http"
-	"github.com/getsentry/sentry-go/internal/sentrytest"
-	sentryiris "github.com/getsentry/sentry-go/iris"
-	sentrynegroni "github.com/getsentry/sentry-go/negroni"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightecho "github.com/enrichoalkalas01/mytracelight-go/echo"
+	mytracelightfasthttp "github.com/enrichoalkalas01/mytracelight-go/fasthttp"
+	mytracelightfiber "github.com/enrichoalkalas01/mytracelight-go/fiber"
+	mytracelightfiberv3 "github.com/enrichoalkalas01/mytracelight-go/fiberv3"
+	mytracelightgin "github.com/enrichoalkalas01/mytracelight-go/gin"
+	mytracelighthttp "github.com/enrichoalkalas01/mytracelight-go/http"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/mytracelighttest"
+	mytracelightiris "github.com/enrichoalkalas01/mytracelight-go/iris"
+	mytracelightnegroni "github.com/enrichoalkalas01/mytracelight-go/negroni"
 	"github.com/gin-gonic/gin"
 	"github.com/gofiber/fiber/v2"
 	fiberv3 "github.com/gofiber/fiber/v3"
@@ -26,15 +26,15 @@ import (
 	"github.com/valyala/fasthttp"
 )
 
-func sendSignals(ctx context.Context, identifier string, logger sentry.Logger, meter sentry.Meter) {
-	hub := sentry.GetHubFromContext(ctx)
+func sendSignals(ctx context.Context, identifier string, logger mytracelight.Logger, meter mytracelight.Meter) {
+	hub := mytracelight.GetHubFromContext(ctx)
 	hub.CaptureException(errors.New(identifier + " manual error"))
 	logger.Info().WithCtx(ctx).Emit(identifier + " linked log")
 	meter.WithCtx(ctx).Count(identifier+".linked.metric", 1)
 	panic(identifier + " panic")
 }
 
-func requireRequestSignalsLinked(t *testing.T, events []*sentry.Event, traceID sentry.TraceID, spanID sentry.SpanID, identifier string) {
+func requireRequestSignalsLinked(t *testing.T, events []*mytracelight.Event, traceID mytracelight.TraceID, spanID mytracelight.SpanID, identifier string) {
 	t.Helper()
 	requireLinked(t, events,
 		linkedErrorEvent(traceID, spanID, identifier+" manual error"),
@@ -50,17 +50,17 @@ func TestHTTPFamilyIntegrationsLinkManualErrorsLogsMetricsAndPanicsToOTel(t *tes
 
 	t.Run("http", func(t *testing.T) {
 		t.Parallel()
-		sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+		mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 			const identifier = "http"
-			baseCtx := sentry.SetHubOnContext(context.Background(), f.Hub)
-			logger := sentry.NewLogger(baseCtx)
-			meter := sentry.NewMeter(baseCtx)
-			handler := sentryhttp.New(sentryhttp.Options{WaitForDelivery: true}).HandleFunc(func(_ http.ResponseWriter, r *http.Request) {
+			baseCtx := mytracelight.SetHubOnContext(context.Background(), f.Hub)
+			logger := mytracelight.NewLogger(baseCtx)
+			meter := mytracelight.NewMeter(baseCtx)
+			handler := mytracelighthttp.New(mytracelighthttp.Options{WaitForDelivery: true}).HandleFunc(func(_ http.ResponseWriter, r *http.Request) {
 				sendSignals(r.Context(), identifier, logger, meter)
 			})
 
 			req := httptest.NewRequest(http.MethodGet, "http://example.com/test", nil)
-			req = req.WithContext(sentry.SetHubOnContext(otelCtx, f.Hub))
+			req = req.WithContext(mytracelight.SetHubOnContext(otelCtx, f.Hub))
 			handler.ServeHTTP(httptest.NewRecorder(), req)
 
 			f.Flush()
@@ -70,18 +70,18 @@ func TestHTTPFamilyIntegrationsLinkManualErrorsLogsMetricsAndPanicsToOTel(t *tes
 
 	t.Run("gin", func(t *testing.T) {
 		t.Parallel()
-		sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+		mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 			const identifier = "gin"
-			baseCtx := sentry.SetHubOnContext(context.Background(), f.Hub)
-			logger := sentry.NewLogger(baseCtx)
-			meter := sentry.NewMeter(baseCtx)
+			baseCtx := mytracelight.SetHubOnContext(context.Background(), f.Hub)
+			logger := mytracelight.NewLogger(baseCtx)
+			meter := mytracelight.NewMeter(baseCtx)
 			gin.SetMode(gin.ReleaseMode)
 			router := gin.New()
 			router.Use(func(c *gin.Context) {
-				c.Request = c.Request.WithContext(sentry.SetHubOnContext(otelCtx, f.Hub))
+				c.Request = c.Request.WithContext(mytracelight.SetHubOnContext(otelCtx, f.Hub))
 				c.Next()
 			})
-			router.Use(sentrygin.New(sentrygin.Options{WaitForDelivery: true}))
+			router.Use(mytracelightgin.New(mytracelightgin.Options{WaitForDelivery: true}))
 			router.GET("/test", func(c *gin.Context) {
 				sendSignals(c.Request.Context(), identifier, logger, meter)
 			})
@@ -96,20 +96,20 @@ func TestHTTPFamilyIntegrationsLinkManualErrorsLogsMetricsAndPanicsToOTel(t *tes
 
 	t.Run("echo", func(t *testing.T) {
 		t.Parallel()
-		sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+		mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 			const identifier = "echo"
-			baseCtx := sentry.SetHubOnContext(context.Background(), f.Hub)
-			logger := sentry.NewLogger(baseCtx)
-			meter := sentry.NewMeter(baseCtx)
+			baseCtx := mytracelight.SetHubOnContext(context.Background(), f.Hub)
+			logger := mytracelight.NewLogger(baseCtx)
+			meter := mytracelight.NewMeter(baseCtx)
 			e := echo.New()
 			e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
 				return func(c *echo.Context) error {
-					sentryecho.SetHubOnContext(c, f.Hub)
-					c.SetRequest(c.Request().WithContext(sentry.SetHubOnContext(otelCtx, f.Hub)))
+					mytracelightecho.SetHubOnContext(c, f.Hub)
+					c.SetRequest(c.Request().WithContext(mytracelight.SetHubOnContext(otelCtx, f.Hub)))
 					return next(c)
 				}
 			})
-			e.Use(sentryecho.New(sentryecho.Options{WaitForDelivery: true}))
+			e.Use(mytracelightecho.New(mytracelightecho.Options{WaitForDelivery: true}))
 			e.GET("/test", func(c *echo.Context) error {
 				sendSignals(c.Request().Context(), identifier, logger, meter)
 				return nil
@@ -125,16 +125,16 @@ func TestHTTPFamilyIntegrationsLinkManualErrorsLogsMetricsAndPanicsToOTel(t *tes
 
 	t.Run("negroni", func(t *testing.T) {
 		t.Parallel()
-		sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+		mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 			const identifier = "negroni"
-			baseCtx := sentry.SetHubOnContext(context.Background(), f.Hub)
-			logger := sentry.NewLogger(baseCtx)
-			meter := sentry.NewMeter(baseCtx)
+			baseCtx := mytracelight.SetHubOnContext(context.Background(), f.Hub)
+			logger := mytracelight.NewLogger(baseCtx)
+			meter := mytracelight.NewMeter(baseCtx)
 			n := negroni.New()
 			n.Use(negroni.HandlerFunc(func(w http.ResponseWriter, r *http.Request, next http.HandlerFunc) {
-				next(w, r.WithContext(sentry.SetHubOnContext(otelCtx, f.Hub)))
+				next(w, r.WithContext(mytracelight.SetHubOnContext(otelCtx, f.Hub)))
 			}))
-			n.Use(sentrynegroni.New(sentrynegroni.Options{WaitForDelivery: true}))
+			n.Use(mytracelightnegroni.New(mytracelightnegroni.Options{WaitForDelivery: true}))
 			n.UseHandler(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 				sendSignals(r.Context(), identifier, logger, meter)
 			}))
@@ -149,17 +149,17 @@ func TestHTTPFamilyIntegrationsLinkManualErrorsLogsMetricsAndPanicsToOTel(t *tes
 
 	t.Run("iris", func(t *testing.T) {
 		t.Parallel()
-		sentrytest.Run(t, func(t *testing.T, f *sentrytest.Fixture) {
+		mytracelighttest.Run(t, func(t *testing.T, f *mytracelighttest.Fixture) {
 			const identifier = "iris"
-			baseCtx := sentry.SetHubOnContext(context.Background(), f.Hub)
-			logger := sentry.NewLogger(baseCtx)
-			meter := sentry.NewMeter(baseCtx)
+			baseCtx := mytracelight.SetHubOnContext(context.Background(), f.Hub)
+			logger := mytracelight.NewLogger(baseCtx)
+			meter := mytracelight.NewMeter(baseCtx)
 			app := iris.New()
 			app.Use(func(ctx iris.Context) {
-				ctx.ResetRequest(ctx.Request().WithContext(sentry.SetHubOnContext(otelCtx, f.Hub)))
+				ctx.ResetRequest(ctx.Request().WithContext(mytracelight.SetHubOnContext(otelCtx, f.Hub)))
 				ctx.Next()
 			})
-			app.Use(sentryiris.New(sentryiris.Options{WaitForDelivery: true}))
+			app.Use(mytracelightiris.New(mytracelightiris.Options{WaitForDelivery: true}))
 			app.Get("/test", func(ctx iris.Context) {
 				sendSignals(ctx.Request().Context(), identifier, logger, meter)
 			})
@@ -180,18 +180,18 @@ func TestHTTPFamilyIntegrationsLinkManualErrorsLogsMetricsAndPanicsToOTel(t *tes
 	// synctest bubble.
 	t.Run("fiber", func(t *testing.T) {
 		t.Parallel()
-		f := sentrytest.NewFixture(t, otelOpts()...)
+		f := mytracelighttest.NewFixture(t, otelOpts()...)
 		const identifier = "fiber"
-		baseCtx := sentry.SetHubOnContext(context.Background(), f.Hub)
-		logger := sentry.NewLogger(baseCtx)
-		meter := sentry.NewMeter(baseCtx)
+		baseCtx := mytracelight.SetHubOnContext(context.Background(), f.Hub)
+		logger := mytracelight.NewLogger(baseCtx)
+		meter := mytracelight.NewMeter(baseCtx)
 		app := fiber.New()
 		app.Use(func(c *fiber.Ctx) error {
-			c.SetUserContext(sentry.SetHubOnContext(otelCtx, f.Hub))
-			sentryfiber.SetHubOnContext(c, f.Hub)
+			c.SetUserContext(mytracelight.SetHubOnContext(otelCtx, f.Hub))
+			mytracelightfiber.SetHubOnContext(c, f.Hub)
 			return c.Next()
 		})
-		app.Use(sentryfiber.New(sentryfiber.Options{WaitForDelivery: true}))
+		app.Use(mytracelightfiber.New(mytracelightfiber.Options{WaitForDelivery: true}))
 		app.Get("/test", func(c *fiber.Ctx) error {
 			sendSignals(c.UserContext(), identifier, logger, meter)
 			return nil
@@ -211,18 +211,18 @@ func TestHTTPFamilyIntegrationsLinkManualErrorsLogsMetricsAndPanicsToOTel(t *tes
 
 	t.Run("fiberv3", func(t *testing.T) {
 		t.Parallel()
-		f := sentrytest.NewFixture(t, otelOpts()...)
+		f := mytracelighttest.NewFixture(t, otelOpts()...)
 		const identifier = "fiberv3"
-		baseCtx := sentry.SetHubOnContext(context.Background(), f.Hub)
-		logger := sentry.NewLogger(baseCtx)
-		meter := sentry.NewMeter(baseCtx)
+		baseCtx := mytracelight.SetHubOnContext(context.Background(), f.Hub)
+		logger := mytracelight.NewLogger(baseCtx)
+		meter := mytracelight.NewMeter(baseCtx)
 		app := fiberv3.New()
 		app.Use(func(c fiberv3.Ctx) error {
-			c.SetContext(sentry.SetHubOnContext(otelCtx, f.Hub))
-			sentryfiberv3.SetHubOnContext(c, f.Hub)
+			c.SetContext(mytracelight.SetHubOnContext(otelCtx, f.Hub))
+			mytracelightfiberv3.SetHubOnContext(c, f.Hub)
 			return c.Next()
 		})
-		app.Use(sentryfiberv3.New(sentryfiberv3.Options{WaitForDelivery: true}))
+		app.Use(mytracelightfiberv3.New(mytracelightfiberv3.Options{WaitForDelivery: true}))
 		app.Get("/test", func(c fiberv3.Ctx) error {
 			sendSignals(c.Context(), identifier, logger, meter)
 			return nil
@@ -242,7 +242,7 @@ func TestHTTPFamilyIntegrationsLinkManualErrorsLogsMetricsAndPanicsToOTel(t *tes
 }
 
 func TestFastHTTPOTelValidationGap(t *testing.T) {
-	_ = sentryfasthttp.New
+	_ = mytracelightfasthttp.New
 	_ = fasthttp.RequestCtx{}
 	t.Skip("fasthttp does not preserve a standard request context that the OTel integration can resolve automatically today")
 }

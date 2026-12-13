@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"bytes"
@@ -7,7 +7,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/getsentry/sentry-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
 )
 
 func Test_spanRecorder_record(t *testing.T) {

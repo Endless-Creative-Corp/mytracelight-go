@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"fmt"
@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/internal/telemetry"
-	"github.com/getsentry/sentry-go/internal/testutils"
-	"github.com/getsentry/sentry-go/report"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/telemetry"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/report"
 )
 
 // This race is between json.Marshal on the scheduler goroutine and user

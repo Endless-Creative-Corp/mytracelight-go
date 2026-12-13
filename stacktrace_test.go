@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"encoding/json"
@@ -35,18 +35,18 @@ func TestSplitQualifiedFunctionName(t *testing.T) {
 		{"runtime.Callers", "runtime", "Callers"},
 		{"main.main.func1", "main", "main.func1"},
 		{
-			"github.com/getsentry/sentry-go.Init",
-			"github.com/getsentry/sentry-go",
+			"github.com/enrichoalkalas01/mytracelight-go.Init",
+			"github.com/enrichoalkalas01/mytracelight-go",
 			"Init",
 		},
 		{
-			"github.com/getsentry/sentry-go.(*Hub).Flush",
-			"github.com/getsentry/sentry-go",
+			"github.com/enrichoalkalas01/mytracelight-go.(*Hub).Flush",
+			"github.com/enrichoalkalas01/mytracelight-go",
 			"(*Hub).Flush",
 		},
 		{
-			"github.com/getsentry/sentry-go.Test.func2.1.1",
-			"github.com/getsentry/sentry-go",
+			"github.com/enrichoalkalas01/mytracelight-go.Test.func2.1.1",
+			"github.com/enrichoalkalas01/mytracelight-go",
 			"Test.func2.1.1",
 		},
 		{
@@ -75,7 +75,7 @@ func TestCreateFrames(t *testing.T) {
 	}{
 		// sanity check
 		{},
-		// filter out go internals and SDK internals; "sentry-go_test" is
+		// filter out go internals and SDK internals; "mytracelight-go_test" is
 		// considered outside of the SDK and thus included (useful for testing)
 		{
 			in: []runtime.Frame{
@@ -88,23 +88,23 @@ func TestCreateFrames(t *testing.T) {
 					File:     "/goroot/src/testing/testing.go",
 				},
 				{
-					Function: "github.com/getsentry/sentry-go_test.TestNewStacktrace.func1",
-					File:     "/somewhere/sentry/sentry-go/stacktrace_external_test.go",
+					Function: "github.com/enrichoalkalas01/mytracelight-go_test.TestNewStacktrace.func1",
+					File:     "/somewhere/mytracelight/mytracelight-go/stacktrace_external_test.go",
 				},
 				{
-					Function: "github.com/getsentry/sentry-go.StacktraceTestHelper.NewStacktrace",
-					File:     "/somewhere/sentry/sentry-go/stacktrace_test.go",
+					Function: "github.com/enrichoalkalas01/mytracelight-go.StacktraceTestHelper.NewStacktrace",
+					File:     "/somewhere/mytracelight/mytracelight-go/stacktrace_test.go",
 				},
 				{
-					Function: "github.com/getsentry/sentry-go.NewStacktrace",
-					File:     "/somewhere/sentry/sentry-go/stacktrace.go",
+					Function: "github.com/enrichoalkalas01/mytracelight-go.NewStacktrace",
+					File:     "/somewhere/mytracelight/mytracelight-go/stacktrace.go",
 				},
 			},
 			out: []Frame{
 				{
 					Function: "TestNewStacktrace.func1",
-					Module:   "github.com/getsentry/sentry-go_test",
-					AbsPath:  "/somewhere/sentry/sentry-go/stacktrace_external_test.go",
+					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
+					AbsPath:  "/somewhere/mytracelight/mytracelight-go/stacktrace_external_test.go",
 					InApp:    true,
 				},
 			},
@@ -113,12 +113,12 @@ func TestCreateFrames(t *testing.T) {
 		{
 			in: []runtime.Frame{
 				{
-					Function: "github.com/getsentry/sentry-go/http/integration.Example.Integration",
-					File:     "/somewhere/sentry/sentry-go/http/integration/integration.go",
+					Function: "github.com/enrichoalkalas01/mytracelight-go/http/integration.Example.Integration",
+					File:     "/somewhere/mytracelight/mytracelight-go/http/integration/integration.go",
 				},
 				{
-					Function: "github.com/getsentry/sentry-go/http.(*Handler).Handle",
-					File:     "/somewhere/sentry/sentry-go/http/sentryhttp.go",
+					Function: "github.com/enrichoalkalas01/mytracelight-go/http.(*Handler).Handle",
+					File:     "/somewhere/mytracelight/mytracelight-go/http/mytracelighthttp.go",
 				},
 				{
 					Function: "main.main",

@@ -1,12 +1,12 @@
-package sentryslog
+package mytracelightslog
 
 import (
 	"fmt"
 	"log/slog"
 	"time"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/internal/debuglog"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
 )
 
 var (
@@ -18,13 +18,13 @@ var (
 )
 
 // uint64LogEntry is used to pass uint64 values without conversion.
-// The concrete sentry.logEntry type satisfies this interface,
-// but it is intentionally not part of the public sentry.LogEntry API.
+// The concrete mytracelight.logEntry type satisfies this interface,
+// but it is intentionally not part of the public mytracelight.LogEntry API.
 type uint64LogEntry interface {
-	Uint64(key string, value uint64) sentry.LogEntry
+	Uint64(key string, value uint64) mytracelight.LogEntry
 }
 
-func slogAttrToLogEntry(logEntry sentry.LogEntry, group string, a slog.Attr) sentry.LogEntry {
+func slogAttrToLogEntry(logEntry mytracelight.LogEntry, group string, a slog.Attr) mytracelight.LogEntry {
 	key := group + a.Key
 	switch a.Value.Kind() {
 	case slog.KindAny:

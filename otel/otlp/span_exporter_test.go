@@ -1,4 +1,4 @@
-package sentryotlp
+package mytracelightotlp
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 )
 
@@ -22,18 +22,18 @@ func TestOTLPTracesURL(t *testing.T) {
 	}{
 		{
 			name:     "standard SaaS DSN",
-			dsn:      "https://key@o123.ingest.sentry.io/456",
-			expected: "https://o123.ingest.sentry.io/api/456/integration/otlp/v1/traces/",
+			dsn:      "https://key@o123.ingest.mytracelight.my.id/456",
+			expected: "https://o123.ingest.mytracelight.my.id/api/456/integration/otlp/v1/traces/",
 		},
 		{
 			name:     "self-hosted with custom port",
-			dsn:      "https://key@sentry.example.com:9000/789",
-			expected: "https://sentry.example.com:9000/api/789/integration/otlp/v1/traces/",
+			dsn:      "https://key@mytracelight.example.com:9000/789",
+			expected: "https://mytracelight.example.com:9000/api/789/integration/otlp/v1/traces/",
 		},
 		{
 			name:     "self-hosted with path prefix",
-			dsn:      "https://key@sentry.example.com/prefix/123",
-			expected: "https://sentry.example.com/prefix/api/123/integration/otlp/v1/traces/",
+			dsn:      "https://key@mytracelight.example.com/prefix/123",
+			expected: "https://mytracelight.example.com/prefix/api/123/integration/otlp/v1/traces/",
 		},
 		{
 			name:     "http scheme with default port",
@@ -50,7 +50,7 @@ func TestOTLPTracesURL(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			dsn, err := sentry.NewDsn(tt.dsn)
+			dsn, err := mytracelight.NewDsn(tt.dsn)
 			if err != nil {
 				t.Fatalf("failed to parse DSN: %v", err)
 			}
@@ -62,15 +62,15 @@ func TestOTLPTracesURL(t *testing.T) {
 	}
 }
 
-func TestSentryAuthHeaders(t *testing.T) {
+func TestMyTraceLightAuthHeaders(t *testing.T) {
 	t.Parallel()
 
-	dsn, err := sentry.NewDsn("https://mykey@o123.ingest.sentry.io/456")
+	dsn, err := mytracelight.NewDsn("https://mykey@o123.ingest.mytracelight.my.id/456")
 	if err != nil {
 		t.Fatalf("failed to parse DSN: %v", err)
 	}
 
-	headers := sentryAuthHeaders(dsn)
+	headers := mytracelightAuthHeaders(dsn)
 
 	auth, ok := headers["X-Sentry-Auth"]
 	if !ok {
@@ -83,7 +83,7 @@ func TestSentryAuthHeaders(t *testing.T) {
 	if !strings.Contains(auth, "sentry_version=7") {
 		t.Errorf("auth header missing sentry_version: %s", auth)
 	}
-	if !strings.Contains(auth, "sentry_client=sentry.go/") {
+	if !strings.Contains(auth, "sentry_client=mytracelight.go/") {
 		t.Errorf("auth header missing sentry_client: %s", auth)
 	}
 }
@@ -118,7 +118,7 @@ func TestNewSpanExporter_Errors(t *testing.T) {
 func TestBuildOTLPOptions_WithDSN(t *testing.T) {
 	t.Parallel()
 
-	opts, err := buildOTLPOptions("https://testkey@o123.ingest.sentry.io/789")
+	opts, err := buildOTLPOptions("https://testkey@o123.ingest.mytracelight.my.id/789")
 	if err != nil {
 		t.Fatalf("buildOTLPOptions() error = %v", err)
 	}
@@ -135,7 +135,7 @@ func TestBuildOTLPOptions_WithAdditionalClientOptions(t *testing.T) {
 	WithCompression(otlptracehttp.GzipCompression)(cfg)
 	WithProxy(func(*http.Request) (*url.URL, error) { return nil, nil })(cfg)
 
-	opts, err := buildOTLPOptions("https://testkey@o123.ingest.sentry.io/789", cfg.otlpOptions...)
+	opts, err := buildOTLPOptions("https://testkey@o123.ingest.mytracelight.my.id/789", cfg.otlpOptions...)
 	if err != nil {
 		t.Fatalf("buildOTLPOptions() error = %v", err)
 	}

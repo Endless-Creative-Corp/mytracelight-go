@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 func prettyPrint(v interface{}) string {
@@ -17,14 +17,14 @@ func prettyPrint(v interface{}) string {
 
 type devNullTransport struct{}
 
-func (t *devNullTransport) Configure(options sentry.ClientOptions) {
-	dsn, _ := sentry.NewDsn(options.Dsn)
+func (t *devNullTransport) Configure(options mytracelight.ClientOptions) {
+	dsn, _ := mytracelight.NewDsn(options.Dsn)
 	fmt.Println()
 	fmt.Println("Store Endpoint:", dsn.StoreAPIURL())
 	fmt.Println("Headers:", dsn.RequestHeaders())
 	fmt.Println()
 }
-func (t *devNullTransport) SendEvent(event *sentry.Event) {
+func (t *devNullTransport) SendEvent(event *mytracelight.Event) {
 	fmt.Println("Faked Transport")
 }
 
@@ -33,53 +33,53 @@ func (t *devNullTransport) Flush(timeout time.Duration) bool {
 }
 
 func recoverHandler() {
-	defer sentry.Recover()
+	defer mytracelight.Recover()
 	panic("ups")
 }
 
 func beforeSend() {
-	sentry.CaptureMessage("Drop me!")
+	mytracelight.CaptureMessage("Drop me!")
 }
 
 func captureMessage() {
-	sentry.CaptureMessage("say what again. SAY WHAT again")
+	mytracelight.CaptureMessage("say what again. SAY WHAT again")
 }
 
 func configureScope() {
-	sentry.ConfigureScope(func(scope *sentry.Scope) {
+	mytracelight.ConfigureScope(func(scope *mytracelight.Scope) {
 		scope.SetTag("oristhis", "justfantasy")
 		scope.SetTag("isthis", "reallife")
-		scope.SetLevel(sentry.LevelFatal)
-		scope.SetUser(sentry.User{
+		scope.SetLevel(mytracelight.LevelFatal)
+		scope.SetUser(mytracelight.User{
 			ID: "1337",
 		})
 	})
 }
 
 func withScope() {
-	sentry.WithScope(func(scope *sentry.Scope) {
-		scope.SetLevel(sentry.LevelFatal)
-		sentry.CaptureException(errors.New("say what again. SAY WHAT again"))
+	mytracelight.WithScope(func(scope *mytracelight.Scope) {
+		scope.SetLevel(mytracelight.LevelFatal)
+		mytracelight.CaptureException(errors.New("say what again. SAY WHAT again"))
 	})
 }
 
 func addBreadcrumbs() {
-	sentry.AddBreadcrumb(&sentry.Breadcrumb{
+	mytracelight.AddBreadcrumb(&mytracelight.Breadcrumb{
 		Message: "Random breadcrumb 1",
 	})
 
-	sentry.AddBreadcrumb(&sentry.Breadcrumb{
+	mytracelight.AddBreadcrumb(&mytracelight.Breadcrumb{
 		Message: "Random breadcrumb 2",
 	})
 
-	sentry.AddBreadcrumb(&sentry.Breadcrumb{
+	mytracelight.AddBreadcrumb(&mytracelight.Breadcrumb{
 		Message: "Random breadcrumb 3",
 	})
 }
 
 func withScopeAndConfigureScope() {
-	sentry.WithScope(func(scope *sentry.Scope) {
-		sentry.ConfigureScope(func(scope *sentry.Scope) {
+	mytracelight.WithScope(func(scope *mytracelight.Scope) {
+		mytracelight.ConfigureScope(func(scope *mytracelight.Scope) {
 			scope.SetTags(map[string]string{
 				"istillcant": "42",
 				"believe":    "that",
@@ -90,9 +90,9 @@ func withScopeAndConfigureScope() {
 			})
 		})
 
-		event := sentry.NewEvent()
+		event := mytracelight.NewEvent()
 		event.Message = "say what again. SAY WHAT again"
-		sentry.CaptureEvent(event)
+		mytracelight.CaptureEvent(event)
 	})
 }
 
@@ -110,15 +110,15 @@ func (e CustomComplexError) GimmeMoreData() string {
 }
 
 func eventHint() {
-	sentry.CaptureException(CustomComplexError{Message: "Captured", AnswerToLife: 42})
+	mytracelight.CaptureException(CustomComplexError{Message: "Captured", AnswerToLife: 42})
 }
 
 func main() {
-	if err := sentry.Init(sentry.ClientOptions{
+	if err := mytracelight.Init(mytracelight.ClientOptions{
 		Debug:        true,
 		Dsn:          "https://hello@example.com/1337",
 		IgnoreErrors: []string{"^(?i)drop me"},
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			if ex, ok := hint.OriginalException.(CustomComplexError); ok {
 				event.Message = event.Message + " - " + ex.GimmeMoreData()
 			}
@@ -127,7 +127,7 @@ func main() {
 
 			return event
 		},
-		BeforeBreadcrumb: func(breadcrumb *sentry.Breadcrumb, _ *sentry.BreadcrumbHint) *sentry.Breadcrumb {
+		BeforeBreadcrumb: func(breadcrumb *mytracelight.Breadcrumb, _ *mytracelight.BreadcrumbHint) *mytracelight.Breadcrumb {
 			if breadcrumb.Message == "Random breadcrumb 3" {
 				breadcrumb.Message = "Not so random breadcrumb 3"
 			}
@@ -138,7 +138,7 @@ func main() {
 		},
 		SampleRate: 1,
 		Transport:  &devNullTransport{},
-		Integrations: func(integrations []sentry.Integration) []sentry.Integration {
+		Integrations: func(integrations []mytracelight.Integration) []mytracelight.Integration {
 			return append(integrations, integrations[1])
 		},
 	}); err != nil {

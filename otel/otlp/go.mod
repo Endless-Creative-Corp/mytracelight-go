@@ -1,11 +1,11 @@
-module github.com/getsentry/sentry-go/otel/otlp
+module github.com/enrichoalkalas01/mytracelight-go/otel/otlp
 
 go 1.26.0
 
-replace github.com/getsentry/sentry-go => ../../
+replace github.com/enrichoalkalas01/mytracelight-go => ../../
 
 require (
-	github.com/getsentry/sentry-go v0.50.1
+	github.com/enrichoalkalas01/mytracelight-go v0.50.1
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.45.0
 	go.opentelemetry.io/otel/sdk v1.45.0
 )

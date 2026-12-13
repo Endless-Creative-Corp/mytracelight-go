@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 func prettyPrint(v interface{}) string {
@@ -39,34 +39,34 @@ func bazMsg() {
 }
 
 func main() {
-	_ = sentry.Init(sentry.ClientOptions{
+	_ = mytracelight.Init(mytracelight.ClientOptions{
 		Debug:            true,
 		Dsn:              "https://hello@example.com/1337",
 		AttachStacktrace: true,
-		BeforeSend: func(e *sentry.Event, h *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(e *mytracelight.Event, h *mytracelight.EventHint) *mytracelight.Event {
 			fmt.Println(prettyPrint(e))
 			return e
 		},
 	})
 
-	sentry.ConfigureScope(func(scope *sentry.Scope) {
+	mytracelight.ConfigureScope(func(scope *mytracelight.Scope) {
 		scope.SetTag("oristhis", "justfantasy")
 		scope.SetTag("isthis", "reallife")
-		scope.SetLevel(sentry.LevelFatal)
-		scope.SetUser(sentry.User{
+		scope.SetLevel(mytracelight.LevelFatal)
+		scope.SetUser(mytracelight.User{
 			ID: "1337",
 		})
 	})
 
 	func() {
-		defer sentry.Recover()
+		defer mytracelight.Recover()
 		fooErr()
 	}()
 
 	func() {
-		defer sentry.Recover()
+		defer mytracelight.Recover()
 		fooMsg()
 	}()
 
-	sentry.Flush(time.Second * 5)
+	mytracelight.Flush(time.Second * 5)
 }

@@ -21,7 +21,7 @@
     "platform": "myplatform",
     "release": "myrelease",
     "sdk": {
-        "name": "sentry.go",
+        "name": "mytracelight.go",
         "version": "0.0.1",
         "integrations": [
             "gin",
@@ -29,7 +29,7 @@
         ],
         "packages": [
             {
-                "name": "sentry-go",
+                "name": "mytracelight-go",
                 "version": "0.0.1"
             }
         ]

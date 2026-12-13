@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"crypto/tls"
@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go/attribute"
-	"github.com/getsentry/sentry-go/internal/protocol"
-	"github.com/getsentry/sentry-go/internal/ratelimit"
-	"github.com/getsentry/sentry-go/internal/telemetry"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/telemetry"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 )
 
@@ -83,7 +83,7 @@ func TestNewRequest(t *testing.T) {
 			dc = &DataCollection{}
 		}
 		client, err := NewClient(ClientOptions{
-			Dsn:            "https://key@sentry.io/1",
+			Dsn:            "https://key@mytracelight.my.id/1",
 			DataCollection: dc,
 		})
 		if err != nil {
@@ -101,7 +101,7 @@ func TestNewRequest(t *testing.T) {
 		{
 			name: "default denylist filtering",
 			makeReq: func() *http.Request {
-				r := httptest.NewRequest("POST", "/test/?q=sentry", nil)
+				r := httptest.NewRequest("POST", "/test/?q=mytracelight", nil)
 				r.Header.Add("Authorization", "Bearer 1234567890")
 				r.Header.Add("Proxy-Authorization", "Bearer 123")
 				r.Header.Add("Cookie", "foo=bar")
@@ -113,7 +113,7 @@ func TestNewRequest(t *testing.T) {
 			want: &Request{
 				URL:         "http://example.com/test/",
 				Method:      "POST",
-				QueryString: "q=sentry",
+				QueryString: "q=mytracelight",
 				Cookies:     "foo=bar",
 				Headers: map[string]string{
 					"Authorization":       "[Filtered]",
@@ -447,7 +447,7 @@ func TestSetException(t *testing.T) {
 			expected: []Exception{
 				{
 					Value:      "custom error message",
-					Type:       "*sentry.customError",
+					Type:       "*mytracelight.customError",
 					Stacktrace: &Stacktrace{Frames: []Frame{}},
 					Mechanism:  nil,
 				},
@@ -474,7 +474,7 @@ func TestSetException(t *testing.T) {
 				},
 				{
 					Value: "error with cause",
-					Type:  "*sentry.withCause",
+					Type:  "*mytracelight.withCause",
 					Mechanism: &Mechanism{
 						Type:             "chained",
 						Source:           MechanismTypeUnwrap,
@@ -692,15 +692,15 @@ func TestStructSnapshots(t *testing.T) {
 
 	testCases := []struct {
 		testName     string
-		sentryStruct interface{}
+		mytracelightStruct interface{}
 	}{
 		{
 			testName:     "span",
-			sentryStruct: testSpan,
+			mytracelightStruct: testSpan,
 		},
 		{
 			testName: "error_event",
-			sentryStruct: &Event{
+			mytracelightStruct: &Event{
 				Message:     "event message",
 				Environment: "production",
 				EventID:     EventID("0123456789abcdef"),
@@ -709,11 +709,11 @@ func TestStructSnapshots(t *testing.T) {
 				Platform:    "myplatform",
 				Release:     "myrelease",
 				Sdk: SdkInfo{
-					Name:         "sentry.go",
+					Name:         "mytracelight.go",
 					Version:      "0.0.1",
 					Integrations: []string{"gin", "iris"},
 					Packages: []SdkPackage{{
-						Name:    "sentry-go",
+						Name:    "mytracelight-go",
 						Version: "0.0.1",
 					}},
 				},
@@ -735,7 +735,7 @@ func TestStructSnapshots(t *testing.T) {
 		},
 		{
 			testName: "transaction_event",
-			sentryStruct: &Event{
+			mytracelightStruct: &Event{
 				Type:      transactionType,
 				Spans:     []*Span{testSpan},
 				StartTime: time.Unix(3, 0).UTC(),
@@ -756,7 +756,7 @@ func TestStructSnapshots(t *testing.T) {
 	for _, test := range testCases {
 		test := test
 		t.Run(test.testName, func(t *testing.T) {
-			got, err := json.MarshalIndent(test.sentryStruct, "", "    ")
+			got, err := json.MarshalIndent(test.mytracelightStruct, "", "    ")
 			if err != nil {
 				t.Error(err)
 			}

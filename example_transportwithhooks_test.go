@@ -1,4 +1,4 @@
-package sentry_test
+package mytracelight_test
 
 import (
 	"fmt"
@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/getsentry/sentry-go"
+	"github.com/enrichoalkalas01/mytracelight-go"
 )
 
 // TransportWithHooks is an http.RoundTripper that wraps an existing
@@ -29,8 +29,8 @@ func (t *TransportWithHooks) RoundTrip(req *http.Request) (*http.Response, error
 // Initializing the SDK with a custom HTTP transport gives a lot of flexibility
 // to inspect requests and responses. This example adds before and after hooks.
 func Example_transportWithHooks() {
-	err := sentry.Init(sentry.ClientOptions{
-		// Either set your DSN here or set the SENTRY_DSN environment variable.
+	err := mytracelight.Init(mytracelight.ClientOptions{
+		// Either set your DSN here or set the MYTRACELIGHT_DSN environment variable.
 		Dsn:   "",
 		Debug: true,
 		HTTPTransport: &TransportWithHooks{
@@ -54,10 +54,10 @@ func Example_transportWithHooks() {
 		},
 	})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "sentry.Init: %s\n", err)
+		fmt.Fprintf(os.Stderr, "mytracelight.Init: %s\n", err)
 		os.Exit(1)
 	}
-	defer sentry.Flush(2 * time.Second)
+	defer mytracelight.Flush(2 * time.Second)
 
-	sentry.CaptureMessage("test")
+	mytracelight.CaptureMessage("test")
 }

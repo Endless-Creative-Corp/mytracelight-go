@@ -1,12 +1,12 @@
-package sentrygrpc_test
+package mytracelightgrpc_test
 
 import (
 	"context"
 	"testing"
 
-	"github.com/getsentry/sentry-go"
-	sentrygrpc "github.com/getsentry/sentry-go/grpc"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightgrpc "github.com/enrichoalkalas01/mytracelight-go/grpc"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -28,16 +28,16 @@ func (s *stubServerStream) Context() context.Context { return s.ctx }
 type txSummary struct {
 	Name   string
 	Op     string
-	Status sentry.SpanStatus
+	Status mytracelight.SpanStatus
 	Data   map[string]any
 	GRPC   map[string]any
 }
 
-func summarizeTx(tx *sentry.Event) txSummary {
+func summarizeTx(tx *mytracelight.Event) txSummary {
 	s := txSummary{
 		Name:   tx.Transaction,
 		Op:     tx.Contexts["trace"]["op"].(string),
-		Status: tx.Contexts["trace"]["status"].(sentry.SpanStatus),
+		Status: tx.Contexts["trace"]["status"].(mytracelight.SpanStatus),
 		Data:   tx.Contexts["trace"]["data"].(map[string]any),
 	}
 	if g, ok := tx.Contexts["grpc"]; ok {
@@ -48,7 +48,7 @@ func summarizeTx(tx *sentry.Event) txSummary {
 
 func TestUnaryServerInterceptor(t *testing.T) {
 	transport := initMockTransport(t)
-	interceptor := sentrygrpc.UnaryServerInterceptor(sentrygrpc.ServerOptions{})
+	interceptor := mytracelightgrpc.UnaryServerInterceptor(mytracelightgrpc.ServerOptions{})
 	ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-request-id", "req-123"))
 
 	_, err := interceptor(ctx, nil, &grpc.UnaryServerInfo{
@@ -58,14 +58,14 @@ func TestUnaryServerInterceptor(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	sentry.Flush(testutils.FlushTimeout())
+	mytracelight.Flush(testutils.FlushTimeout())
 
 	events := transport.Events()
 	require.Len(t, events, 1)
 	if diff := cmp.Diff(txSummary{
 		Name:   "test.TestService/Method",
 		Op:     "rpc.server",
-		Status: sentry.SpanStatusOK,
+		Status: mytracelight.SpanStatusOK,
 		Data: map[string]any{
 			"rpc.system":           "grpc",
 			"rpc.service":          "test.TestService",
@@ -83,7 +83,7 @@ func TestUnaryServerInterceptor(t *testing.T) {
 
 func TestUnaryServerInterceptor_ScrubsSensitiveMetadata(t *testing.T) {
 	transport := initMockTransport(t)
-	interceptor := sentrygrpc.UnaryServerInterceptor(sentrygrpc.ServerOptions{})
+	interceptor := mytracelightgrpc.UnaryServerInterceptor(mytracelightgrpc.ServerOptions{})
 	ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs(
 		"authorization", "Bearer secret-token",
 		"x-api-key", "top-secret",
@@ -98,7 +98,7 @@ func TestUnaryServerInterceptor_ScrubsSensitiveMetadata(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	sentry.Flush(testutils.FlushTimeout())
+	mytracelight.Flush(testutils.FlushTimeout())
 
 	events := transport.Events()
 	require.Len(t, events, 1)
@@ -120,23 +120,23 @@ func TestUnaryServerInterceptor_ScrubsSensitiveMetadata(t *testing.T) {
 
 func TestUnaryServerInterceptor_Panic(t *testing.T) {
 	tests := map[string]struct {
-		options     sentrygrpc.ServerOptions
+		options     mytracelightgrpc.ServerOptions
 		wantRepanic bool
 	}{
 		"panic is recovered and returns Internal error": {
-			options: sentrygrpc.ServerOptions{},
+			options: mytracelightgrpc.ServerOptions{},
 		},
 		"panic is re-panicked when Repanic is set": {
-			options:     sentrygrpc.ServerOptions{Repanic: true},
+			options:     mytracelightgrpc.ServerOptions{Repanic: true},
 			wantRepanic: true,
 		},
 	}
 
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
-			eventsCh := make(chan *sentry.Event, 1)
-			require.NoError(t, sentry.Init(sentry.ClientOptions{
-				BeforeSend: func(e *sentry.Event, _ *sentry.EventHint) *sentry.Event {
+			eventsCh := make(chan *mytracelight.Event, 1)
+			require.NoError(t, mytracelight.Init(mytracelight.ClientOptions{
+				BeforeSend: func(e *mytracelight.Event, _ *mytracelight.EventHint) *mytracelight.Event {
 					eventsCh <- e
 					return e
 				},
@@ -144,7 +144,7 @@ func TestUnaryServerInterceptor_Panic(t *testing.T) {
 				TracesSampleRate: 1.0,
 			}))
 
-			interceptor := sentrygrpc.UnaryServerInterceptor(tc.options)
+			interceptor := mytracelightgrpc.UnaryServerInterceptor(tc.options)
 			ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-request-id", "req-123"))
 
 			var (
@@ -160,7 +160,7 @@ func TestUnaryServerInterceptor_Panic(t *testing.T) {
 				})
 			}()
 
-			sentry.Flush(testutils.FlushTimeout())
+			mytracelight.Flush(testutils.FlushTimeout())
 			require.NotNil(t, <-eventsCh)
 
 			if tc.wantRepanic {
@@ -175,7 +175,7 @@ func TestUnaryServerInterceptor_Panic(t *testing.T) {
 
 func TestStreamServerInterceptor(t *testing.T) {
 	transport := initMockTransport(t)
-	interceptor := sentrygrpc.StreamServerInterceptor(sentrygrpc.ServerOptions{})
+	interceptor := mytracelightgrpc.StreamServerInterceptor(mytracelightgrpc.ServerOptions{})
 	ss := &stubServerStream{
 		ctx: metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-request-id", "req-123")),
 	}
@@ -190,14 +190,14 @@ func TestStreamServerInterceptor(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	sentry.Flush(testutils.FlushTimeout())
+	mytracelight.Flush(testutils.FlushTimeout())
 
 	events := transport.Events()
 	require.Len(t, events, 1)
 	if diff := cmp.Diff(txSummary{
 		Name:   "test.TestService/StreamMethod",
 		Op:     "rpc.server",
-		Status: sentry.SpanStatusOK,
+		Status: mytracelight.SpanStatusOK,
 		Data: map[string]any{
 			"rpc.system":           "grpc",
 			"rpc.service":          "test.TestService",
@@ -215,23 +215,23 @@ func TestStreamServerInterceptor(t *testing.T) {
 
 func TestStreamServerInterceptor_Panic(t *testing.T) {
 	tests := map[string]struct {
-		options     sentrygrpc.ServerOptions
+		options     mytracelightgrpc.ServerOptions
 		wantRepanic bool
 	}{
 		"panic is recovered and returns Internal error": {
-			options: sentrygrpc.ServerOptions{},
+			options: mytracelightgrpc.ServerOptions{},
 		},
 		"panic is re-panicked when Repanic is set": {
-			options:     sentrygrpc.ServerOptions{Repanic: true},
+			options:     mytracelightgrpc.ServerOptions{Repanic: true},
 			wantRepanic: true,
 		},
 	}
 
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
-			eventsCh := make(chan *sentry.Event, 1)
-			require.NoError(t, sentry.Init(sentry.ClientOptions{
-				BeforeSend: func(e *sentry.Event, _ *sentry.EventHint) *sentry.Event {
+			eventsCh := make(chan *mytracelight.Event, 1)
+			require.NoError(t, mytracelight.Init(mytracelight.ClientOptions{
+				BeforeSend: func(e *mytracelight.Event, _ *mytracelight.EventHint) *mytracelight.Event {
 					eventsCh <- e
 					return e
 				},
@@ -239,7 +239,7 @@ func TestStreamServerInterceptor_Panic(t *testing.T) {
 				TracesSampleRate: 1.0,
 			}))
 
-			interceptor := sentrygrpc.StreamServerInterceptor(tc.options)
+			interceptor := mytracelightgrpc.StreamServerInterceptor(tc.options)
 			ss := &stubServerStream{
 				ctx: metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-request-id", "req-123")),
 			}
@@ -257,7 +257,7 @@ func TestStreamServerInterceptor_Panic(t *testing.T) {
 				})
 			}()
 
-			sentry.Flush(testutils.FlushTimeout())
+			mytracelight.Flush(testutils.FlushTimeout())
 			require.NotNil(t, <-eventsCh)
 
 			if tc.wantRepanic {

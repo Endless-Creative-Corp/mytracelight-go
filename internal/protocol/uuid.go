@@ -5,7 +5,7 @@ import (
 	"encoding/hex"
 )
 
-// GenerateEventID generates a random UUID v4 for use as a Sentry event ID.
+// GenerateEventID generates a random UUID v4 for use as a MyTraceLight event ID.
 func GenerateEventID() string {
 	id := make([]byte, 16)
 	// Prefer rand.Read over rand.Reader, see https://go-review.googlesource.com/c/go/+/272326/.

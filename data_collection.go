@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import "slices"
 
@@ -57,7 +57,7 @@ const (
 // defaults, which collect rich context for debugging while scrubbing sensitive
 // values via a built-in denylist.
 //
-// See https://docs.sentry.io/platforms/go/configuration/options/#DataCollection
+// See https://docs.mytracelight.my.id/platforms/go/configuration/options/#DataCollection
 type DataCollection struct {
 	// UserInfo controls automatic population of user.* fields from auto-instrumentation.
 	//

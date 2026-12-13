@@ -1,14 +1,14 @@
-package sentry
+package mytracelight
 
 import (
 	"strconv"
 	"strings"
 
-	"github.com/getsentry/sentry-go/internal/otel/baggage"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/otel/baggage"
 )
 
 const (
-	sentryPrefix = "sentry-"
+	mytracelightPrefix = "sentry-"
 )
 
 // DynamicSamplingContext holds information about the current event that can be used to make dynamic sampling decisions.
@@ -26,14 +26,14 @@ func DynamicSamplingContextFromHeader(header []byte) (DynamicSamplingContext, er
 	entries := map[string]string{}
 	for _, member := range bag.Members() {
 		// We only store baggage members if their key starts with "sentry-".
-		if k, v := member.Key(), member.Value(); strings.HasPrefix(k, sentryPrefix) {
-			entries[strings.TrimPrefix(k, sentryPrefix)] = v
+		if k, v := member.Key(), member.Value(); strings.HasPrefix(k, mytracelightPrefix) {
+			entries[strings.TrimPrefix(k, mytracelightPrefix)] = v
 		}
 	}
 
 	return DynamicSamplingContext{
 		Entries: entries,
-		// If there's at least one Sentry value, we consider the DSC frozen
+		// If there's at least one MyTraceLight value, we consider the DSC frozen
 		Frozen: len(entries) > 0,
 	}, nil
 }
@@ -97,7 +97,7 @@ func (d DynamicSamplingContext) IsFrozen() bool {
 func (d DynamicSamplingContext) String() string {
 	members := []baggage.Member{}
 	for k, entry := range d.Entries {
-		member, err := baggage.NewMember(sentryPrefix+k, entry)
+		member, err := baggage.NewMember(mytracelightPrefix+k, entry)
 		if err != nil {
 			continue
 		}

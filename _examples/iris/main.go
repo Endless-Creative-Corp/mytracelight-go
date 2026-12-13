@@ -5,17 +5,17 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/getsentry/sentry-go"
-	sentryiris "github.com/getsentry/sentry-go/iris"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightiris "github.com/enrichoalkalas01/mytracelight-go/iris"
 	"github.com/kataras/iris/v12"
 )
 
 func main() {
-	_ = sentry.Init(sentry.ClientOptions{
+	_ = mytracelight.Init(mytracelight.ClientOptions{
 		Dsn: "",
-		BeforeSend: func(event *sentry.Event, hint *sentry.EventHint) *sentry.Event {
+		BeforeSend: func(event *mytracelight.Event, hint *mytracelight.EventHint) *mytracelight.Event {
 			if hint.Context != nil {
-				if req, ok := hint.Context.Value(sentry.RequestContextKey).(*http.Request); ok {
+				if req, ok := hint.Context.Value(mytracelight.RequestContextKey).(*http.Request); ok {
 					// You have access to the original Request
 					fmt.Println(req)
 				}
@@ -29,44 +29,44 @@ func main() {
 
 	app := iris.Default()
 
-	app.Use(sentryiris.New(sentryiris.Options{
+	app.Use(mytracelightiris.New(mytracelightiris.Options{
 		Repanic: true,
 	}))
 
 	app.Use(func(ctx iris.Context) {
-		if hub := sentryiris.GetHubFromContext(ctx); hub != nil {
+		if hub := mytracelightiris.GetHubFromContext(ctx); hub != nil {
 			hub.Scope().SetTag("someRandomTag", "maybeYouNeedIt")
 		}
 		ctx.Next()
 	})
 
 	app.Get("/", func(ctx iris.Context) {
-		if hub := sentryiris.GetHubFromContext(ctx); hub != nil {
-			hub.WithScope(func(scope *sentry.Scope) {
+		if hub := mytracelightiris.GetHubFromContext(ctx); hub != nil {
+			hub.WithScope(func(scope *mytracelight.Scope) {
 				scope.SetTag("unwantedQuery", "someQueryDataMaybe")
 				hub.CaptureMessage("User provided unwanted query string, but we recovered just fine")
 			})
 		}
 
 		expensiveThing := func(ctx context.Context) {
-			span := sentry.StartSpan(ctx, "expensive_thing")
+			span := mytracelight.StartSpan(ctx, "expensive_thing")
 			defer span.Finish()
 
 			// do resource intensive thing
 		}
 
 		// Acquire transaction on current hub that's created by the SDK.
-		// Be careful, it might be a nil value if you didn't set up sentryiris middleware.
-		sentrySpan := sentryiris.GetSpanFromContext(ctx)
-		// Pass in the `.Context()` method from `*sentry.Span` struct.
+		// Be careful, it might be a nil value if you didn't set up mytracelightiris middleware.
+		mytracelightSpan := mytracelightiris.GetSpanFromContext(ctx)
+		// Pass in the `.Context()` method from `*mytracelight.Span` struct.
 		// The `context.Context` instance inherits the context from `iris.Context`.
-		expensiveThing(sentrySpan.Context())
+		expensiveThing(mytracelightSpan.Context())
 
 		ctx.StatusCode(http.StatusOK)
 	})
 
 	app.Get("/foo", func(ctx iris.Context) {
-		// sentryiris handler will catch it just fine, and because we attached "someRandomTag"
+		// mytracelightiris handler will catch it just fine, and because we attached "someRandomTag"
 		// in the middleware before, it will be sent through as well
 		panic("y tho")
 	})

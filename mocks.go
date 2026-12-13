@@ -1,4 +1,4 @@
-package sentry
+package mytracelight
 
 import (
 	"context"
@@ -48,7 +48,7 @@ func (t *MockTransport) Events() []*Event {
 }
 func (t *MockTransport) Close() {}
 
-// MockLogEntry implements [sentry.LogEntry] for use in tests.
+// MockLogEntry implements [mytracelight.LogEntry] for use in tests.
 type MockLogEntry struct {
 	Attributes map[string]any
 }

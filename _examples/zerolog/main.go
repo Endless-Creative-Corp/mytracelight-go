@@ -1,16 +1,16 @@
 package main
 
 import (
-	"github.com/getsentry/sentry-go"
-	sentryzerolog "github.com/getsentry/sentry-go/zerolog"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightzerolog "github.com/enrichoalkalas01/mytracelight-go/zerolog"
 	"github.com/rs/zerolog"
 	"os"
 	"time"
 )
 
 func main() {
-	w, err := sentryzerolog.New(sentryzerolog.Config{
-		Options: sentryzerolog.Options{
+	w, err := mytracelightzerolog.New(mytracelightzerolog.Config{
+		Options: mytracelightzerolog.Options{
 			Levels: []zerolog.Level{
 				zerolog.DebugLevel,
 				zerolog.ErrorLevel,
@@ -20,7 +20,7 @@ func main() {
 			WithBreadcrumbs: true,
 			FlushTimeout:    5 * time.Second,
 		},
-		ClientOptions: sentry.ClientOptions{
+		ClientOptions: mytracelight.ClientOptions{
 			Dsn:              "",
 			Environment:      "development",
 			Release:          "1.0",

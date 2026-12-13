@@ -1,10 +1,10 @@
-package sentrygrpc
+package mytracelightgrpc
 
 import (
 	"testing"
 
-	"github.com/getsentry/sentry-go"
-	"github.com/getsentry/sentry-go/internal/testutils"
+	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"google.golang.org/grpc/metadata"
 )
@@ -12,14 +12,14 @@ import (
 func TestMetadataToContext(t *testing.T) {
 	tests := []struct {
 		name   string
-		client *sentry.Client
+		client *mytracelight.Client
 		md     metadata.MD
 		want   map[string]any
 	}{
 		{
 			name: "default snapshot filters values and keeps keys",
-			client: func() *sentry.Client {
-				client, err := sentry.NewClient(sentry.ClientOptions{Dsn: "https://key@sentry.io/1"})
+			client: func() *mytracelight.Client {
+				client, err := mytracelight.NewClient(mytracelight.ClientOptions{Dsn: "https://key@mytracelight.my.id/1"})
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -36,12 +36,12 @@ func TestMetadataToContext(t *testing.T) {
 		},
 		{
 			name: "explicit data collection filters values and keeps keys",
-			client: func() *sentry.Client {
-				client, err := sentry.NewClient(sentry.ClientOptions{
-					Dsn: "https://key@sentry.io/1",
-					DataCollection: &sentry.DataCollection{
-						HTTPHeaders: &sentry.HeaderCollectionConfig{
-							Request: &sentry.KeyValueCollectionBehavior{Mode: sentry.CollectionDenyList},
+			client: func() *mytracelight.Client {
+				client, err := mytracelight.NewClient(mytracelight.ClientOptions{
+					Dsn: "https://key@mytracelight.my.id/1",
+					DataCollection: &mytracelight.DataCollection{
+						HTTPHeaders: &mytracelight.HeaderCollectionConfig{
+							Request: &mytracelight.KeyValueCollectionBehavior{Mode: mytracelight.CollectionDenyList},
 						},
 					},
 				})
@@ -61,10 +61,10 @@ func TestMetadataToContext(t *testing.T) {
 		},
 		{
 			name: "cookie metadata is filtered by cookie name",
-			client: func() *sentry.Client {
-				client, err := sentry.NewClient(sentry.ClientOptions{
-					Dsn:            "https://key@sentry.io/1",
-					DataCollection: &sentry.DataCollection{},
+			client: func() *mytracelight.Client {
+				client, err := mytracelight.NewClient(mytracelight.ClientOptions{
+					Dsn:            "https://key@mytracelight.my.id/1",
+					DataCollection: &mytracelight.DataCollection{},
 				})
 				if err != nil {
 					t.Fatal(err)
@@ -84,10 +84,10 @@ func TestMetadataToContext(t *testing.T) {
 		},
 		{
 			name: "set-cookie metadata preserves attributes per cookie",
-			client: func() *sentry.Client {
-				client, err := sentry.NewClient(sentry.ClientOptions{
-					Dsn:            "https://key@sentry.io/1",
-					DataCollection: &sentry.DataCollection{},
+			client: func() *mytracelight.Client {
+				client, err := mytracelight.NewClient(mytracelight.ClientOptions{
+					Dsn:            "https://key@mytracelight.my.id/1",
+					DataCollection: &mytracelight.DataCollection{},
 				})
 				if err != nil {
 					t.Fatal(err)
@@ -106,11 +106,11 @@ func TestMetadataToContext(t *testing.T) {
 		},
 		{
 			name: "cookie metadata can be disabled separately",
-			client: func() *sentry.Client {
-				client, err := sentry.NewClient(sentry.ClientOptions{
-					Dsn: "https://key@sentry.io/1",
-					DataCollection: &sentry.DataCollection{
-						Cookies: &sentry.KeyValueCollectionBehavior{Mode: sentry.CollectionOff},
+			client: func() *mytracelight.Client {
+				client, err := mytracelight.NewClient(mytracelight.ClientOptions{
+					Dsn: "https://key@mytracelight.my.id/1",
+					DataCollection: &mytracelight.DataCollection{
+						Cookies: &mytracelight.KeyValueCollectionBehavior{Mode: mytracelight.CollectionOff},
 					},
 				})
 				if err != nil {

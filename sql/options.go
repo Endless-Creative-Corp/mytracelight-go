@@ -1,4 +1,4 @@
-package sentrysql
+package mytracelightsql
 
 import (
 	"errors"
@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	sqllexer "github.com/DataDog/go-sqllexer"
-	"github.com/getsentry/sentry-go/sql/internal/dbsystem"
+	"github.com/enrichoalkalas01/mytracelight-go/sql/internal/dbsystem"
 )
 
 type DatabaseSystem = dbsystem.Name
@@ -44,7 +44,7 @@ type config struct {
 // WithDatabaseSystem sets the db.system span attribute. Prefer one of the
 // System* constants; pass DatabaseSystem("...") for databases not enumerated.
 //
-// When Open is used and this option is omitted, sentrysql attempts to detect
+// When Open is used and this option is omitted, mytracelightsql attempts to detect
 // the system from the driver registration name. For OpenDB / WrapDriver /
 // WrapConnector this option is required because the driver name is not
 // available to the wrapper.
@@ -89,12 +89,12 @@ func WithServerSocketAddress(addr string, port int) Option {
 	}
 }
 
-var errSystemRequired = errors.New("sentrysql: WithDatabaseSystem is required")
+var errSystemRequired = errors.New("mytracelightsql: WithDatabaseSystem is required")
 
 // errSystemUnrecognized is returned by Open when WithDatabaseSystem is omitted
 // and the driver name is not in the autodetect table.
 func errSystemUnrecognized(driverName string) error {
-	return fmt.Errorf("sentrysql: unable to autodetect db.system from driver %q; pass sentrysql.WithDatabaseSystem(...) explicitly", driverName)
+	return fmt.Errorf("mytracelightsql: unable to autodetect db.system from driver %q; pass mytracelightsql.WithDatabaseSystem(...) explicitly", driverName)
 }
 
 func newConfig(opts []Option) *config {

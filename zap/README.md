@@ -1,11 +1,11 @@
-# Sentry Zap Integration
+# MyTraceLight Zap Integration
 
-This package provides a [zap](https://github.com/uber-go/zap) `Core` implementation that sends logs to Sentry.
+This package provides a [zap](https://github.com/uber-go/zap) `Core` implementation that sends logs to MyTraceLight.
 
 ## Installation
 
 ```bash
-go get github.com/getsentry/sentry-go/zap
+go get github.com/enrichoalkalas01/mytracelight-go/zap
 ```
 
 ## Usage
@@ -17,25 +17,25 @@ import (
     "context"
     "time"
 
-    "github.com/getsentry/sentry-go"
-    sentryzap "github.com/getsentry/sentry-go/zap"
+    "github.com/enrichoalkalas01/mytracelight-go"
+    mytracelightzap "github.com/enrichoalkalas01/mytracelight-go/zap"
     "go.uber.org/zap"
     "go.uber.org/zap/zapcore"
 )
 
 func main() {
-    // Initialize Sentry with logs enabled
-    err := sentry.Init(sentry.ClientOptions{
-        Dsn:        "your-sentry-dsn",
+    // Initialize MyTraceLight with logs enabled
+    err := mytracelight.Init(mytracelight.ClientOptions{
+        Dsn:        "your-mytracelight-dsn",
     })
     if err != nil {
         panic(err)
     }
-    defer sentry.Flush(2 * time.Second)
+    defer mytracelight.Flush(2 * time.Second)
 
-    // Create the Sentry core
+    // Create the MyTraceLight core
     ctx := context.Background()
-    sentryCore := sentryzap.NewSentryCore(ctx, sentryzap.Option{
+    mytracelightCore := mytracelightzap.NewMyTraceLightCore(ctx, mytracelightzap.Option{
         Level: []zapcore.Level{
             zapcore.InfoLevel,
             zapcore.WarnLevel,
@@ -44,10 +44,10 @@ func main() {
         AddCaller: true,
     })
 
-    // Create a zap logger with the Sentry core
-    logger := zap.New(sentryCore)
+    // Create a zap logger with the MyTraceLight core
+    logger := zap.New(mytracelightCore)
 
-    // Log messages will be sent to Sentry
+    // Log messages will be sent to MyTraceLight
     logger.Info("Application started",
         zap.String("version", "1.0.0"),
         zap.String("environment", "production"),
@@ -66,7 +66,7 @@ func main() {
 
 ## Using with Multiple Cores (Tee)
 
-A common pattern is to log to both the console and Sentry. Use `zapcore.NewTee` to combine multiple cores:
+A common pattern is to log to both the console and MyTraceLight. Use `zapcore.NewTee` to combine multiple cores:
 
 ```go
 package main
@@ -76,18 +76,18 @@ import (
     "os"
     "time"
 
-    "github.com/getsentry/sentry-go"
-    sentryzap "github.com/getsentry/sentry-go/zap"
+    "github.com/enrichoalkalas01/mytracelight-go"
+    mytracelightzap "github.com/enrichoalkalas01/mytracelight-go/zap"
     "go.uber.org/zap"
     "go.uber.org/zap/zapcore"
 )
 
 func main() {
-    // Initialize Sentry
-    sentry.Init(sentry.ClientOptions{
-        Dsn:        "your-sentry-dsn",
+    // Initialize MyTraceLight
+    mytracelight.Init(mytracelight.ClientOptions{
+        Dsn:        "your-mytracelight-dsn",
     })
-    defer sentry.Flush(2 * time.Second)
+    defer mytracelight.Flush(2 * time.Second)
 
     // Create encoder config
     encoderConfig := zap.NewProductionEncoderConfig()
@@ -101,9 +101,9 @@ func main() {
         zapcore.DebugLevel,
     )
 
-    // Sentry core - only sends Warn and above to Sentry
+    // MyTraceLight core - only sends Warn and above to MyTraceLight
     ctx := context.Background()
-    sentryCore := sentryzap.NewSentryCore(ctx, sentryzap.Option{
+    mytracelightCore := mytracelightzap.NewMyTraceLightCore(ctx, mytracelightzap.Option{
         Level: []zapcore.Level{
             zapcore.WarnLevel,
             zapcore.ErrorLevel,
@@ -111,7 +111,7 @@ func main() {
     })
 
     // Combine cores
-    combinedCore := zapcore.NewTee(consoleCore, sentryCore)
+    combinedCore := zapcore.NewTee(consoleCore, mytracelightCore)
 
     // Create logger with caller info
     logger := zap.New(combinedCore, zap.AddCaller())
@@ -119,8 +119,8 @@ func main() {
     // Debug goes to console only
     logger.Debug("Debug message - console only")
 
-    // Warn goes to both console and Sentry
-    logger.Warn("Warning message - console and Sentry")
+    // Warn goes to both console and MyTraceLight
+    logger.Warn("Warning message - console and MyTraceLight")
 }
 ```
 
@@ -130,13 +130,13 @@ func main() {
 
 | Field          | Type              | Description                                | Default                          |
 | -------------- | ----------------- | ------------------------------------------ | -------------------------------- |
-| `Level`        | `[]zapcore.Level` | Zap levels to capture and send to Sentry   | All levels (Debug through Fatal) |
+| `Level`        | `[]zapcore.Level` | Zap levels to capture and send to MyTraceLight   | All levels (Debug through Fatal) |
 | `AddCaller`    | `bool`            | Include caller info (file, line, function) | `false`                          |
 | `FlushTimeout` | `time.Duration`   | How long to wait when syncing/flushing     | 5 seconds                        |
 
 ## Context and Tracing
 
-The Sentry core respects the context passed during initialization. If you have Sentry tracing enabled, logs will be associated with the current span.
+The MyTraceLight core respects the context passed during initialization. If you have MyTraceLight tracing enabled, logs will be associated with the current span.
 
 ### Option 1: Pass context when creating the core
 
@@ -144,13 +144,13 @@ The Sentry core respects the context passed during initialization. If you have S
 ctx := context.Background()
 
 // Start a transaction
-span := sentry.StartSpan(ctx, "operation.name")
+span := mytracelight.StartSpan(ctx, "operation.name")
 defer span.Finish()
 
 // Create logger with the span's context
 ctx = span.Context()
-sentryCore := sentryzap.NewSentryCore(ctx, sentryzap.Option{})
-logger := zap.New(sentryCore)
+mytracelightCore := mytracelightzap.NewMyTraceLightCore(ctx, mytracelightzap.Option{})
+logger := zap.New(mytracelightCore)
 
 // This log will be associated with the transaction
 logger.Info("Processing started")
@@ -162,15 +162,15 @@ If you need to propagate different contexts for different log calls, use the `Co
 
 ```go
 // Create logger with base context
-sentryCore := sentryzap.NewSentryCore(context.Background(), sentryzap.Option{})
-logger := zap.New(sentryCore)
+mytracelightCore := mytracelightzap.NewMyTraceLightCore(context.Background(), mytracelightzap.Option{})
+logger := zap.New(mytracelightCore)
 
 // Start a transaction
-span := sentry.StartTransaction(ctx, "operation.name")
+span := mytracelight.StartTransaction(ctx, "operation.name")
 defer span.Finish()
 
 // Create a logger scoped to this transaction
-scopedLogger := logger.With(sentryzap.Context(span.Context()))
+scopedLogger := logger.With(mytracelightzap.Context(span.Context()))
 
 // These logs will be associated with the transaction
 scopedLogger.Info("Processing started")
@@ -179,5 +179,5 @@ scopedLogger.Info("Processing completed")
 
 ## Notes
 
-- This integration only sends logs to Sentry (not events/errors). For error reporting, use the main `sentry-go` package.
-- Call `sentry.Flush()` before your application exits to ensure all logs are sent.
+- This integration only sends logs to MyTraceLight (not events/errors). For error reporting, use the main `mytracelight-go` package.
+- Call `mytracelight.Flush()` before your application exits to ensure all logs are sent.

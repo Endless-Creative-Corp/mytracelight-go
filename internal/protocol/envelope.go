@@ -8,13 +8,13 @@ import (
 	"time"
 )
 
-// Envelope represents a Sentry envelope containing headers and items.
+// Envelope represents a MyTraceLight envelope containing headers and items.
 type Envelope struct {
 	Header *EnvelopeHeader `json:"-"`
 	Items  []*EnvelopeItem `json:"-"`
 }
 
-// EnvelopeHeader represents the header of a Sentry envelope.
+// EnvelopeHeader represents the header of a MyTraceLight envelope.
 type EnvelopeHeader struct {
 	// EventID is the unique identifier for this event
 	EventID string `json:"event_id,omitempty"`
@@ -24,7 +24,7 @@ type EnvelopeHeader struct {
 	SentAt time.Time `json:"sent_at,omitzero"`
 
 	// Dsn can be used for self-authenticated envelopes.
-	// This means that the envelope has all the information necessary to be sent to sentry.
+	// This means that the envelope has all the information necessary to be sent to mytracelight.
 	// In this case the full DSN must be stored in this key.
 	Dsn *Dsn `json:"dsn,omitempty"`
 
@@ -32,14 +32,14 @@ type EnvelopeHeader struct {
 	// This means that SDK information can be carried for minidumps, session data and other submissions.
 	Sdk *SdkInfo `json:"sdk,omitempty"`
 
-	// Trace contains the [Dynamic Sampling Context](https://develop.sentry.dev/sdk/telemetry/traces/dynamic-sampling-context/)
+	// Trace contains the [Dynamic Sampling Context](https://docs.mytracelight.my.id/develop/sdk/telemetry/traces/dynamic-sampling-context/)
 	Trace map[string]string `json:"trace,omitempty"`
 }
 
 // EnvelopeItemType represents the type of envelope item.
 type EnvelopeItemType string
 
-// Constants for envelope item types as defined in the Sentry documentation.
+// Constants for envelope item types as defined in the MyTraceLight documentation.
 const (
 	EnvelopeItemTypeEvent        EnvelopeItemType = "event"
 	EnvelopeItemTypeTransaction  EnvelopeItemType = "transaction"
@@ -100,7 +100,7 @@ func (e *Envelope) AddItem(item *EnvelopeItem) {
 	e.Items = append(e.Items, item)
 }
 
-// Serialize serializes the envelope to the Sentry envelope format.
+// Serialize serializes the envelope to the MyTraceLight envelope format.
 //
 // Format: Headers "\n" { Item } [ "\n" ]
 // Item: Headers "\n" Payload "\n".
@@ -129,7 +129,7 @@ func (e *Envelope) Serialize() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// WriteTo writes the envelope to the given writer in the Sentry envelope format.
+// WriteTo writes the envelope to the given writer in the MyTraceLight envelope format.
 func (e *Envelope) WriteTo(w io.Writer) (int64, error) {
 	data, err := e.Serialize()
 	if err != nil {
