@@ -229,6 +229,16 @@ func (r *Request) InspectPath(raw string) {
 	r.field(LocationPath, "path", raw, kindInput)
 }
 
+// InspectParam inspects a named route parameter (raw, still percent-encoded), e.g. "id" of "/users/:id".
+// Call it before InspectPath so detections in the parameter carry its name.
+func (r *Request) InspectParam(name, raw string) {
+	if r == nil || raw == "" || isPlain(raw) {
+		return
+	}
+	idx := r.keep(LocationPath, name, raw, true, false)
+	r.field(LocationPath, r.inputName(idx), r.inputValue(idx), kindInput)
+}
+
 func isPlainPath(s string) bool {
 	for i := 0; i < len(s); i++ {
 		c := s[i]

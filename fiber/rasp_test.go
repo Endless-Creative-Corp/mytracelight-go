@@ -176,3 +176,43 @@ func TestRASPMultipart(t *testing.T) {
 		}
 	}
 }
+
+func TestRASPRouteParams(t *testing.T) {
+	var got []rasp.Detection
+	agent := rasp.New(rasp.Config{OnDetection: func(_ context.Context, d rasp.Detection) { got = append(got, d) }})
+	app := fiber.New()
+	app.Use(mytracelightfiber.RASP(agent))
+	ok := func(c *fiber.Ctx) error { return c.SendString("ok") }
+	app.Get("/users/:id", ok)
+	app.Get("/flights/:from-:to", ok)
+	app.Get("/items/:id<int>/tags/:tag?", ok)
+	app.Get("/files/*", ok)
+	app.Post("/users/:name", ok)
+
+	cases := []struct {
+		method, target, param string
+		cat                   rasp.Category
+	}{
+		{"GET", "/users/1%27%20UNION%20SELECT%20password%20FROM%20users--", "id", rasp.CategorySQLi},
+		{"GET", "/flights/LAX-%3Cimg%20src=x%20onerror=alert(1)%3E", "to", rasp.CategoryXSS},
+		{"GET", "/items/1/tags/%3Cimg%20src=x%20onerror=alert(1)%3E", "tag", rasp.CategoryXSS},
+		{"GET", "/files/docs/%3Cimg%20src=x%20onerror=alert(1)%3E", "*1", rasp.CategoryXSS},
+		{"POST", "/USERS/%3Cimg%20src=x%20onerror=alert(1)%3E/", "name", rasp.CategoryXSS},
+		{"GET", "/nowhere/%3Cimg%20src=x%20onerror=alert(1)%3E", "path", rasp.CategoryXSS},
+	}
+	for _, tc := range cases {
+		got = nil
+		do(t, app, tc.method, tc.target, "", "", nil)
+		if len(got) == 0 || got[0].Location != rasp.LocationPath || got[0].Param != tc.param || got[0].Category != tc.cat {
+			t.Errorf("%s %s: want path:%s %s, got %+v", tc.method, tc.target, tc.param, tc.cat, got)
+		}
+	}
+
+	// Routes added after the first request are picked up.
+	app.Get("/late/:slug", ok)
+	got = nil
+	do(t, app, "GET", "/late/%3Cimg%20src=x%20onerror=alert(1)%3E", "", "", nil)
+	if len(got) == 0 || got[0].Param != "slug" {
+		t.Errorf("late route: %+v", got)
+	}
+}
