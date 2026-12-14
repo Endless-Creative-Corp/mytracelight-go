@@ -6,6 +6,7 @@ import (
 	"database/sql/driver"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -268,5 +269,41 @@ func TestTransportSink(t *testing.T) {
 	done()
 	if d, ok := IsBlocked(err); !ok || d.Rule != "ssrf.sink_metadata" {
 		t.Fatalf("metadata: %v", err)
+	}
+}
+
+func TestTransportCustomDialContext(t *testing.T) {
+	internal := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "secret") }))
+	defer internal.Close()
+	target := strings.TrimPrefix(internal.URL, "http://")
+	var dials int
+	// A custom dialer (service discovery, split DNS) that sends a public-looking name to a loopback address.
+	base := &http.Transport{DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
+		dials++
+		return (&net.Dialer{}).DialContext(ctx, network, target)
+	}}
+	client := &http.Client{Transport: Transport(base)}
+	a := New(Config{Mode: ModeBlock})
+
+	ctx, done := reqCtxWith(t, a, "url=http%3A%2F%2Finternal.example%2Fx", "")
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://internal.example/x", nil)
+	_, err := client.Do(req)
+	done()
+	if d, ok := IsBlocked(err); !ok || d.Rule != "ssrf.sink_internal" || dials != 1 {
+		t.Fatalf("resolved loopback address must be refused at dial time: %v (dials %d)", err, dials)
+	}
+
+	// Not tainted: the application's own call goes through, and the custom transport is still used.
+	ctx, done = reqCtxWith(t, a, "q=hello%20world", "")
+	req, _ = http.NewRequestWithContext(ctx, http.MethodGet, "http://internal.example/x", nil)
+	resp, err := client.Do(req)
+	done()
+	if err != nil {
+		t.Fatalf("own call: %v", err)
+	}
+	b, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if string(b) != "secret" || dials != 2 {
+		t.Fatalf("own call: %q dials %d", b, dials)
 	}
 }

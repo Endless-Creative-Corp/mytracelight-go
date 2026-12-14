@@ -11,7 +11,10 @@
 //     structure of a statement; Command/CheckCommand an input that reaches a shell with metacharacters, names
 //     the binary or injects an option; Open/CheckPath a path leaving its base directory; Transport an outbound
 //     request to an internal or metadata address whose host came from the request (or every one, with
-//     SSRFAlways).
+//     SSRFAlways). The resolved address is checked at dial time when Transport wraps nil or an
+//     *http.Transport (its DialContext/DialTLSContext are wrapped); a custom RoundTripper of another type
+//     only gets the URL check (IP literals and local names), so DNS names resolving inside pass. Wrap the
+//     innermost *http.Transport, or use WrapDialer on its net.Dialer, to keep the dial-time check.
 //
 // Each category runs in ModeOff, ModeMonitor (report only, the default) or ModeBlock (403 JSON with a
 // request id, or ErrBlocked from the sink helpers). Allowlist entries exempt routes, client addresses,

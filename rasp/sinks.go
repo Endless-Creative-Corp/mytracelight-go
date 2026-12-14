@@ -228,6 +228,7 @@ type outboundKey struct{}
 
 type outbound struct {
 	tainted bool
+	host    string
 	loc     Location
 	param   string
 	url     string
@@ -235,9 +236,11 @@ type outbound struct {
 
 // Transport wraps base (http.DefaultTransport's settings when nil) to refuse requests to internal addresses
 // (loopback, private, link-local, cloud metadata) when the URL's host came from the current request's input,
-// or always with Config.SSRF = SSRFAlways. With a nil base the resolved address is checked when the
-// connection is made, which also stops DNS names pointing inside (and DNS rebinding); with a custom base only
-// IP literals and well-known local names are checked.
+// or always with Config.SSRF = SSRFAlways. The resolved address is checked when the connection is made, which
+// also stops DNS names pointing inside (and DNS rebinding), when base is nil or an *http.Transport: a clone of
+// it is used, with its DialContext/DialTLSContext wrapped to check the connected address before any byte of
+// the request is sent (connections to a proxy are not checked). Any other RoundTripper only gets the URL
+// check: IP literals and well-known local names.
 func Transport(base http.RoundTripper) http.RoundTripper {
 	if base == nil {
 		t := http.DefaultTransport.(*http.Transport).Clone()
@@ -245,7 +248,59 @@ func Transport(base http.RoundTripper) http.RoundTripper {
 		t.DialContext = d.DialContext
 		return &transport{base: t, dialChecks: true}
 	}
+	if ht, ok := base.(*http.Transport); ok {
+		t := ht.Clone()
+		switch {
+		case t.DialContext != nil:
+			t.DialContext = checkedDial(t.DialContext)
+		case t.Dial != nil: //nolint:staticcheck // honour the deprecated hook when it is the one set
+			dial := t.Dial //nolint:staticcheck
+			t.DialContext = checkedDial(func(_ context.Context, network, addr string) (net.Conn, error) { return dial(network, addr) })
+			t.Dial = nil //nolint:staticcheck
+		default:
+			t.DialContext = WrapDialer(&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}).DialContext
+		}
+		if t.DialTLSContext != nil {
+			t.DialTLSContext = checkedDial(t.DialTLSContext)
+		} else if t.DialTLS != nil { //nolint:staticcheck
+			dial := t.DialTLS //nolint:staticcheck
+			t.DialTLSContext = checkedDial(func(_ context.Context, network, addr string) (net.Conn, error) { return dial(network, addr) })
+			t.DialTLS = nil //nolint:staticcheck
+		}
+		return &transport{base: t, dialChecks: true}
+	}
 	return &transport{base: base}
+}
+
+// checkedDial wraps a custom dial function: the address is only known once it has connected, so the check
+// runs on the connection's remote address and closes it when refused.
+func checkedDial(dial func(ctx context.Context, network, addr string) (net.Conn, error)) func(context.Context, string, string) (net.Conn, error) {
+	return func(ctx context.Context, network, addr string) (net.Conn, error) {
+		c, err := dial(ctx, network, addr)
+		if err != nil {
+			return nil, err
+		}
+		o, _ := ctx.Value(outboundKey{}).(*outbound)
+		if o == nil {
+			return c, nil
+		}
+		if h, _, _ := net.SplitHostPort(addr); !strings.EqualFold(strings.Trim(h, "[]"), o.host) {
+			return c, nil // a proxy
+		}
+		ra := c.RemoteAddr()
+		if ra == nil {
+			return c, nil
+		}
+		ap, err := netip.ParseAddrPort(ra.String())
+		if err != nil {
+			return c, nil
+		}
+		if err := checkDial(ctx, o, netip.AddrPortFrom(ap.Addr().Unmap(), ap.Port()).String()); err != nil {
+			_ = c.Close()
+			return nil, err
+		}
+		return c, nil
+	}
 }
 
 type transport struct {
@@ -274,7 +329,7 @@ func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
 		return t.base.RoundTrip(req)
 	}
 	if t.dialChecks {
-		req = req.WithContext(context.WithValue(ctx, outboundKey{}, &outbound{tainted: tainted, loc: loc, param: param, url: req.URL.String()}))
+		req = req.WithContext(context.WithValue(ctx, outboundKey{}, &outbound{tainted: tainted, host: host, loc: loc, param: param, url: req.URL.String()}))
 	}
 	return t.base.RoundTrip(req)
 }
