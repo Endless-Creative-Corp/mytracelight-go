@@ -1,0 +1,347 @@
+package rasp
+
+import (
+	"context"
+	"net"
+	"net/http"
+	"net/netip"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+)
+
+// ---------------------------------------------------------------- os/exec
+
+var shells = []string{"sh", "bash", "zsh", "dash", "ksh", "ash", "busybox", "cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh", "pwsh.exe"}
+
+func isShell(name string) bool {
+	base := strings.ToLower(filepath.Base(name))
+	for _, s := range shells {
+		if base == s {
+			return true
+		}
+	}
+	return false
+}
+
+// shellScript returns the script argument of `sh -c script`, `cmd /c script`, `powershell -Command script`.
+func shellScript(args []string) (string, bool) {
+	for i, a := range args {
+		switch strings.ToLower(a) {
+		case "-c", "/c", "/k", "-command", "-encodedcommand":
+			if i+1 < len(args) {
+				return strings.Join(args[i+1:], " "), true
+			}
+		}
+	}
+	return "", false
+}
+
+const shellMeta = ";|&`$()<>\n\r"
+
+// shellBreakout reports whether the occurrence [s, e) of an input in a POSIX shell script escapes its quoting:
+// a metacharacter outside quotes, a closing quote, or an expansion inside double quotes.
+func shellBreakout(script string, s, e int) bool {
+	inSingle, inDouble := false, false
+	for i := 0; i < e && i < len(script); i++ {
+		c := script[i]
+		in := i >= s
+		switch {
+		case inSingle:
+			if c == '\'' {
+				if in {
+					return true
+				}
+				inSingle = false
+			}
+		case inDouble:
+			if in && (c == '"' || c == '`' || c == '$') {
+				return true
+			}
+			if c == '"' {
+				inDouble = false
+			} else if c == '\\' {
+				i++
+			}
+		default:
+			if in && strings.IndexByte(shellMeta, c) >= 0 {
+				return true
+			}
+			switch c {
+			case '\'':
+				inSingle = true
+			case '"':
+				inDouble = true
+			case '\\':
+				i++
+			}
+		}
+	}
+	return false
+}
+
+// CheckCommand checks a command about to run against the inputs of the current request: input reaching a
+// shell script with metacharacters, input naming the binary, or input passed as an option ("-o...").
+func CheckCommand(ctx context.Context, name string, args ...string) error {
+	a, r := agentFor(ctx)
+	if r == nil || len(r.inputs) == 0 {
+		return nil
+	}
+	script, shell := "", false
+	if isShell(name) {
+		script, shell = shellScript(args)
+	}
+	for i := range r.inputs {
+		v := r.inputValue(i)
+		if v == "" {
+			continue
+		}
+		loc, param := r.inputs[i].loc, r.inputName(i)
+		if name == v {
+			return a.sinkCheck(ctx, r, rSinkBinary, loc, param, sample(v, 0, len(v)), "exec")
+		}
+		if shell {
+			off := 0
+			for n := 0; n < 16; n++ {
+				k := strings.Index(script[off:], v)
+				if k < 0 {
+					break
+				}
+				s := off + k
+				if shellBreakout(script, s, s+len(v)) {
+					return a.sinkCheck(ctx, r, rSinkShell, loc, param, sample(script, s, s+len(v)), "exec")
+				}
+				off = s + 1
+			}
+			continue
+		}
+		for _, arg := range args {
+			if arg == v && len(v) > 1 && v[0] == '-' && (isLetter(v[1]) || (v[1] == '-' && len(v) > 2)) {
+				return a.sinkCheck(ctx, r, rSinkArgument, loc, param, sample(v, 0, len(v)), "exec")
+			}
+		}
+	}
+	return nil
+}
+
+// Command is exec.CommandContext after CheckCommand. In block mode it returns a nil Cmd and an error
+// matching ErrBlocked.
+func Command(ctx context.Context, name string, args ...string) (*exec.Cmd, error) {
+	if err := CheckCommand(ctx, name, args...); err != nil {
+		return nil, err
+	}
+	return exec.CommandContext(ctx, name, args...), nil
+}
+
+// ---------------------------------------------------------------- files
+
+// CheckPath returns the cleaned path of name under base. A path that leaves base (traversal, absolute
+// escape) or contains a NUL byte is a detection whether or not it came from the request; Param names the
+// request input it contains, if any. An empty base only checks for NUL bytes and tainted ".." segments.
+func CheckPath(ctx context.Context, base, name string) (string, error) {
+	a, r := agentFor(ctx)
+	loc, param := taintOf(r, name)
+	if strings.IndexByte(name, 0) >= 0 {
+		if err := a.sinkCheck(ctx, r, rSinkPathNull, loc, param, sample(name, 0, len(name)), "file"); err != nil {
+			return "", err
+		}
+	}
+	if base == "" {
+		if param != "" && hasDotDot(name) {
+			if err := a.sinkCheck(ctx, r, rSinkPathEscape, loc, param, sample(name, 0, len(name)), "file"); err != nil {
+				return "", err
+			}
+		}
+		return filepath.Clean(name), nil
+	}
+	root := filepath.Clean(base)
+	full := filepath.Join(root, name)
+	rel, err := filepath.Rel(root, full)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.VolumeName(name) != "" {
+		if err := a.sinkCheck(ctx, r, rSinkPathEscape, loc, param, sample(name, 0, len(name)), "file"); err != nil {
+			return "", err
+		}
+	}
+	return full, nil
+}
+
+func hasDotDot(p string) bool {
+	for _, seg := range strings.FieldsFunc(p, func(r rune) bool { return r == '/' || r == '\\' }) {
+		if seg == ".." {
+			return true
+		}
+	}
+	return false
+}
+
+// taintOf returns the request input contained in s, if any (the longest).
+func taintOf(r *Request, s string) (Location, string) {
+	if r == nil {
+		return "", ""
+	}
+	best := -1
+	for i := range r.inputs {
+		v := r.inputValue(i)
+		if len(v) >= 2 && strings.Contains(s, v) && (best < 0 || len(v) > len(r.inputValue(best))) {
+			best = i
+		}
+	}
+	if best < 0 {
+		return "", ""
+	}
+	return r.inputs[best].loc, r.inputName(best)
+}
+
+// Open opens name under base after CheckPath. When base is set the file is opened through os.Root, which
+// also refuses symlinks leading out of base.
+func Open(ctx context.Context, base, name string) (*os.File, error) {
+	return OpenFile(ctx, base, name, os.O_RDONLY, 0)
+}
+
+// OpenFile is os.OpenFile under base after CheckPath.
+func OpenFile(ctx context.Context, base, name string, flag int, perm os.FileMode) (*os.File, error) {
+	full, err := CheckPath(ctx, base, name)
+	if err != nil {
+		return nil, err
+	}
+	if base == "" {
+		return os.OpenFile(full, flag, perm)
+	}
+	rel, err := filepath.Rel(filepath.Clean(base), full)
+	if err != nil {
+		return nil, err
+	}
+	root, err := os.OpenRoot(base)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	return root.OpenFile(rel, flag, perm)
+}
+
+// ---------------------------------------------------------------- outbound HTTP
+
+type outboundKey struct{}
+
+type outbound struct {
+	tainted bool
+	loc     Location
+	param   string
+	url     string
+}
+
+// Transport wraps base (http.DefaultTransport's settings when nil) to refuse requests to internal addresses
+// (loopback, private, link-local, cloud metadata) when the URL's host came from the current request's input,
+// or always with Config.SSRF = SSRFAlways. With a nil base the resolved address is checked when the
+// connection is made, which also stops DNS names pointing inside (and DNS rebinding); with a custom base only
+// IP literals and well-known local names are checked.
+func Transport(base http.RoundTripper) http.RoundTripper {
+	if base == nil {
+		t := http.DefaultTransport.(*http.Transport).Clone()
+		d := WrapDialer(&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second})
+		t.DialContext = d.DialContext
+		return &transport{base: t, dialChecks: true}
+	}
+	return &transport{base: base}
+}
+
+type transport struct {
+	base       http.RoundTripper
+	dialChecks bool
+}
+
+func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
+	ctx := req.Context()
+	a, r := agentFor(ctx)
+	st := a.st.Load()
+	host := req.URL.Hostname()
+	loc, param := hostTaint(r, host)
+	tainted := param != ""
+	if !tainted && st.ssrf != SSRFAlways {
+		return t.base.RoundTrip(req)
+	}
+	if internal, meta := classifyHost(host); internal {
+		rule := rSinkSSRFInternal
+		if meta {
+			rule = rSinkSSRFMetadata
+		}
+		if err := a.sinkCheck(ctx, r, rule, loc, param, sample(req.URL.String(), 0, len(req.URL.String())), "http"); err != nil {
+			return nil, err
+		}
+		return t.base.RoundTrip(req)
+	}
+	if t.dialChecks {
+		req = req.WithContext(context.WithValue(ctx, outboundKey{}, &outbound{tainted: tainted, loc: loc, param: param, url: req.URL.String()}))
+	}
+	return t.base.RoundTrip(req)
+}
+
+// WrapDialer installs the outbound address check on d (for custom transports): connections made for
+// requests sent through Transport are refused when the resolved address is internal.
+func WrapDialer(d *net.Dialer) *net.Dialer {
+	prev := d.ControlContext
+	d.ControlContext = func(ctx context.Context, network, address string, c syscall.RawConn) error {
+		if o, _ := ctx.Value(outboundKey{}).(*outbound); o != nil {
+			if err := checkDial(ctx, o, address); err != nil {
+				return err
+			}
+		}
+		if prev != nil {
+			return prev(ctx, network, address, c)
+		}
+		return nil
+	}
+	return d
+}
+
+func checkDial(ctx context.Context, o *outbound, address string) error {
+	ap, err := netip.ParseAddrPort(address)
+	if err != nil {
+		return nil
+	}
+	ip := ap.Addr()
+	if !IsInternalIP(ip) && !isMetadataIP(ip) {
+		return nil
+	}
+	a, r := agentFor(ctx)
+	rule := rSinkSSRFInternal
+	if isMetadataIP(ip) {
+		rule = rSinkSSRFMetadata
+	}
+	s := o.url + " -> " + ip.String()
+	smp := sample(s, 0, len(s))
+	if err := a.sinkCheck(ctx, r, rule, o.loc, o.param, smp, "http"); err != nil {
+		return err
+	}
+	return nil
+}
+
+// hostTaint returns the request input an outbound host came from: an input containing the host
+// ("http://169.254.169.254/...") or a host containing a dotted input ("evil.example").
+func hostTaint(r *Request, host string) (Location, string) {
+	if r == nil || host == "" {
+		return "", ""
+	}
+	for i := range r.inputs {
+		v := r.inputValue(i)
+		if containsFold(v, host) || (len(v) >= 4 && strings.ContainsAny(v, ".:") && containsFold(host, v)) {
+			return r.inputs[i].loc, r.inputName(i)
+		}
+	}
+	return "", ""
+}
+
+func containsFold(s, sub string) bool {
+	if len(sub) == 0 || len(sub) > len(s) {
+		return len(sub) == 0
+	}
+	for i := 0; i+len(sub) <= len(s); i++ {
+		if strings.EqualFold(s[i:i+len(sub)], sub) {
+			return true
+		}
+	}
+	return false
+}

@@ -1,0 +1,125 @@
+package mytracelightfiber_test
+
+import (
+	"encoding/json"
+	"io"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/gofiber/fiber/v2"
+
+	"github.com/enrichoalkalas01/mytracelight-go"
+	mytracelightfiber "github.com/enrichoalkalas01/mytracelight-go/fiber"
+	"github.com/enrichoalkalas01/mytracelight-go/rasp"
+)
+
+func raspApp(t *testing.T, cfg rasp.Config) (*fiber.App, func() []*mytracelight.Event) {
+	t.Helper()
+	var mu sync.Mutex
+	var events []*mytracelight.Event
+	if err := mytracelight.Init(mytracelight.ClientOptions{
+		Dsn:              "http://public@example.com/1",
+		EnableTracing:    true,
+		TracesSampleRate: 1,
+		Transport:        &mytracelight.MockTransport{},
+		BeforeSend: func(e *mytracelight.Event, _ *mytracelight.EventHint) *mytracelight.Event {
+			mu.Lock()
+			events = append(events, e)
+			mu.Unlock()
+			return e
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	agent := rasp.New(cfg)
+	app := fiber.New()
+	app.Use(mytracelightfiber.New(mytracelightfiber.Options{}))
+	app.Use(mytracelightfiber.RASP(agent))
+	app.Post("/comments", func(c *fiber.Ctx) error { return c.SendString("ok") })
+	app.Get("/orders", func(c *fiber.Ctx) error {
+		q := "SELECT id FROM orders WHERE ref = '" + c.Query("ref") + "'"
+		if err := rasp.CheckSQL(c.UserContext(), q); err != nil {
+			return err
+		}
+		return c.SendString("orders")
+	})
+	return app, func() []*mytracelight.Event {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]*mytracelight.Event(nil), events...)
+	}
+}
+
+func do(t *testing.T, app *fiber.App, method, target, ct, body string, hdr map[string]string) (int, string, string) {
+	t.Helper()
+	var rd io.Reader
+	if body != "" {
+		rd = strings.NewReader(body)
+	}
+	req := httptest.NewRequest(method, target, rd)
+	if ct != "" {
+		req.Header.Set("Content-Type", ct)
+	}
+	for k, v := range hdr {
+		req.Header.Set(k, v)
+	}
+	resp, err := app.Test(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, string(b), resp.Header.Get(rasp.RequestIDHeader)
+}
+
+func TestRASPMonitor(t *testing.T) {
+	app, events := raspApp(t, rasp.Config{})
+	code, body, _ := do(t, app, "POST", "/comments?x=1", "application/json", `{"text":"<img src=x onerror=alert(1)>"}`, map[string]string{"User-Agent": "Mozilla/5.0"})
+	if code != 200 || body != "ok" {
+		t.Fatalf("monitor passes: %d %s", code, body)
+	}
+	evs := events()
+	if len(evs) != 1 {
+		t.Fatalf("want 1 event, got %d", len(evs))
+	}
+	e := evs[0]
+	rc := e.Contexts["rasp"]
+	if e.Tags["rasp.rule"] != "xss.event_handler" || rc["location"] != "json" || rc["param"] != "text" || rc["blocked"] != false {
+		t.Errorf("event: %v %v", e.Tags, rc)
+	}
+	if tr, ok := e.Contexts["trace"]; !ok || tr["trace_id"] == "" || rc["trace_id"] == nil {
+		t.Errorf("event must carry the request trace: %v", e.Contexts["trace"])
+	}
+}
+
+func TestRASPBlock(t *testing.T) {
+	app, events := raspApp(t, rasp.Config{Mode: rasp.ModeBlock})
+	code, body, id := do(t, app, "POST", "/comments", "application/x-www-form-urlencoded", "text=%3Cscript%3Ealert(1)%3C/script%3E", nil)
+	var out map[string]string
+	_ = json.Unmarshal([]byte(body), &out)
+	if code != 403 || out["request_id"] == "" || out["request_id"] != id {
+		t.Fatalf("block: %d %s %s", code, body, id)
+	}
+	if evs := events(); len(evs) != 1 || string(evs[0].EventID) != id {
+		t.Fatalf("event id must match the request id")
+	}
+
+	code, _, _ = do(t, app, "POST", "/comments?page=2", "application/json", `{"name":"O'Brien","text":"See https://example.com; thanks!"}`, map[string]string{"Cookie": "sid=abc; theme=dark"})
+	if code != 200 {
+		t.Fatalf("benign request blocked: %d", code)
+	}
+}
+
+func TestRASPSinkBlockedByHandlerError(t *testing.T) {
+	// Request inspection only monitors SQL injection; the SQL sink check blocks.
+	app, _ := raspApp(t, rasp.Config{Mode: rasp.ModeBlock, Categories: map[rasp.Category]rasp.Mode{rasp.CategorySQLi: rasp.ModeBlock}, DisabledRules: []string{"sqli.tautology"}})
+	code, body, id := do(t, app, "GET", "/orders?ref=x%27%20OR%20%27a%27%3D%27a", "", "", nil)
+	if code != 403 || id == "" || !strings.Contains(body, id) {
+		t.Fatalf("sink block: %d %s", code, body)
+	}
+	code, body, _ = do(t, app, "GET", "/orders?ref=INV-2026-001", "", "", nil)
+	if code != 200 || body != "orders" {
+		t.Fatalf("legit: %d %s", code, body)
+	}
+}

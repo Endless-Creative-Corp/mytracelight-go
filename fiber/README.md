@@ -123,3 +123,33 @@ mytracelight.Init(mytracelight.ClientOptions{
 	},
 })
 ```
+
+## Runtime protection (RASP)
+
+`mytracelightfiber.RASP` adds runtime application self-protection from package
+[`rasp`](https://godoc.org/github.com/enrichoalkalas01/mytracelight-go/rasp): it inspects the path, query,
+selected headers, cookies and form/JSON bodies for SQL injection, XSS, path traversal, command injection,
+SSRF, Log4Shell, template injection and scanner traffic, and keeps the request's inputs in `c.UserContext()`
+so the sink helpers (`rasp.WrapConnector` for `database/sql`, `rasp.Command`, `rasp.Open`,
+`rasp.Transport`) can tell when user input changes a SQL statement, reaches a shell, leaves a directory or
+targets an internal address. Detections are reported to MyTraceLight's AppSec module.
+
+```go
+rasp.Init(rasp.Config{
+	Mode:       rasp.ModeMonitor, // report only
+	Categories: map[rasp.Category]rasp.Mode{rasp.CategorySQLi: rasp.ModeBlock},
+	Allowlist:  []rasp.AllowRule{{Route: "/api/posts*", Param: "json:body", Categories: []rasp.Category{rasp.CategoryXSS}}},
+	Remote:     &rasp.RemoteConfig{Org: "my-org", Project: "my-project"}, // optional: modes and rules from the server
+})
+
+app.Use(mytracelightfiber.New(mytracelightfiber.Options{}))
+app.Use(mytracelightfiber.RASP(nil)) // after mytracelightfiber.New
+
+db := sql.OpenDB(rasp.WrapConnector(connector))
+app.Get("/orders", func(c *fiber.Ctx) error {
+	rows, err := db.QueryContext(c.UserContext(), query) // a blocked statement becomes a 403 response
+	// ...
+})
+```
+
+Blocked requests receive `403` with `{"error": "...", "request_id": "<event id>"}`.

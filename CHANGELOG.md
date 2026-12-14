@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Rebranded as MyTraceLight (based on upstream 0.50.1)
+- Add `rasp` package (runtime application self-protection: request inspection, SQL/exec/file/outbound HTTP sink checks, monitor/block modes, remote config) with net/http and Fiber (`mytracelightfiber.RASP`) middlewares
 
 ## 0.50.1
 
