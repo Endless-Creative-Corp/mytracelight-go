@@ -8,8 +8,9 @@
 //     scanner user agents. Values are URL-, HTML- and unicode-unescaped before matching.
 //   - Sinks (higher precision): the request's inputs are kept in its context and checked where they are used.
 //     CheckSQL (or the WrapDriver/WrapConnector database/sql wrapper) flags an input that changes the token
-//     structure of a statement; Command/CheckCommand an input that reaches a shell with metacharacters, names
-//     the binary or injects an option; Open/CheckPath a path leaving its base directory; Transport an outbound
+//     structure of a statement; Command/CheckCommand an input that reaches a shell with metacharacters
+//     (cmd.exe rules for cmd and batch files on Windows), names the binary or injects an option;
+//     Open/CheckPath a path leaving its base directory; Transport an outbound
 //     request to an internal or metadata address whose host came from the request (or every one, with
 //     SSRFAlways). The resolved address is checked at dial time when Transport wraps nil or an
 //     *http.Transport (its DialContext/DialTLSContext are wrapped); a custom RoundTripper of another type

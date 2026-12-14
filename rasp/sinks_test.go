@@ -307,3 +307,38 @@ func TestTransportCustomDialContext(t *testing.T) {
 		t.Fatalf("own call: %q dials %d", b, dials)
 	}
 }
+
+func TestCommandSinkCmdExe(t *testing.T) {
+	defer func(prev string) { targetOS = prev }(targetOS)
+	a := New(Config{Mode: ModeBlock})
+	cases := []struct {
+		name, goos, query, cmd string
+		args                   []string
+		blocked                bool
+	}{
+		{"ampersand", "windows", "f=a.txt%20%26%20whoami", `C:\Windows\System32\cmd.exe`, []string{"/c", "type a.txt & whoami"}, true},
+		{"pipe", "windows", "f=a%7Cb", "cmd", []string{"/C", "type a|b"}, true},
+		{"caret", "windows", "f=a%5Eb", "cmd.exe", []string{"/c", "echo a^b"}, true},
+		{"variable", "windows", "f=%25USERPROFILE%25", "cmd.exe", []string{"/c", `type "%USERPROFILE%"`}, true},
+		{"redirect", "windows", "f=x%3Eout.txt", "cmd.exe", []string{"/c", "echo x>out.txt"}, true},
+		{"quote breakout", "windows", "f=a%22%20%26%20whoami%20%22", "cmd.exe", []string{"/c", `type "a" & whoami ""`}, true},
+		{"quoted ampersand is data", "windows", "f=a%20%26%20b.txt", "cmd.exe", []string{"/c", `type "a & b.txt"`}, false},
+		{"semicolon is not a separator", "windows", "f=a%3Bb.txt", "cmd.exe", []string{"/c", "type a;b.txt"}, false},
+		{"dollar and backtick are data", "windows", "f=%24(id)%60x%60", "cmd.exe", []string{"/c", "echo $(id)`x`"}, false},
+		{"escaped by the script", "windows", "f=a%26b", "cmd.exe", []string{"/c", "echo pre^ a&b"}, true},
+		{"batch file", "windows", "f=x%26whoami", `C:\scripts\run.bat`, []string{"x&whoami"}, true},
+		{"batch file quoted", "windows", "f=x%26whoami", "run.cmd", []string{`"x&whoami"`}, false},
+		{"posix shell on windows", "windows", "f=a%3Bid", "sh", []string{"-c", "echo a;id"}, true},
+		{"batch file elsewhere", "linux", "f=x%26whoami", "run.bat", []string{"x&whoami"}, false},
+		{"cmd elsewhere uses posix rules", "linux", "f=a%3Bb", "cmd", []string{"/c", "type a;b"}, true},
+	}
+	for _, c := range cases {
+		targetOS = c.goos
+		ctx, done := reqCtxWith(t, a, c.query, "")
+		err := CheckCommand(ctx, c.cmd, c.args...)
+		done()
+		if got := errors.Is(err, ErrBlocked); got != c.blocked {
+			t.Errorf("%s: blocked=%v want %v (%v)", c.name, got, c.blocked, err)
+		}
+	}
+}

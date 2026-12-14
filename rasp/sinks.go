@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -41,6 +42,45 @@ func shellScript(args []string) (string, bool) {
 }
 
 const shellMeta = ";|&`$()<>\n\r"
+
+// targetOS selects the quoting rules of the command sink (cmd.exe on Windows); tests override it.
+var targetOS = runtime.GOOS
+
+// usesCmdRules reports whether a command is parsed by cmd.exe: cmd itself, or a batch file (which Windows
+// runs through cmd.exe with the arguments as its command line).
+func usesCmdRules(name string) bool {
+	if targetOS != "windows" {
+		return false
+	}
+	base := strings.ToLower(name[strings.LastIndexAny(name, `/\`)+1:])
+	return base == "cmd" || base == "cmd.exe" || strings.HasSuffix(base, ".bat") || strings.HasSuffix(base, ".cmd")
+}
+
+// cmdBreakout is shellBreakout for cmd.exe: & | < > ^ are special outside double quotes, % (variable
+// expansion), a double quote and line breaks anywhere; '^' escapes the next character and single quotes
+// and backslashes are ordinary.
+func cmdBreakout(script string, s, e int) bool {
+	inQuote := false
+	for i := 0; i < e && i < len(script); i++ {
+		c := script[i]
+		in := i >= s
+		switch {
+		case c == '"':
+			if in {
+				return true
+			}
+			inQuote = !inQuote
+		case in && (c == '%' || c == '\n' || c == '\r'):
+			return true
+		case inQuote:
+		case in && strings.IndexByte("&|<>^", c) >= 0:
+			return true
+		case c == '^':
+			i++
+		}
+	}
+	return false
+}
 
 // shellBreakout reports whether the occurrence [s, e) of an input in a POSIX shell script escapes its quoting:
 // a metacharacter outside quotes, a closing quote, or an expansion inside double quotes.
@@ -91,8 +131,15 @@ func CheckCommand(ctx context.Context, name string, args ...string) error {
 		return nil
 	}
 	script, shell := "", false
+	cmdRules := usesCmdRules(name)
 	if isShell(name) {
 		script, shell = shellScript(args)
+	} else if cmdRules {
+		script, shell = strings.Join(args, " "), true
+	}
+	breakout := shellBreakout
+	if cmdRules {
+		breakout = cmdBreakout
 	}
 	for i := range r.inputs {
 		v := r.inputValue(i)
@@ -111,7 +158,7 @@ func CheckCommand(ctx context.Context, name string, args ...string) error {
 					break
 				}
 				s := off + k
-				if shellBreakout(script, s, s+len(v)) {
+				if breakout(script, s, s+len(v)) {
 					return a.sinkCheck(ctx, r, rSinkShell, loc, param, sample(script, s, s+len(v)), "exec")
 				}
 				off = s + 1
