@@ -1,9 +1,12 @@
 package mytracelightfiber_test
 
 import (
+	"context"
 	"encoding/json"
 	"io"
+	"mime/multipart"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -121,5 +124,55 @@ func TestRASPSinkBlockedByHandlerError(t *testing.T) {
 	code, body, _ = do(t, app, "GET", "/orders?ref=INV-2026-001", "", "", nil)
 	if code != 200 || body != "orders" {
 		t.Fatalf("legit: %d %s", code, body)
+	}
+}
+
+func multipartBody(t *testing.T, field, value, fileName, fileContent string) (string, string) {
+	t.Helper()
+	var b strings.Builder
+	mw := multipart.NewWriter(&b)
+	if field != "" {
+		_ = mw.WriteField(field, value)
+	}
+	fw, err := mw.CreateFormFile("upload", fileName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = io.WriteString(fw, fileContent)
+	_ = mw.Close()
+	return mw.FormDataContentType(), b.String()
+}
+
+func TestRASPMultipart(t *testing.T) {
+	for _, stream := range []bool{false, true} {
+		var got []rasp.Detection
+		agent := rasp.New(rasp.Config{Mode: rasp.ModeBlock, MaxBodyBytes: 1024, OnDetection: func(_ context.Context, d rasp.Detection) { got = append(got, d) }})
+		app := fiber.New(fiber.Config{StreamRequestBody: stream})
+		app.Use(mytracelightfiber.RASP(agent))
+		app.Post("/upload", func(c *fiber.Ctx) error {
+			fh, err := c.FormFile("upload")
+			if err != nil {
+				return err
+			}
+			return c.SendString(c.FormValue("title") + ":" + strconv.FormatInt(fh.Size, 10))
+		})
+
+		big := strings.Repeat("A", 8192) + "<script>alert(1)</script>"
+		ct, body := multipartBody(t, "title", "hello", "report.pdf", big)
+		code, out, _ := do(t, app, "POST", "/upload", ct, body, nil)
+		if code != 200 || out != "hello:"+strconv.Itoa(len(big)) || len(got) != 0 {
+			t.Fatalf("stream=%v: file contents are not inspected and the body stays intact: %d %q %+v", stream, code, out, got)
+		}
+
+		ct, body = multipartBody(t, "title", "1' UNION SELECT password FROM users--", "a.txt", "x")
+		if code, _, _ = do(t, app, "POST", "/upload", ct, body, nil); code != 403 || len(got) != 1 || got[0].Param != "title" {
+			t.Fatalf("stream=%v: field value: %d %+v", stream, code, got)
+		}
+
+		got = nil
+		ct, body = multipartBody(t, "", "", "<svg onload=alert(1)>.png", "x")
+		if code, _, _ = do(t, app, "POST", "/upload", ct, body, nil); code != 403 || len(got) != 1 || got[0].Param != "upload.filename" {
+			t.Fatalf("stream=%v: file name: %d %+v", stream, code, got)
+		}
 	}
 }

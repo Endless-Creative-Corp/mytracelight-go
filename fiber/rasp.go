@@ -1,11 +1,14 @@
 package mytracelightfiber
 
 import (
+	"bytes"
+	"io"
 	"net/netip"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/utils"
+	"github.com/valyala/fasthttp"
 
 	"github.com/enrichoalkalas01/mytracelight-go/rasp"
 )
@@ -53,9 +56,10 @@ func RASP(agent *rasp.Agent) fiber.Handler {
 			}
 			r.InspectHeader(key, utils.UnsafeString(v))
 		})
-		if body := req.Body(); len(body) > 0 {
-			ct := utils.UnsafeString(req.Header.ContentType())
-			if rasp.InspectsBody(ct) {
+		if ct := utils.UnsafeString(req.Header.ContentType()); rasp.InspectsBody(ct) && a.MaxBodyBytes() >= 0 {
+			if req.IsBodyStream() {
+				inspectStream(r, req, ct, a.MaxBodyBytes())
+			} else if body := req.Body(); len(body) > 0 {
 				r.InspectBody(ct, body)
 			}
 		}
@@ -78,4 +82,25 @@ func sendBlocked(c *fiber.Ctx, a *rasp.Agent, id string) error {
 	c.Set(rasp.RequestIDHeader, id)
 	c.Set(fiber.HeaderContentType, fiber.MIMEApplicationJSON)
 	return c.Status(a.BlockStatus()).Send(rasp.BlockResponse(id))
+}
+
+// inspectStream inspects the first max bytes of a streamed body (StreamRequestBody) and puts them back in
+// front of the rest of the stream, so large uploads are not read into memory.
+func inspectStream(r *rasp.Request, req *fasthttp.Request, ct string, max int) {
+	stream := req.BodyStream()
+	if stream == nil {
+		return
+	}
+	if cl := req.Header.ContentLength(); cl >= 0 && cl < max {
+		max = cl
+	}
+	prefix := make([]byte, max)
+	n, err := io.ReadFull(stream, prefix)
+	prefix = prefix[:n]
+	if err == io.EOF || err == io.ErrUnexpectedEOF {
+		req.SetBodyStream(bytes.NewReader(prefix), n)
+	} else {
+		req.SetBodyStream(io.MultiReader(bytes.NewReader(prefix), stream), req.Header.ContentLength())
+	}
+	r.InspectBody(ct, prefix)
 }

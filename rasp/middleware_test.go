@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"net/textproto"
 	"strings"
 	"sync"
 	"testing"
@@ -188,5 +190,78 @@ func TestBodyLimit(t *testing.T) {
 	w = serve(a.Handler(echo()), "POST", "/", "application/octet-stream", "<script>alert(1)</script>", nil)
 	if w.Code != 200 {
 		t.Fatal("binary bodies are not inspected")
+	}
+}
+
+func multipartBody(t *testing.T, fields map[string]string, fileField, fileName, fileContent string) (string, string) {
+	t.Helper()
+	var b strings.Builder
+	mw := multipart.NewWriter(&b)
+	for k, v := range fields {
+		if err := mw.WriteField(k, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if fileField != "" {
+		h := textproto.MIMEHeader{}
+		h.Set("Content-Disposition", `form-data; name="`+fileField+`"; filename="`+fileName+`"`)
+		h.Set("Content-Type", "application/octet-stream")
+		fw, err := mw.CreatePart(h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _ = io.WriteString(fw, fileContent)
+	}
+	_ = mw.Close()
+	return mw.FormDataContentType(), b.String()
+}
+
+func TestMultipartBody(t *testing.T) {
+	var got []Detection
+	a := New(Config{Mode: ModeBlock, Categories: map[Category]Mode{CategoryPathTraversal: ModeMonitor},
+		OnDetection: func(_ context.Context, d Detection) { got = append(got, d) }})
+	var form map[string][]string
+	var fileName string
+	h := a.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := r.ParseMultipartForm(1 << 20); err != nil {
+			t.Errorf("handler must still read the whole body: %v", err)
+			return
+		}
+		form = r.MultipartForm.Value
+		if fh := r.MultipartForm.File["upload"]; len(fh) == 1 {
+			fileName = fh[0].Filename
+		}
+	}))
+
+	ct, body := multipartBody(t, map[string]string{"title": "hello"}, "upload", "../../etc/passwd", "<script>alert(1)</script> ' UNION SELECT password FROM users--")
+	w := serve(h, "POST", "/upload", ct, body, nil)
+	if w.Code != 200 || form["title"][0] != "hello" || fileName != "passwd" {
+		t.Fatalf("file contents are not inspected and the body is replayed: %d %v %q", w.Code, form, fileName)
+	}
+	if len(got) != 1 || got[0].Category != CategoryPathTraversal || got[0].Location != LocationForm || got[0].Param != "upload.filename" {
+		t.Fatalf("file name must be inspected: %+v", got)
+	}
+
+	got = nil
+	ct, body = multipartBody(t, map[string]string{"comment": "<script>alert(1)</script>"}, "", "", "")
+	w = serve(h, "POST", "/upload", ct, body, nil)
+	if w.Code != 403 || len(got) != 1 || got[0].Param != "comment" || got[0].Location != LocationForm {
+		t.Fatalf("field values must be inspected: %d %+v", w.Code, got)
+	}
+}
+
+func TestMultipartBodyLimit(t *testing.T) {
+	a := New(Config{Mode: ModeBlock, MaxBodyBytes: 512})
+	ct, body := multipartBody(t, map[string]string{"a": "ok"}, "upload", "x.bin", strings.Repeat("A", 4096))
+	ct2, body2 := multipartBody(t, nil, "upload", "x.bin", strings.Repeat("A", 4096)+"<script>alert(1)</script>")
+	for _, c := range [][2]string{{ct, body}, {ct2, body2}} {
+		if w := serve(a.Handler(echo()), "POST", "/", c[0], c[1], nil); w.Code != 200 || w.Body.String() != c[1] {
+			t.Fatalf("large multipart body: %d", w.Code)
+		}
+	}
+	// A field cut by the limit is still inspected up to the limit.
+	ct, body = multipartBody(t, map[string]string{"q": "<script>alert(1)</script>" + strings.Repeat("A", 4096)}, "", "", "")
+	if w := serve(a.Handler(echo()), "POST", "/", ct, body, nil); w.Code != 403 {
+		t.Fatalf("truncated field: %d", w.Code)
 	}
 }

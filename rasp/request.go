@@ -1,7 +1,11 @@
 package rasp
 
 import (
+	"bytes"
 	"context"
+	"io"
+	"mime"
+	"mime/multipart"
 	"net/netip"
 	"strings"
 	"sync"
@@ -317,7 +321,7 @@ func (r *Request) InspectCookies(header string) {
 }
 
 // InspectBody inspects a request body according to its content type, up to Config.MaxBodyBytes. Multipart
-// and binary bodies are skipped.
+// form fields and file names are inspected (file contents are not); binary bodies are skipped.
 func (r *Request) InspectBody(contentType string, body []byte) {
 	if r == nil || len(body) == 0 || r.st.maxBody < 0 {
 		return
@@ -335,6 +339,8 @@ func (r *Request) InspectBody(contentType string, body []byte) {
 		r.inspectJSON(body)
 	case hasPrefixFold(ct, "application/x-www-form-urlencoded"):
 		r.inspectPairs(LocationForm, b2s(body))
+	case hasPrefixFold(ct, "multipart/form-data"):
+		r.inspectMultipart(contentType, body)
 	case hasPrefixFold(ct, "text/"), hasSuffixFold(ct, "/xml"), hasSuffixFold(ct, "+xml"), hasPrefixFold(ct, "application/graphql"):
 		s := b2s(body)
 		if isPlain(s) {
@@ -342,6 +348,43 @@ func (r *Request) InspectBody(contentType string, body []byte) {
 		}
 		idx := r.keep(LocationBody, "body", s, false, false)
 		r.field(LocationBody, "body", r.inputValue(idx), kindInput)
+	}
+}
+
+// inspectMultipart inspects the field values and file names of a (possibly truncated) multipart body. A part
+// cut by the size limit ends the inspection.
+func (r *Request) inspectMultipart(contentType string, body []byte) {
+	_, params, err := mime.ParseMediaType(contentType)
+	if err != nil || params["boundary"] == "" {
+		return
+	}
+	mr := multipart.NewReader(bytes.NewReader(body), params["boundary"])
+	for {
+		p, err := mr.NextRawPart()
+		if err != nil {
+			return
+		}
+		// Part.FileName applies filepath.Base, which would hide traversal in the name: read the raw parameter.
+		_, dp, err := mime.ParseMediaType(p.Header.Get("Content-Disposition"))
+		if err != nil {
+			continue
+		}
+		name := dp["name"]
+		if fn, ok := dp["filename"]; ok {
+			if fn != "" && !isPlain(fn) {
+				idx := r.keep(LocationForm, name+".filename", fn, false, false)
+				r.field(LocationForm, r.inputName(idx), r.inputValue(idx), kindInput)
+			}
+			continue
+		}
+		v, err := io.ReadAll(p)
+		if len(v) > 0 && !isPlain(b2s(v)) {
+			idx := r.keep(LocationForm, name, b2s(v), false, false)
+			r.field(LocationForm, r.inputName(idx), r.inputValue(idx), kindInput)
+		}
+		if err != nil {
+			return
+		}
 	}
 }
 

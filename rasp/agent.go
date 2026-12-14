@@ -114,6 +114,9 @@ func (a *Agent) applyLocked() {
 // BlockStatus is the HTTP status of blocked requests.
 func (a *Agent) BlockStatus() int { return a.st.Load().blockStatus }
 
+// MaxBodyBytes is the body inspection limit (negative: bodies are not inspected).
+func (a *Agent) MaxBodyBytes() int { return a.st.Load().maxBody }
+
 // ClientIPHeader is the configured client address header, if any.
 func (a *Agent) ClientIPHeader() string { return a.st.Load().clientIPHeader }
 

@@ -61,7 +61,7 @@ func InspectsBody(contentType string) bool {
 	ct, _, _ := strings.Cut(contentType, ";")
 	ct = strings.TrimSpace(ct)
 	return ct == "" || hasPrefixFold(ct, "application/json") || hasSuffixFold(ct, "+json") ||
-		hasPrefixFold(ct, "application/x-www-form-urlencoded") || hasPrefixFold(ct, "text/") ||
+		hasPrefixFold(ct, "application/x-www-form-urlencoded") || hasPrefixFold(ct, "multipart/form-data") || hasPrefixFold(ct, "text/") ||
 		hasSuffixFold(ct, "/xml") || hasSuffixFold(ct, "+xml") || hasPrefixFold(ct, "application/graphql")
 }
 
