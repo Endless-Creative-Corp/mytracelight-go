@@ -336,6 +336,9 @@ func (l *limiter) allow(key string, now time.Time) (bool, int) {
 					delete(l.seen, k)
 				}
 			}
+			if len(l.seen) >= 16384 {
+				clear(l.seen)
+			}
 		}
 		e = &dedupe{}
 		l.seen[key] = e
