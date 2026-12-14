@@ -216,3 +216,23 @@ func TestRASPRouteParams(t *testing.T) {
 		t.Errorf("late route: %+v", got)
 	}
 }
+
+func TestRASPSinkAfterHandlerReturns(t *testing.T) {
+	agent := rasp.New(rasp.Config{Mode: rasp.ModeBlock, Categories: map[rasp.Category]rasp.Mode{rasp.CategorySQLi: rasp.ModeMonitor}})
+	app := fiber.New()
+	app.Use(mytracelightfiber.RASP(agent))
+	ctxs := make(chan context.Context, 8)
+	app.Get("/*", func(c *fiber.Ctx) error {
+		ctxs <- c.UserContext()
+		return nil
+	})
+	do(t, app, "GET", "/first?name=x%27%20or%20%27a%27%3D%27a", "", "", nil)
+	first := <-ctxs
+	do(t, app, "GET", "/second?note=hello%20there%20friend", "", "", nil)
+	<-ctxs
+	agent.Update(rasp.Config{Mode: rasp.ModeBlock})
+	d, ok := rasp.IsBlocked(rasp.CheckSQL(first, "SELECT * FROM t WHERE name = 'x' or 'a'='a'"))
+	if !ok || d.Param != "name" || d.Route != "/first" || d.Method != "GET" {
+		t.Fatalf("sink after the handler returned: %+v", d)
+	}
+}

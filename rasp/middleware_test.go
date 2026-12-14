@@ -265,3 +265,33 @@ func TestMultipartBodyLimit(t *testing.T) {
 		t.Fatalf("truncated field: %d", w.Code)
 	}
 }
+
+// TestSinkAfterRelease: a goroutine started by the handler calls a sink after the request was released and
+// its pooled Request reused by another request; the sink must still see the first request's inputs.
+func TestSinkAfterRelease(t *testing.T) {
+	a := New(Config{Mode: ModeBlock, Categories: map[Category]Mode{CategorySQLi: ModeMonitor}})
+	var (
+		mu   sync.Mutex
+		ctxs []context.Context
+	)
+	h := a.Handler(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		ctxs = append(ctxs, r.Context())
+		mu.Unlock()
+	}))
+	serve(h, "GET", "/first?name=x%27%20or%20%27a%27%3D%27a", "", "", map[string]string{"User-Agent": "agent-one"})
+	for i := 0; i < 50; i++ {
+		serve(h, "GET", "/other?id=2&note=hello%20there%20friend", "", "", map[string]string{"User-Agent": "agent-two"})
+	}
+	a.Update(Config{Mode: ModeBlock})
+
+	errc := make(chan error, 1)
+	go func() { errc <- CheckSQL(ctxs[0], "SELECT * FROM t WHERE name = 'x' or 'a'='a'") }()
+	d, ok := IsBlocked(<-errc)
+	if !ok || d.Param != "name" || d.Location != LocationQuery || d.Route != "/first" || d.Method != "GET" || d.UserAgent != "agent-one" {
+		t.Fatalf("sink after release must see the request's own inputs: %+v", d)
+	}
+	if err := CheckSQL(ctxs[1], "SELECT * FROM t WHERE id = 2 AND note = 'hello there friend'"); err != nil {
+		t.Fatalf("other request: %v", err)
+	}
+}

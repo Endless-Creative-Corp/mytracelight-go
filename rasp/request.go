@@ -7,9 +7,9 @@ import (
 	"mime"
 	"mime/multipart"
 	"net/netip"
+	"slices"
 	"strings"
 	"sync"
-	"sync/atomic"
 )
 
 // input is a request value kept for sink checks: offsets into Request.arena.
@@ -28,8 +28,9 @@ type hit struct {
 
 // Request carries one HTTP request through inspection and holds its inputs (taint) for the sink checks.
 // Integrations obtain it from Agent.Begin, feed it the request parts, call Evaluate, attach it to the
-// handler's context with Context and Release it when the handler has returned. Requests are pooled: sink
-// calls made with the context after Release no longer see the request's inputs.
+// handler's context with Context and Release it when the handler has returned. Requests are pooled; Context
+// copies the inputs, so sinks called with that context after Release (e.g. from a goroutine the handler
+// started) still check them.
 type Request struct {
 	agent  *Agent
 	st     *state
@@ -45,20 +46,17 @@ type Request struct {
 	norm   normBuf
 
 	blocked *Detection
-	gen     atomic.Uint64
 }
 
 var requestPool = sync.Pool{New: func() any { return new(Request) }}
 
 type ctxKey struct{}
 
-// reqCtx is the context handed to the application. It is not pooled (goroutines such as the HTTP client's may
-// hold it after the request), and refers to the pooled Request only while its generation is current.
+// reqCtx is the context handed to the application. It is not pooled (goroutines may hold it after the
+// request) and owns a read-only copy of the request's inputs.
 type reqCtx struct {
 	context.Context
-	r     *Request
-	gen   uint64
-	agent *Agent
+	snap Request
 }
 
 func (c *reqCtx) Value(k any) any {
@@ -68,7 +66,7 @@ func (c *reqCtx) Value(k any) any {
 	return c.Context.Value(k)
 }
 
-// requestFrom returns the agent and the live request attached to ctx.
+// requestFrom returns the agent and the request inputs attached to ctx.
 func requestFrom(ctx context.Context) (*Agent, *Request) {
 	if ctx == nil {
 		return nil, nil
@@ -77,10 +75,7 @@ func requestFrom(ctx context.Context) (*Agent, *Request) {
 	if c == nil {
 		return nil, nil
 	}
-	if c.r != nil && c.r.gen.Load() == c.gen {
-		return c.agent, c.r
-	}
-	return c.agent, nil
+	return c.snap.agent, &c.snap
 }
 
 // Begin starts the inspection of a request. It returns nil when every category is off or an allowlist entry
@@ -100,7 +95,6 @@ func (r *Request) Release() {
 	if r == nil {
 		return
 	}
-	r.gen.Add(1)
 	if cap(r.arena) > 1<<20 {
 		r.arena = nil
 	}
@@ -113,12 +107,34 @@ func (r *Request) Release() {
 	requestPool.Put(r)
 }
 
-// Context returns parent with the request attached, for the sink checks.
+// Context returns parent with a copy of the request's inputs (inspected so far) attached, for the sink
+// checks. The copy stays valid after Release.
 func (r *Request) Context(parent context.Context) context.Context {
 	if r == nil {
 		return parent
 	}
-	return &reqCtx{Context: parent, r: r, gen: r.gen.Load(), agent: r.agent}
+	c := &reqCtx{Context: parent}
+	s := &c.snap
+	s.agent, s.st, s.ip = r.agent, r.st, r.ip
+	// method and route may point into the server's reusable buffers (fasthttp): copy them with the arena.
+	n := len(r.arena)
+	buf := make([]byte, 0, n+len(r.method)+len(r.route))
+	buf = append(buf, r.arena...)
+	buf = append(buf, r.method...)
+	buf = append(buf, r.route...)
+	s.arena = buf
+	s.method = b2s(buf[n : n+len(r.method)])
+	s.route = b2s(buf[n+len(r.method):])
+	s.inputs = slices.Clone(r.inputs)
+	if r.ua != "" {
+		for i := range s.inputs {
+			if s.inputs[i].loc == LocationHeader && s.inputName(i) == "user-agent" {
+				s.ua = s.inputValue(i)
+				break
+			}
+		}
+	}
+	return c
 }
 
 // Blocked returns the detection that blocked the request, if any.
