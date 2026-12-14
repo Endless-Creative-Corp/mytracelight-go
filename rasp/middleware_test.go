@@ -295,3 +295,35 @@ func TestSinkAfterRelease(t *testing.T) {
 		t.Fatalf("other request: %v", err)
 	}
 }
+
+func TestReportedTagOnTransaction(t *testing.T) {
+	hub, _ := testHub(t)
+	var sinks int
+	// Request-level SQLi rules off, so the SQL case is only caught by the sink.
+	a := New(Config{Hub: hub, DisabledRules: []string{"sqli.union_select", "sqli.tautology", "sqli.stacked_query", "sqli.time_based", "sqli.schema_probe", "sqli.comment_terminator"},
+		OnDetection: func(_ context.Context, d Detection) {
+			if d.Sink != "" {
+				sinks++
+			}
+		}})
+	h := a.Handler(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		_ = CheckSQL(r.Context(), "SELECT * FROM t WHERE id = "+r.URL.Query().Get("id"))
+	}))
+	run := func(target string) map[string]string {
+		ctx := mytracelight.SetHubOnContext(context.Background(), hub)
+		tx := mytracelight.StartTransaction(ctx, "GET /t")
+		req := httptest.NewRequest("GET", target, nil).WithContext(tx.Context())
+		h.ServeHTTP(httptest.NewRecorder(), req)
+		tx.Finish()
+		return tx.Tags
+	}
+	if tags := run("/t?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E"); tags[ReportedTag] != "1" {
+		t.Errorf("request detection must mark the transaction: %v", tags)
+	}
+	if tags := run("/t?id=1%20OR%201%3D1"); tags[ReportedTag] != "1" || sinks != 1 {
+		t.Errorf("sink detection must mark the transaction: %v (sink detections %d)", tags, sinks)
+	}
+	if tags := run("/t?id=42&q=blue%20shirt"); tags[ReportedTag] != "" {
+		t.Errorf("benign request must not be marked: %v", tags)
+	}
+}

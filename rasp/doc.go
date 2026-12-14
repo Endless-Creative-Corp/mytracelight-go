@@ -22,7 +22,8 @@
 // parameters, categories or rules. Detections are reported through the MyTraceLight hub as events tagged
 // mytracelight.rasp=1 with a "rasp" context (rule, category, severity, blocked, location, param, redacted
 // sample, route, client ip, user agent, trace/span id); the server's AppSec module stores them as security
-// events. Reporting is rate limited (Config.ReportsPerMinute, DedupeWindow); detection and blocking are not.
+// events. The request's transaction also gets the tag mytracelight.rasp.reported=1 (ReportedTag) so the
+// server's WAF scanner can skip requests RASP already reported. Reporting is rate limited (Config.ReportsPerMinute, DedupeWindow); detection and blocking are not.
 // With Config.Remote the agent polls the project's RASP settings from the server every 60s and falls back to
 // the local configuration when the server is unreachable.
 //

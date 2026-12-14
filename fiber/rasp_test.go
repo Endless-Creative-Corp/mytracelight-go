@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 
@@ -234,5 +235,48 @@ func TestRASPSinkAfterHandlerReturns(t *testing.T) {
 	d, ok := rasp.IsBlocked(rasp.CheckSQL(first, "SELECT * FROM t WHERE name = 'x' or 'a'='a'"))
 	if !ok || d.Param != "name" || d.Route != "/first" || d.Method != "GET" {
 		t.Fatalf("sink after the handler returned: %+v", d)
+	}
+}
+
+func TestRASPReportedTagOnTransaction(t *testing.T) {
+	var mu sync.Mutex
+	txs := map[string]map[string]string{}
+	if err := mytracelight.Init(mytracelight.ClientOptions{
+		Dsn:              "http://public@example.com/1",
+		EnableTracing:    true,
+		TracesSampleRate: 1,
+		Transport:        &mytracelight.MockTransport{},
+		BeforeSendTransaction: func(e *mytracelight.Event, _ *mytracelight.EventHint) *mytracelight.Event {
+			mu.Lock()
+			txs[e.Request.URL] = e.Tags
+			mu.Unlock()
+			return e
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	app := fiber.New()
+	app.Use(mytracelightfiber.New(mytracelightfiber.Options{}))
+	app.Use(mytracelightfiber.RASP(rasp.New(rasp.Config{})))
+	app.Get("/*", func(c *fiber.Ctx) error { return c.SendString("ok") })
+	do(t, app, "GET", "/attack?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E", "", "", nil)
+	do(t, app, "GET", "/benign?q=blue%20shirt", "", "", nil)
+	mytracelight.Flush(time.Second)
+	mu.Lock()
+	defer mu.Unlock()
+	var attack, benign map[string]string
+	seen := 0
+	for u, tags := range txs {
+		switch {
+		case strings.Contains(u, "/attack"):
+			attack = tags
+			seen++
+		case strings.Contains(u, "/benign"):
+			benign = tags
+			seen++
+		}
+	}
+	if seen != 2 || attack[rasp.ReportedTag] != "1" || benign[rasp.ReportedTag] != "" {
+		t.Fatalf("transaction marker: attack=%v benign=%v (all %v)", attack, benign, txs)
 	}
 }

@@ -174,6 +174,10 @@ func clone(s string) string {
 	return string([]byte(s))
 }
 
+// ReportedTag is set to "1" on the transaction of a request in which RASP made a detection, so the server's
+// WAF scanner, which inspects transactions, can skip requests RASP already reported.
+const ReportedTag = "mytracelight.rasp.reported"
+
 // handle applies the mode, then reports the detection.
 func (a *Agent) handle(ctx context.Context, d *Detection) {
 	st := a.st.Load()
@@ -181,6 +185,12 @@ func (a *Agent) handle(ctx context.Context, d *Detection) {
 	d.Mode = st.mode(idx)
 	d.Blocked = d.Mode == ModeBlock
 	d.EventID = newID()
+	// Marked even when the event itself is rate limited: an earlier event already covers the attack.
+	if ctx != nil {
+		if tx := mytracelight.TransactionFromContext(ctx); tx != nil {
+			tx.SetTag(ReportedTag, "1")
+		}
+	}
 	if a.onDet != nil {
 		a.onDet(ctx, *d)
 	}
