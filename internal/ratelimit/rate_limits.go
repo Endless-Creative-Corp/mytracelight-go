@@ -11,18 +11,17 @@ import (
 var errInvalidXSRLRetryAfter = errors.New("invalid retry-after value")
 
 // parseXMyTraceLightRateLimits returns a RateLimits map by parsing an input string in
-// the format of the X-Sentry-Rate-Limits header.
+// the format of the X-MyTraceLight-Rate-Limits header.
 //
 // Example
 //
-//	X-Sentry-Rate-Limits: 60:transaction, 2700:default;error;security
+//	X-MyTraceLight-Rate-Limits: 60:transaction, 2700:default;error;security
 //
 // This will rate limit transactions for the next 60 seconds and errors for the
 // next 2700 seconds.
 //
 // Limits for unknown categories are ignored.
 func parseXMyTraceLightRateLimits(s string, now time.Time) Map {
-	// https://github.com/getsentry/relay/blob/0424a2e017d193a93918053c90cdae9472d164bf/relay-server/src/utils/rate_limits.rs#L44-L82
 	m := make(Map, len(knownCategories))
 	for _, limit := range strings.Split(s, ",") {
 		limit = strings.TrimSpace(limit)
@@ -63,7 +62,6 @@ func parseXMyTraceLightRateLimits(s string, now time.Time) Map {
 // Negative values are treated as zero. Fractional values are rounded to the
 // next integer.
 func parseXSRLRetryAfter(s string, now time.Time) (Deadline, error) {
-	// https://github.com/getsentry/relay/blob/0424a2e017d193a93918053c90cdae9472d164bf/relay-quotas/src/rate_limit.rs#L88-L96
 	f, err := strconv.ParseFloat(s, 64)
 	if err != nil {
 		return Deadline{}, errInvalidXSRLRetryAfter

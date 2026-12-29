@@ -213,7 +213,7 @@ func TestMyTraceLightHandlerAttrToMyTraceLightAttr(t *testing.T) {
 			value, found := gotEvents[0].Logs[0].Attributes[tt.expectedKey]
 			assert.True(t, found)
 			assert.Equal(t, tt.expectedValue, value.AsInterface())
-			assert.Equal(t, "auto.log.slog", gotEvents[0].Logs[0].Attributes["sentry.origin"].AsInterface())
+			assert.Equal(t, "auto.log.slog", gotEvents[0].Logs[0].Attributes["mytracelight.origin"].AsInterface())
 		})
 	}
 }

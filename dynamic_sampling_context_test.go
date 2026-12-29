@@ -32,7 +32,7 @@ func TestDynamicSamplingContextFromHeader(t *testing.T) {
 		},
 		// MyTraceLight-only baggage
 		{
-			input: []byte("sentry-trace_id=d49d9bf66f13450b81f65bc51cf49c03,sentry-public_key=public,sentry-sample_rate=1"),
+			input: []byte("mytracelight-trace_id=d49d9bf66f13450b81f65bc51cf49c03,mytracelight-public_key=public,mytracelight-sample_rate=1"),
 			want: DynamicSamplingContext{
 				Frozen: true,
 				Entries: map[string]string{
@@ -44,7 +44,7 @@ func TestDynamicSamplingContextFromHeader(t *testing.T) {
 		},
 		// Mixed baggage
 		{
-			input: []byte("sentry-trace_id=d49d9bf66f13450b81f65bc51cf49c03,sentry-public_key=public,sentry-sample_rate=1,foo=bar;foo;bar;bar=baz"),
+			input: []byte("mytracelight-trace_id=d49d9bf66f13450b81f65bc51cf49c03,mytracelight-public_key=public,mytracelight-sample_rate=1,foo=bar;foo;bar;bar=baz"),
 			want: DynamicSamplingContext{
 				Frozen: true,
 				Entries: map[string]string{
@@ -176,7 +176,7 @@ func TestString(t *testing.T) {
 			"sample_rate": "1",
 		},
 	}
-	testutils.AssertBaggageStringsEqual(t, dsc.String(), "sentry-trace_id=d49d9bf66f13450b81f65bc51cf49c03,sentry-public_key=public,sentry-sample_rate=1")
+	testutils.AssertBaggageStringsEqual(t, dsc.String(), "mytracelight-trace_id=d49d9bf66f13450b81f65bc51cf49c03,mytracelight-public_key=public,mytracelight-sample_rate=1")
 }
 
 func TestDynamicSamplingContextFromScope(t *testing.T) {

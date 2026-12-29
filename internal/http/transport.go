@@ -82,16 +82,16 @@ func getMyTraceLightRequestFromEnvelope(ctx context.Context, dsn *protocol.Dsn, 
 			}
 
 			r.Header.Set("User-Agent", fmt.Sprintf("%s/%s", sdkName, sdkVersion))
-			r.Header.Set("Content-Type", "application/x-sentry-envelope")
+			r.Header.Set("Content-Type", "application/x-mytracelight-envelope")
 
-			auth := fmt.Sprintf("Sentry sentry_version=%d, "+
-				"sentry_client=%s/%s, sentry_key=%s", apiVersion, sdkName, sdkVersion, dsn.GetPublicKey())
+			auth := fmt.Sprintf("MyTraceLight mytracelight_version=%d, "+
+				"mytracelight_client=%s/%s, mytracelight_key=%s", apiVersion, sdkName, sdkVersion, dsn.GetPublicKey())
 
 			if dsn.GetSecretKey() != "" {
-				auth = fmt.Sprintf("%s, sentry_secret=%s", auth, dsn.GetSecretKey())
+				auth = fmt.Sprintf("%s, mytracelight_secret=%s", auth, dsn.GetSecretKey())
 			}
 
-			r.Header.Set("X-Sentry-Auth", auth)
+			r.Header.Set("X-MyTraceLight-Auth", auth)
 		}
 	}()
 

@@ -206,7 +206,7 @@ func TestExtractStacktrace(t *testing.T) {
 		// FIXME: The tests below are commented out to avoid introducing a
 		// dependency on golang.org/x/xerrors. We should enable them when we
 		// move tests with external dependencies to a separate module.
-		// See https://github.com/Endless-Creative-Corp/mytracelight-go/issues/238.
+		// The line numbers in this file are part of the expected frames.
 		//
 		// https://golang.org/x/xerrors
 		// "xerrors.errorString": {

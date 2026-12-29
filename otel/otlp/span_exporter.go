@@ -127,13 +127,13 @@ func (e *mytracelightOTLPExporter) Shutdown(ctx context.Context) error {
 	return e.inner.Shutdown(ctx)
 }
 
-// mytracelightAuthHeaders builds the X-Sentry-Auth header map for OTLP requests.
+// mytracelightAuthHeaders builds the X-MyTraceLight-Auth header map for OTLP requests.
 func mytracelightAuthHeaders(dsn *mytracelight.Dsn) map[string]string {
 	auth := fmt.Sprintf(
-		"Sentry sentry_version=%s, sentry_client=mytracelight.go/%s, sentry_key=%s",
+		"MyTraceLight mytracelight_version=%s, mytracelight_client=mytracelight.go/%s, mytracelight_key=%s",
 		apiVersion, mytracelight.SDKVersion, dsn.GetPublicKey(),
 	)
 	return map[string]string{
-		"X-Sentry-Auth": auth,
+		"X-MyTraceLight-Auth": auth,
 	}
 }

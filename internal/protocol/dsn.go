@@ -234,16 +234,16 @@ func (dsn Dsn) GetAPIURL() *url.URL {
 // the /store endpoint. If you're using the transport provided by the SDK, all necessary headers to authenticate
 // against the /envelope endpoint are added automatically.
 func (dsn Dsn) RequestHeaders(sdkVersion string) map[string]string {
-	auth := fmt.Sprintf("Sentry sentry_version=%s, sentry_timestamp=%d, "+
-		"sentry_client=mytracelight.go/%s, sentry_key=%s", apiVersion, time.Now().Unix(), sdkVersion, dsn.publicKey)
+	auth := fmt.Sprintf("MyTraceLight mytracelight_version=%s, mytracelight_timestamp=%d, "+
+		"mytracelight_client=mytracelight.go/%s, mytracelight_key=%s", apiVersion, time.Now().Unix(), sdkVersion, dsn.publicKey)
 
 	if dsn.secretKey != "" {
-		auth = fmt.Sprintf("%s, sentry_secret=%s", auth, dsn.secretKey)
+		auth = fmt.Sprintf("%s, mytracelight_secret=%s", auth, dsn.secretKey)
 	}
 
 	return map[string]string{
-		"Content-Type":  "application/json",
-		"X-Sentry-Auth": auth,
+		"Content-Type":        "application/json",
+		"X-MyTraceLight-Auth": auth,
 	}
 }
 

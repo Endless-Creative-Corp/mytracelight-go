@@ -35,11 +35,11 @@ func setupMetricsTest() (context.Context, *MockTransport) {
 
 func Test_mytracelightMeter_Methods(t *testing.T) {
 	attrs := map[string]attribute.Value{
-		"sentry.release":        attribute.StringValue("v1.2.3"),
-		"sentry.environment":    attribute.StringValue("testing"),
-		"sentry.server.address": attribute.StringValue("test-server"),
-		"sentry.sdk.name":       attribute.StringValue("mytracelight.go"),
-		"sentry.sdk.version":    attribute.StringValue("0.10.0"),
+		"mytracelight.release":        attribute.StringValue("v1.2.3"),
+		"mytracelight.environment":    attribute.StringValue("testing"),
+		"mytracelight.server.address": attribute.StringValue("test-server"),
+		"mytracelight.sdk.name":       attribute.StringValue("mytracelight.go"),
+		"mytracelight.sdk.version":    attribute.StringValue("0.10.0"),
 	}
 
 	tests := []struct {
@@ -642,8 +642,8 @@ func Test_mytracelightMeter_AttributePrecedence(t *testing.T) {
 		t.Errorf("expected user.id=user123, got %v", val.AsString())
 	}
 
-	if _, ok := attrs["sentry.sdk.name"]; !ok {
-		t.Error("missing sentry.sdk.name default attribute")
+	if _, ok := attrs["mytracelight.sdk.name"]; !ok {
+		t.Error("missing mytracelight.sdk.name default attribute")
 	}
 }
 

@@ -32,22 +32,22 @@ func TestFromResponse(t *testing.T) {
 			Map{},
 		},
 		{
-			"200 Retry-After + X-Sentry-Rate-Limits",
+			"200 Retry-After + X-MyTraceLight-Rate-Limits",
 			&http.Response{
 				StatusCode: http.StatusOK,
 				Header: http.Header{
-					"Retry-After":          []string{"100"}, // ignored
-					"X-Sentry-Rate-Limits": []string{"50:transaction"},
+					"Retry-After":                []string{"100"}, // ignored
+					"X-Mytracelight-Rate-Limits": []string{"50:transaction"},
 				},
 			},
 			Map{CategoryTransaction: Deadline(now.Add(50 * time.Second))},
 		},
 		{
-			"200 X-Sentry-Rate-Limits",
+			"200 X-MyTraceLight-Rate-Limits",
 			&http.Response{
 				StatusCode: http.StatusOK,
 				Header: http.Header{
-					"X-Sentry-Rate-Limits": []string{"50:transaction"},
+					"X-Mytracelight-Rate-Limits": []string{"50:transaction"},
 				},
 			},
 			Map{CategoryTransaction: Deadline(now.Add(50 * time.Second))},
@@ -70,22 +70,22 @@ func TestFromResponse(t *testing.T) {
 			Map{CategoryAll: Deadline(now.Add(100 * time.Second))},
 		},
 		{
-			"429 X-Sentry-Rate-Limits",
+			"429 X-MyTraceLight-Rate-Limits",
 			&http.Response{
 				StatusCode: http.StatusTooManyRequests,
 				Header: http.Header{
-					"X-Sentry-Rate-Limits": []string{"50:error"},
+					"X-Mytracelight-Rate-Limits": []string{"50:error"},
 				},
 			},
 			Map{CategoryError: Deadline(now.Add(50 * time.Second))},
 		},
 		{
-			"429 Retry-After + X-Sentry-Rate-Limits",
+			"429 Retry-After + X-MyTraceLight-Rate-Limits",
 			&http.Response{
 				StatusCode: http.StatusTooManyRequests,
 				Header: http.Header{
-					"Retry-After":          []string{"100"}, // ignored
-					"X-Sentry-Rate-Limits": []string{"50:error"},
+					"Retry-After":                []string{"100"}, // ignored
+					"X-Mytracelight-Rate-Limits": []string{"50:error"},
 				},
 			},
 			Map{CategoryError: Deadline(now.Add(50 * time.Second))},

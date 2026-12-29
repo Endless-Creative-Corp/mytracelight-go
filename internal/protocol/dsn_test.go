@@ -206,8 +206,8 @@ func TestRequestHeadersWithoutSecretKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	headers := dsn.RequestHeaders("mytracelight.go/1.0.0")
-	authRegexp := regexp.MustCompile("^Sentry sentry_version=7, sentry_timestamp=\\d+, " +
-		"sentry_client=mytracelight.go/.+, sentry_key=public$")
+	authRegexp := regexp.MustCompile("^MyTraceLight mytracelight_version=7, mytracelight_timestamp=\\d+, " +
+		"mytracelight_client=mytracelight.go/.+, mytracelight_key=public$")
 
 	if len(headers) != 2 {
 		t.Error("expected request to have 2 headers")
@@ -215,7 +215,7 @@ func TestRequestHeadersWithoutSecretKey(t *testing.T) {
 	if headers["Content-Type"] != "application/json" {
 		t.Errorf("Expected Content-Type to be application/json, got %s", headers["Content-Type"])
 	}
-	if authRegexp.FindStringIndex(headers["X-Sentry-Auth"]) == nil {
+	if authRegexp.FindStringIndex(headers["X-MyTraceLight-Auth"]) == nil {
 		t.Error("expected auth header to fulfill provided pattern")
 	}
 }
@@ -227,8 +227,8 @@ func TestRequestHeadersWithSecretKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	headers := dsn.RequestHeaders("mytracelight.go/1.0.0")
-	authRegexp := regexp.MustCompile("^Sentry sentry_version=7, sentry_timestamp=\\d+, " +
-		"sentry_client=mytracelight.go/.+, sentry_key=public, sentry_secret=secret$")
+	authRegexp := regexp.MustCompile("^MyTraceLight mytracelight_version=7, mytracelight_timestamp=\\d+, " +
+		"mytracelight_client=mytracelight.go/.+, mytracelight_key=public, mytracelight_secret=secret$")
 
 	if len(headers) != 2 {
 		t.Error("expected request to have 2 headers")
@@ -236,7 +236,7 @@ func TestRequestHeadersWithSecretKey(t *testing.T) {
 	if headers["Content-Type"] != "application/json" {
 		t.Errorf("Expected Content-Type to be application/json, got %s", headers["Content-Type"])
 	}
-	if authRegexp.FindStringIndex(headers["X-Sentry-Auth"]) == nil {
+	if authRegexp.FindStringIndex(headers["X-MyTraceLight-Auth"]) == nil {
 		t.Error("expected auth header to fulfill provided pattern")
 	}
 }

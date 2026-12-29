@@ -51,7 +51,7 @@ func FromResponse(r *http.Response) Map {
 }
 
 func fromResponse(r *http.Response, now time.Time) Map {
-	s := r.Header.Get("X-Sentry-Rate-Limits")
+	s := r.Header.Get("X-MyTraceLight-Rate-Limits")
 	if s != "" {
 		return parseXMyTraceLightRateLimits(s, now)
 	}

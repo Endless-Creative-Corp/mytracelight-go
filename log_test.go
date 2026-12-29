@@ -53,18 +53,18 @@ func setupMockTransport() (context.Context, *MockTransport) {
 
 func Test_mytracelightLogger_MethodsWithFormat(t *testing.T) {
 	attrs := map[string]attribute.Value{
-		"sentry.release":              attribute.StringValue("v1.2.3"),
-		"sentry.environment":          attribute.StringValue("testing"),
-		"sentry.server.address":       attribute.StringValue("test-server"),
-		"sentry.sdk.name":             attribute.StringValue("mytracelight.go"),
-		"sentry.sdk.version":          attribute.StringValue("0.10.0"),
-		"sentry.message.template":     attribute.StringValue("param matching: %v and %v"),
-		"sentry.message.parameters.0": attribute.StringValue("param1"),
-		"sentry.message.parameters.1": attribute.StringValue("param2"),
-		"key.int":                     attribute.Int64Value(42),
-		"key.float":                   attribute.Float64Value(42.2),
-		"key.bool":                    attribute.BoolValue(true),
-		"key.string":                  attribute.StringValue("str"),
+		"mytracelight.release":              attribute.StringValue("v1.2.3"),
+		"mytracelight.environment":          attribute.StringValue("testing"),
+		"mytracelight.server.address":       attribute.StringValue("test-server"),
+		"mytracelight.sdk.name":             attribute.StringValue("mytracelight.go"),
+		"mytracelight.sdk.version":          attribute.StringValue("0.10.0"),
+		"mytracelight.message.template":     attribute.StringValue("param matching: %v and %v"),
+		"mytracelight.message.parameters.0": attribute.StringValue("param1"),
+		"mytracelight.message.parameters.1": attribute.StringValue("param2"),
+		"key.int":                           attribute.Int64Value(42),
+		"key.float":                         attribute.Float64Value(42.2),
+		"key.bool":                          attribute.BoolValue(true),
+		"key.string":                        attribute.StringValue("str"),
 	}
 
 	tests := []struct {
@@ -214,11 +214,11 @@ func Test_mytracelightLogger_MethodsWithFormat(t *testing.T) {
 
 func Test_mytracelightLogger_MethodsWithoutFormat(t *testing.T) {
 	attrs := map[string]attribute.Value{
-		"sentry.release":        attribute.StringValue("v1.2.3"),
-		"sentry.environment":    attribute.StringValue("testing"),
-		"sentry.server.address": attribute.StringValue("test-server"),
-		"sentry.sdk.name":       attribute.StringValue("mytracelight.go"),
-		"sentry.sdk.version":    attribute.StringValue("0.10.0"),
+		"mytracelight.release":        attribute.StringValue("v1.2.3"),
+		"mytracelight.environment":    attribute.StringValue("testing"),
+		"mytracelight.server.address": attribute.StringValue("test-server"),
+		"mytracelight.sdk.name":       attribute.StringValue("mytracelight.go"),
+		"mytracelight.sdk.version":    attribute.StringValue("0.10.0"),
 	}
 
 	tests := []struct {
@@ -388,11 +388,11 @@ func Test_mytracelightLogger_Panic(t *testing.T) {
 func Test_mytracelightLogger_Write(t *testing.T) {
 	msg := []byte("message from writer\n")
 	attrs := map[string]attribute.Value{
-		"sentry.release":        attribute.StringValue("v1.2.3"),
-		"sentry.environment":    attribute.StringValue("testing"),
-		"sentry.server.address": attribute.StringValue("test-server"),
-		"sentry.sdk.name":       attribute.StringValue("mytracelight.go"),
-		"sentry.sdk.version":    attribute.StringValue("0.10.0"),
+		"mytracelight.release":        attribute.StringValue("v1.2.3"),
+		"mytracelight.environment":    attribute.StringValue("testing"),
+		"mytracelight.server.address": attribute.StringValue("test-server"),
+		"mytracelight.sdk.name":       attribute.StringValue("mytracelight.go"),
+		"mytracelight.sdk.version":    attribute.StringValue("0.10.0"),
 	}
 	wantLogs := []Log{
 		{
@@ -601,8 +601,8 @@ func Test_mytracelightLogger_AttributePrecedence(t *testing.T) {
 		t.Errorf("expected user.id=user456, got %v", val.AsString())
 	}
 
-	if _, ok := attrs["sentry.sdk.name"]; !ok {
-		t.Error("missing sentry.sdk.name default attribute")
+	if _, ok := attrs["mytracelight.sdk.name"]; !ok {
+		t.Error("missing mytracelight.sdk.name default attribute")
 	}
 }
 

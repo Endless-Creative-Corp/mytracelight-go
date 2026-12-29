@@ -94,7 +94,7 @@ func (h *handler) handle(ctx *fiber.Ctx) error {
 	defer func() {
 		// Fiber v2 does not expose whether ctx.Route() originates from a middleware. We keep the
 		// URL-based name (opposite to v3) because middlewares that short-circuits the handler chain can
-		// otherwise replace the ctx.Route(). See https://github.com/Endless-Creative-Corp/mytracelight-go/issues/1361.
+		// otherwise replace the ctx.Route().
 		status := ctx.Response().StatusCode()
 		transaction.Status = mytracelight.HTTPtoSpanStatus(status)
 		transaction.SetData("http.response.status_code", status)

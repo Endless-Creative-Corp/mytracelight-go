@@ -28,9 +28,8 @@ const (
 	// ReasonSendError indicates HTTP returned an error status (4xx, 5xx).
 	//
 	// The party that drops an envelope is responsible for counting the event (we skip outcomes that the server records
-	// `http.StatusTooManyRequests` 429). However, relay does not always record an outcome for oversized envelopes, so
+	// `http.StatusTooManyRequests` 429). However, the server does not always record an outcome for oversized envelopes, so
 	// we accept the trade-off of double counting `http.StatusRequestEntityTooLarge` (413) codes, to record all events.
-	// For more details https://docs.mytracelight.my.id/develop/sdk/expected-features/#dealing-with-network-failures
 	ReasonSendError DiscardReason = "send_error"
 
 	// ReasonInternalError indicates an internal SDK error.

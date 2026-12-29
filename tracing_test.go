@@ -487,7 +487,7 @@ func TestContinueSpanFromRequest(t *testing.T) {
 		t.Run(sampled.String(), func(t *testing.T) {
 			var s Span
 			s.ctx = context.Background()
-			hkey := http.CanonicalHeaderKey("sentry-trace")
+			hkey := http.CanonicalHeaderKey("mytracelight-trace")
 			hval := (&Span{
 				TraceID: traceID,
 				SpanID:  spanID,
@@ -517,7 +517,7 @@ func TestContinueTransactionFromHeaders(t *testing.T) {
 		wantSpan *Span
 	}{
 		{
-			name:       "No sentry-trace or baggage => nothing to do, unfrozen DSC",
+			name:       "No mytracelight-trace or baggage => nothing to do, unfrozen DSC",
 			traceStr:   "",
 			baggageStr: "",
 			wantSpan: &Span{
@@ -541,7 +541,7 @@ func TestContinueTransactionFromHeaders(t *testing.T) {
 			},
 		},
 		{
-			name:       "sentry-trace and no baggage => we should create a new DSC and freeze it",
+			name:       "mytracelight-trace and no baggage => we should create a new DSC and freeze it",
 			traceStr:   "bc6d53f15eb88f4320054569b8c553d4-b72fa28504b07285-1",
 			baggageStr: "",
 			wantSpan: &Span{
@@ -554,9 +554,9 @@ func TestContinueTransactionFromHeaders(t *testing.T) {
 			},
 		},
 		{
-			name:       "sentry-trace and baggage with MyTraceLight values => we freeze immediately.",
+			name:       "mytracelight-trace and baggage with MyTraceLight values => we freeze immediately.",
 			traceStr:   "bc6d53f15eb88f4320054569b8c553d4-b72fa28504b07285-1",
-			baggageStr: "sentry-trace_id=d49d9bf66f13450b81f65bc51cf49c03,sentry-public_key=public,sentry-sample_rate=1",
+			baggageStr: "mytracelight-trace_id=d49d9bf66f13450b81f65bc51cf49c03,mytracelight-public_key=public,mytracelight-sample_rate=1",
 			wantSpan: &Span{
 				TraceID:      TraceIDFromHex("bc6d53f15eb88f4320054569b8c553d4"),
 				ParentSpanID: SpanIDFromHex("b72fa28504b07285"),
@@ -572,8 +572,8 @@ func TestContinueTransactionFromHeaders(t *testing.T) {
 			},
 		},
 		{
-			name:       "no sentry-trace and baggage with MyTraceLight values => unfrozen DSC",
-			baggageStr: "sentry-trace_id=d49d9bf66f13450b81f65bc51cf49c03,sentry-public_key=public,sentry-sample_rate=1",
+			name:       "no mytracelight-trace and baggage with MyTraceLight values => unfrozen DSC",
+			baggageStr: "mytracelight-trace_id=d49d9bf66f13450b81f65bc51cf49c03,mytracelight-public_key=public,mytracelight-sample_rate=1",
 			wantSpan: &Span{
 				Sampled: 0,
 				dynamicSamplingContext: DynamicSamplingContext{
@@ -754,7 +754,7 @@ func TestSampleRatePropagation(t *testing.T) {
 				EnableTracing: false,
 			},
 			traceHeader:            "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963-1",
-			baggageHeader:          "sentry-trace_id=423d7a0fb16128c8503f067d8447caba,sentry-sampled=true,sentry-sample_rate=1",
+			baggageHeader:          "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba,mytracelight-sampled=true,mytracelight-sample_rate=1",
 			expectedRate:           0.0,
 			expectedBaggageEntries: nil,
 		},
@@ -764,12 +764,12 @@ func TestSampleRatePropagation(t *testing.T) {
 				EnableTracing: true,
 			},
 			traceHeader:   "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963-1",
-			baggageHeader: "sentry-trace_id=423d7a0fb16128c8503f067d8447caba,sentry-sampled=true,sentry-sample_rate=1",
+			baggageHeader: "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba,mytracelight-sampled=true,mytracelight-sample_rate=1",
 			expectedRate:  1.0,
 			expectedBaggageEntries: []string{
-				"sentry-sampled=true",
-				"sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
-				"sentry-sample_rate=1",
+				"mytracelight-sampled=true",
+				"mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
+				"mytracelight-sample_rate=1",
 			},
 		},
 		{
@@ -778,12 +778,12 @@ func TestSampleRatePropagation(t *testing.T) {
 				EnableTracing: true,
 			},
 			traceHeader:   "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963-0",
-			baggageHeader: "sentry-trace_id=423d7a0fb16128c8503f067d8447caba,sentry-sampled=false,sentry-sample_rate=0.0",
+			baggageHeader: "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba,mytracelight-sampled=false,mytracelight-sample_rate=0.0",
 			expectedRate:  0.0,
 			expectedBaggageEntries: []string{
-				"sentry-sampled=false",
-				"sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
-				"sentry-sample_rate=0",
+				"mytracelight-sampled=false",
+				"mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
+				"mytracelight-sample_rate=0",
 			},
 		},
 		{
@@ -792,11 +792,11 @@ func TestSampleRatePropagation(t *testing.T) {
 				EnableTracing: true,
 			},
 			traceHeader:   "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963",
-			baggageHeader: "sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
+			baggageHeader: "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
 			expectedRate:  0.0,
 			expectedBaggageEntries: []string{
-				"sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
-				"sentry-sample_rate=0",
+				"mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
+				"mytracelight-sample_rate=0",
 			},
 		},
 		{
@@ -808,12 +808,12 @@ func TestSampleRatePropagation(t *testing.T) {
 				},
 			},
 			traceHeader:   "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963-1",
-			baggageHeader: "sentry-trace_id=423d7a0fb16128c8503f067d8447caba,sentry-sampled=true,sentry-sample_rate=1",
+			baggageHeader: "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba,mytracelight-sampled=true,mytracelight-sample_rate=1",
 			expectedRate:  0.8,
 			expectedBaggageEntries: []string{
-				"sentry-sampled=true",
-				"sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
-				"sentry-sample_rate=0.8",
+				"mytracelight-sampled=true",
+				"mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
+				"mytracelight-sample_rate=0.8",
 			},
 		},
 		{
@@ -825,12 +825,12 @@ func TestSampleRatePropagation(t *testing.T) {
 				},
 			},
 			traceHeader:   "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963-0",
-			baggageHeader: "sentry-trace_id=423d7a0fb16128c8503f067d8447caba,sentry-sampled=false,sentry-sample_rate=0.0",
+			baggageHeader: "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba,mytracelight-sampled=false,mytracelight-sample_rate=0.0",
 			expectedRate:  0.8,
 			expectedBaggageEntries: []string{
-				"sentry-sampled=false",
-				"sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
-				"sentry-sample_rate=0.8",
+				"mytracelight-sampled=false",
+				"mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
+				"mytracelight-sample_rate=0.8",
 			},
 		},
 		{
@@ -842,11 +842,11 @@ func TestSampleRatePropagation(t *testing.T) {
 				},
 			},
 			traceHeader:   "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963",
-			baggageHeader: "sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
+			baggageHeader: "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
 			expectedRate:  0.8,
 			expectedBaggageEntries: []string{
-				"sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
-				"sentry-sample_rate=0.8",
+				"mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
+				"mytracelight-sample_rate=0.8",
 			},
 		},
 		{
@@ -856,12 +856,12 @@ func TestSampleRatePropagation(t *testing.T) {
 				TracesSampleRate: 0.4,
 			},
 			traceHeader:   "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963-1",
-			baggageHeader: "sentry-trace_id=423d7a0fb16128c8503f067d8447caba,sentry-sampled=true,sentry-sample_rate=1",
+			baggageHeader: "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba,mytracelight-sampled=true,mytracelight-sample_rate=1",
 			expectedRate:  1.0,
 			expectedBaggageEntries: []string{
-				"sentry-sampled=true",
-				"sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
-				"sentry-sample_rate=1",
+				"mytracelight-sampled=true",
+				"mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
+				"mytracelight-sample_rate=1",
 			},
 		},
 		{
@@ -871,12 +871,12 @@ func TestSampleRatePropagation(t *testing.T) {
 				TracesSampleRate: 0.4,
 			},
 			traceHeader:   "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963-0",
-			baggageHeader: "sentry-trace_id=423d7a0fb16128c8503f067d8447caba,sentry-sampled=false,sentry-sample_rate=0.0",
+			baggageHeader: "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba,mytracelight-sampled=false,mytracelight-sample_rate=0.0",
 			expectedRate:  0.0,
 			expectedBaggageEntries: []string{
-				"sentry-sampled=false",
-				"sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
-				"sentry-sample_rate=0",
+				"mytracelight-sampled=false",
+				"mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
+				"mytracelight-sample_rate=0",
 			},
 		},
 		{
@@ -886,11 +886,11 @@ func TestSampleRatePropagation(t *testing.T) {
 				TracesSampleRate: 0.4,
 			},
 			traceHeader:   "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963",
-			baggageHeader: "sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
+			baggageHeader: "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
 			expectedRate:  0.4,
 			expectedBaggageEntries: []string{
-				"sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
-				"sentry-sample_rate=0.4",
+				"mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
+				"mytracelight-sample_rate=0.4",
 			},
 		},
 	}
@@ -941,21 +941,21 @@ func TestTracesSamplerReceivesRemoteParent(t *testing.T) {
 		{
 			name:                 "remote parent sampled=true with rate",
 			traceHeader:          "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963-1",
-			baggageHeader:        "sentry-trace_id=423d7a0fb16128c8503f067d8447caba,sentry-sampled=true,sentry-sample_rate=0.8",
+			baggageHeader:        "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba,mytracelight-sampled=true,mytracelight-sample_rate=0.8",
 			wantParentSampled:    SampledTrue,
 			wantParentSampleRate: ptrFloat(0.8),
 		},
 		{
 			name:                 "remote parent sampled=false with rate",
 			traceHeader:          "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963-0",
-			baggageHeader:        "sentry-trace_id=423d7a0fb16128c8503f067d8447caba,sentry-sampled=false,sentry-sample_rate=0.1",
+			baggageHeader:        "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba,mytracelight-sampled=false,mytracelight-sample_rate=0.1",
 			wantParentSampled:    SampledFalse,
 			wantParentSampleRate: ptrFloat(0.1),
 		},
 		{
 			name:                 "remote parent sampled=defer no rate",
 			traceHeader:          "423d7a0fb16128c8503f067d8447caba-d9246d56c61fc963",
-			baggageHeader:        "sentry-trace_id=423d7a0fb16128c8503f067d8447caba",
+			baggageHeader:        "mytracelight-trace_id=423d7a0fb16128c8503f067d8447caba",
 			wantParentSampled:    SampledUndefined,
 			wantParentSampleRate: nil,
 		},
@@ -1131,7 +1131,7 @@ func TestToBaggage(t *testing.T) {
 	assertBaggageStringsEqual(
 		t,
 		transaction.ToBaggage(),
-		"sentry-trace_id=f1a4c5c9071eca1cdf04e4132527ed16,sentry-release=test-release,sentry-transaction=transaction-name,sentry-sample_rate=1,sentry-sampled=true",
+		"mytracelight-trace_id=f1a4c5c9071eca1cdf04e4132527ed16,mytracelight-release=test-release,mytracelight-transaction=transaction-name,mytracelight-sample_rate=1,mytracelight-sampled=true",
 	)
 
 	// Calling ToBaggage() on a child span should return the same result
@@ -1139,7 +1139,7 @@ func TestToBaggage(t *testing.T) {
 	assertBaggageStringsEqual(
 		t,
 		child.ToBaggage(),
-		"sentry-trace_id=f1a4c5c9071eca1cdf04e4132527ed16,sentry-release=test-release,sentry-transaction=transaction-name,sentry-sample_rate=1,sentry-sampled=true",
+		"mytracelight-trace_id=f1a4c5c9071eca1cdf04e4132527ed16,mytracelight-release=test-release,mytracelight-transaction=transaction-name,mytracelight-sample_rate=1,mytracelight-sampled=true",
 	)
 }
 
@@ -1178,7 +1178,6 @@ func TestSpanSetContextOverrides(t *testing.T) {
 
 // This test checks that there are no concurrent reads/writes to
 // substructures in scope.contexts.
-// See https://github.com/Endless-Creative-Corp/mytracelight-go/issues/570 for more details.
 func TestConcurrentContextAccess(_ *testing.T) {
 	ctx := NewTestContext(ClientOptions{
 		EnableTracing:    true,
@@ -1265,7 +1264,7 @@ func TestAdjustingTransactionSourceBeforeSending(t *testing.T) {
 	}
 }
 
-// This is a regression test for https://github.com/Endless-Creative-Corp/mytracelight-go/issues/587
+// This is a regression test for spans that are finished more than once.
 // Without the "spans can be finished only once" fix, this test will fail
 // when run with race detection ("-race").
 func TestSpanFinishConcurrentlyWithoutRaces(_ *testing.T) {
@@ -1363,9 +1362,9 @@ func TestStrictTraceContinuation(t *testing.T) {
 	mytracelightTrace := "bc6d53f15eb88f4320054569b8c553d4-b72fa28504b07285-1"
 
 	baggageWithOrg := func(orgID string) string {
-		return "sentry-org_id=" + orgID + ",sentry-trace_id=bc6d53f15eb88f4320054569b8c553d4"
+		return "mytracelight-org_id=" + orgID + ",mytracelight-trace_id=bc6d53f15eb88f4320054569b8c553d4"
 	}
-	baggageWithoutOrg := "sentry-trace_id=bc6d53f15eb88f4320054569b8c553d4"
+	baggageWithoutOrg := "mytracelight-trace_id=bc6d53f15eb88f4320054569b8c553d4"
 
 	tests := []struct {
 		name          string

@@ -8,8 +8,6 @@ import (
 
 // defaultSensitiveTerms is the canonical list of case-insensitive,
 // partial-match terms used for scrubbing.
-//
-// See https://docs.mytracelight.my.id/develop/sdk/foundations/client/data-collection/#sensitive-denylist
 var defaultSensitiveTerms = []string{
 	"auth",
 	"bearer",

@@ -163,7 +163,7 @@ type ClientOptions struct {
 	// OrgID configures the orgID used for trace propagation and features like StrictTraceContinuation.
 	//
 	// In most cases the orgID is already parsed from the DSN. This option should be used when non-standard MyTraceLight DSNs
-	// are used, such as self-hosted or when using a local Relay.
+	// are used, such as self-hosted or when using a local proxy.
 	OrgID uint64
 	// List of regexp strings that will be used to match against event's message
 	// and if applicable, caught errors type and value.
@@ -181,8 +181,6 @@ type ClientOptions struct {
 	SendDefaultPII bool
 	// DataCollection configures what data the SDK collects automatically. All fields are optional. By default
 	// the SDK collects rich context for debugging while scrubbing sensitive values.
-	//
-	// See https://docs.mytracelight.my.id/platforms/go/configuration/options/#DataCollection
 	DataCollection *DataCollection
 	// BeforeSend is called before error events are sent to MyTraceLight.
 	// You can use it to mutate the event or return nil to discard it.
@@ -210,8 +208,7 @@ type ClientOptions struct {
 	// The release to be sent with events.
 	//
 	// Some MyTraceLight features are built around releases, and, thus, reporting
-	// events with a non-empty release improves the product experience. See
-	// https://docs.mytracelight.my.id/product/releases/.
+	// events with a non-empty release improves the product experience.
 	//
 	// If Release is not set, the SDK will try to derive a default value
 	// from environment variables or the Git repository in the working
@@ -240,8 +237,7 @@ type ClientOptions struct {
 	MaxBreadcrumbs int
 	// Maximum number of spans.
 	//
-	// See https://docs.mytracelight.my.id/develop/sdk/envelopes/#size-limits for size limits
-	// applied during event ingestion. Events that exceed these limits might get dropped.
+	// Size limits are applied during event ingestion. Events that exceed these limits might get dropped.
 	MaxSpans int
 	// An optional pointer to http.Client that will be used with a default
 	// HTTPTransport. Using your own client will make HTTPTransport, HTTPProxy,

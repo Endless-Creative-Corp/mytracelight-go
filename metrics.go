@@ -63,11 +63,11 @@ func NewMeter(ctx context.Context) Meter {
 		}
 
 		defaults := map[string]string{
-			"sentry.release":        client.options.Release,
-			"sentry.environment":    client.options.Environment,
-			"sentry.server.address": serverAddr,
-			"sentry.sdk.name":       client.sdkIdentifier,
-			"sentry.sdk.version":    client.sdkVersion,
+			"mytracelight.release":        client.options.Release,
+			"mytracelight.environment":    client.options.Environment,
+			"mytracelight.server.address": serverAddr,
+			"mytracelight.sdk.name":       client.sdkIdentifier,
+			"mytracelight.sdk.version":    client.sdkVersion,
 		}
 
 		defaultAttrs := make(map[string]attribute.Value)

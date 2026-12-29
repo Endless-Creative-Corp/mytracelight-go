@@ -195,15 +195,15 @@ func TestEnvelopeFromLogEvent(t *testing.T) {
 			Severity: LogSeverityInfo,
 			Body:     "test log message",
 			Attributes: map[string]attribute.Value{
-				"sentry.release":        attribute.StringValue("v1.2.3"),
-				"sentry.environment":    attribute.StringValue("testing"),
-				"sentry.server.address": attribute.StringValue("test-server"),
-				"sentry.sdk.name":       attribute.StringValue("mytracelight.go"),
-				"sentry.sdk.version":    attribute.StringValue("0.0.1"),
-				"key.int":               attribute.Int64Value(42),
-				"key.string":            attribute.StringValue("str"),
-				"key.float":             attribute.Float64Value(42.2),
-				"key.bool":              attribute.BoolValue(true),
+				"mytracelight.release":        attribute.StringValue("v1.2.3"),
+				"mytracelight.environment":    attribute.StringValue("testing"),
+				"mytracelight.server.address": attribute.StringValue("test-server"),
+				"mytracelight.sdk.name":       attribute.StringValue("mytracelight.go"),
+				"mytracelight.sdk.version":    attribute.StringValue("0.0.1"),
+				"key.int":                     attribute.Int64Value(42),
+				"key.string":                  attribute.StringValue("str"),
+				"key.float":                   attribute.Float64Value(42.2),
+				"key.bool":                    attribute.BoolValue(true),
 			},
 		},
 	}
@@ -216,8 +216,8 @@ func TestEnvelopeFromLogEvent(t *testing.T) {
 	}
 	got := b.String()
 	want := `{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sent_at":"1970-01-01T00:00:00Z","dsn":"http://public@example.com/mytracelight/1","sdk":{"name":"mytracelight.go","version":"0.0.1"}}
-{"type":"log","item_count":1,"content_type":"application/vnd.sentry.items.log+json"}
-{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sdk":{"name":"mytracelight.go","version":"0.0.1"},"user":{},"items":[{"trace_id":"d49d9bf66f13450b81f65bc51cf49c03","level":"info","severity_number":9,"body":"test log message","attributes":{"key.bool":{"value":true,"type":"boolean"},"key.float":{"value":42.2,"type":"double"},"key.int":{"value":42,"type":"integer"},"key.string":{"value":"str","type":"string"},"sentry.environment":{"value":"testing","type":"string"},"sentry.release":{"value":"v1.2.3","type":"string"},"sentry.sdk.name":{"value":"mytracelight.go","type":"string"},"sentry.sdk.version":{"value":"0.0.1","type":"string"},"sentry.server.address":{"value":"test-server","type":"string"}}}]}
+{"type":"log","item_count":1,"content_type":"application/vnd.mytracelight.items.log+json"}
+{"event_id":"b81c5be4d31e48959103a1f878a1efcb","sdk":{"name":"mytracelight.go","version":"0.0.1"},"user":{},"items":[{"trace_id":"d49d9bf66f13450b81f65bc51cf49c03","level":"info","severity_number":9,"body":"test log message","attributes":{"key.bool":{"value":true,"type":"boolean"},"key.float":{"value":42.2,"type":"double"},"key.int":{"value":42,"type":"integer"},"key.string":{"value":"str","type":"string"},"mytracelight.environment":{"value":"testing","type":"string"},"mytracelight.release":{"value":"v1.2.3","type":"string"},"mytracelight.sdk.name":{"value":"mytracelight.go","type":"string"},"mytracelight.sdk.version":{"value":"0.0.1","type":"string"},"mytracelight.server.address":{"value":"test-server","type":"string"}}}]}
 `
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Envelope mismatch (-want +got):\n%s", diff)
@@ -278,14 +278,14 @@ func TestGetRequestFromEvent(t *testing.T) {
 				t.Errorf("got User-Agent = %q, want %q", ua, userAgent)
 			}
 
-			contentType := "application/x-sentry-envelope"
+			contentType := "application/x-mytracelight-envelope"
 			if ct := req.Header.Get("Content-Type"); ct != contentType {
 				t.Errorf("got Content-Type = %q, want %q", ct, contentType)
 			}
 
-			xMyTraceLightAuth := "Sentry sentry_version=7, sentry_client=mytracelight.go/0.0.1, sentry_key=key"
-			if auth := req.Header.Get("X-Sentry-Auth"); !strings.HasPrefix(auth, xMyTraceLightAuth) {
-				t.Errorf("got X-Sentry-Auth = %q, want %q", auth, xMyTraceLightAuth)
+			xMyTraceLightAuth := "MyTraceLight mytracelight_version=7, mytracelight_client=mytracelight.go/0.0.1, mytracelight_key=key"
+			if auth := req.Header.Get("X-MyTraceLight-Auth"); !strings.HasPrefix(auth, xMyTraceLightAuth) {
+				t.Errorf("got X-MyTraceLight-Auth = %q, want %q", auth, xMyTraceLightAuth)
 			}
 		})
 	}
@@ -564,7 +564,7 @@ func testKeepAlive(t *testing.T, tr Transport) {
 	event := &Event{}
 
 	// largeResponse controls whether the test server should simulate an
-	// unexpectedly large response from Relay -- the SDK should not try to
+	// unexpectedly large response from the server -- the SDK should not try to
 	// consume arbitrarily large responses.
 	largeResponse := false
 	// After go 1.27, the runtime reuses http connections when the response body is less than 256 KiB automatically.
@@ -572,7 +572,7 @@ func testKeepAlive(t *testing.T, tr Transport) {
 	maxDrainResponseBytes := 256 << 11
 	largeResponseBody := strings.Repeat(" ", maxDrainResponseBytes)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		// Simulates a response from Relay. The event_id is arbitrary,
+		// Simulates a response from the server. The event_id is arbitrary,
 		// it doesn't matter for this test.
 		fmt.Fprintln(w, `{"id":"ec71d87189164e79ab1e61030c183af0"}`)
 		if largeResponse {
@@ -658,7 +658,7 @@ func testRateLimiting(t *testing.T, tr Transport) {
 
 	writeRateLimits := func(w http.ResponseWriter, s string) {
 		w.Header().Add("Retry-After", "50")
-		w.Header().Add("X-Sentry-Rate-Limits", s)
+		w.Header().Add("X-MyTraceLight-Rate-Limits", s)
 		w.WriteHeader(http.StatusTooManyRequests)
 		fmt.Fprint(w, `{"id":"636205708f6846c8821e6576a9d05921"}`)
 	}

@@ -20,12 +20,12 @@ import (
 )
 
 const (
-	MyTraceLightTraceHeader   = "sentry-trace"
+	MyTraceLightTraceHeader   = "mytracelight-trace"
 	MyTraceLightBaggageHeader = "baggage"
 	TraceparentHeader         = "traceparent"
 )
 
-// SpanOrigin indicates what created a trace or a span. See: https://docs.mytracelight.my.id/develop/sdk/performance/trace-origin/
+// SpanOrigin indicates what created a trace or a span.
 type SpanOrigin string
 
 const (
@@ -88,12 +88,12 @@ type Span struct { //nolint: maligned // prefer readability over optimal memory 
 
 // TraceParentContext describes the context of a (remote) parent span.
 //
-// The context is normally extracted from a received "sentry-trace" header and
+// The context is normally extracted from a received "mytracelight-trace" header and
 // used to initialize a new transaction.
 //
 // Note: the name might be not the best one. It was taken mostly to stay aligned
 // with other SDKs, and it alludes to W3C "traceparent" header (https://www.w3.org/TR/trace-context/),
-// which serves a similar purpose to "sentry-trace". We should eventually consider
+// which serves a similar purpose to "mytracelight-trace". We should eventually consider
 // making this type internal-only and give it a better name.
 type TraceParentContext struct {
 	TraceID      TraceID
@@ -357,7 +357,7 @@ func (s *Span) GetTransaction() *Span {
 
 // ToMyTraceLightTrace returns the serialized TraceParentContext from a transaction/span.
 // Use this function to propagate the TraceParentContext to a downstream SDK,
-// either as the value of the "sentry-trace" HTTP header, or as an html "sentry-trace" meta tag.
+// either as the value of the "mytracelight-trace" HTTP header, or as an html "mytracelight-trace" meta tag.
 func (s *Span) ToMyTraceLightTrace() string {
 	// TODO(tracing): add instrumentation for outgoing HTTP requests using
 	// ToMyTraceLightTrace.
@@ -499,7 +499,6 @@ func (s *Span) doFinish() {
 	}
 
 	// TODO(tracing): add breadcrumbs
-	// (see https://github.com/Endless-Creative-Corp/mytracelight-python/blob/f6f3525f8812f609/mytracelight_sdk/tracing.py#L372)
 
 	hub.CaptureEvent(event)
 }
@@ -515,7 +514,7 @@ func (s *Span) doFinish() {
 //	[[:xdigit:]]{32}-[[:xdigit:]]{16}-[01]
 var mytracelightTracePattern = regexp.MustCompile(`^([[:xdigit:]]{32})-([[:xdigit:]]{16})(?:-([01]))?$`)
 
-// updateFromMyTraceLightTrace parses a sentry-trace HTTP header (as returned by
+// updateFromMyTraceLightTrace parses a mytracelight-trace HTTP header (as returned by
 // ToMyTraceLightTrace) and updates fields of the span. If the header cannot be
 // recognized as valid, the span is left unchanged. The returned value indicates
 // whether the span was updated.
@@ -559,7 +558,6 @@ func (s *Span) clientOptions() *ClientOptions {
 
 func (s *Span) sample() Sampled {
 	clientOptions := s.clientOptions()
-	// https://docs.mytracelight.my.id/develop/sdk/performance/#sampling
 	// #1 tracing is not enabled.
 	if !clientOptions.EnableTracing {
 		debuglog.Printf("Dropping transaction: EnableTracing is set to %t", clientOptions.EnableTracing)
@@ -755,7 +753,7 @@ func (s *Span) traceContextLockFree() *TraceContext {
 // spanRecorder stores the span tree. Guaranteed to be non-nil.
 func (s *Span) spanRecorder() *spanRecorder { return s.recorder }
 
-// ParseTraceParentContext parses a sentry-trace header and builds a TraceParentContext from the
+// ParseTraceParentContext parses a mytracelight-trace header and builds a TraceParentContext from the
 // parsed values. If the header was parsed correctly, the second returned argument
 // ("valid") will be set to true, otherwise (e.g., empty or malformed header) it will
 // be false.
@@ -835,8 +833,7 @@ var allTransactionSources = map[TransactionSource]struct{}{
 }
 
 // isValid returns 'true' if the given transaction source is a valid
-// source as recognized by the envelope protocol:
-// https://docs.mytracelight.my.id/develop/sdk/event-payloads/transaction/#transaction-annotations
+// source as recognized by the envelope protocol.
 func (ts TransactionSource) isValid() bool {
 	_, found := allTransactionSources[ts]
 	return found
@@ -847,7 +844,7 @@ type SpanStatus uint8
 
 // Implementation note:
 //
-// In Relay (ingestion), the SpanStatus type is an enum used as
+// In the server (ingestion), the SpanStatus type is an enum used as
 // Annotated<SpanStatus> when embedded in structs, making it effectively
 // Option<SpanStatus>. It means the status is either null or one of the known
 // string values.
@@ -1019,8 +1016,8 @@ func WithOpName(name string) SpanOption {
 
 // WithTransactionSource sets the source of the transaction name.
 //
-// Note: if the transaction source is not a valid source (as described
-// by the spec https://docs.mytracelight.my.id/develop/sdk/event-payloads/transaction/#transaction-annotations),
+// Note: if the transaction source is not a valid source (as defined
+// by the envelope protocol),
 // it will be corrected to "custom" eventually, before the transaction is sent.
 func WithTransactionSource(source TransactionSource) SpanOption {
 	return func(s *Span) {
@@ -1100,7 +1097,7 @@ func ContinueFromHeaders(trace, baggage string) SpanOption {
 			s.updateFromBaggage([]byte(baggage))
 		}
 
-		// In case a sentry-trace header is present but there are no mytracelight-related
+		// In case a mytracelight-trace header is present but there are no mytracelight-related
 		// values in the baggage, create an empty, frozen DynamicSamplingContext.
 		if !s.dynamicSamplingContext.HasEntries() {
 			s.dynamicSamplingContext = DynamicSamplingContext{

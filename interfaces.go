@@ -25,7 +25,7 @@ var logEvent = struct {
 	ContentType string
 }{
 	"log",
-	"application/vnd.sentry.items.log+json",
+	"application/vnd.mytracelight.items.log+json",
 }
 
 var traceMetricEvent = struct {
@@ -33,7 +33,7 @@ var traceMetricEvent = struct {
 	ContentType string
 }{
 	"trace_metric",
-	"application/vnd.sentry.items.trace-metric+json",
+	"application/vnd.mytracelight.items.trace-metric+json",
 }
 
 // Level marks the severity of the event.
@@ -71,7 +71,6 @@ type Breadcrumb struct {
 }
 
 // TODO: provide constants for known breadcrumb types.
-// See https://docs.mytracelight.my.id/develop/sdk/event-payloads/breadcrumbs/#breadcrumb-types.
 
 // Logger provides a chaining API for structured logging to MyTraceLight.
 type Logger interface {
@@ -340,7 +339,7 @@ type TransactionInfo struct {
 
 // The DebugMeta interface is not used in Golang apps, but may be populated
 // when proxying Events from other platforms, like iOS, Android, and the
-// Web.  (See: https://docs.mytracelight.my.id/develop/sdk/event-payloads/debugmeta/ ).
+// Web.
 type DebugMeta struct {
 	SdkInfo *DebugMetaSdkInfo `json:"sdk_info,omitempty"`
 	Images  []DebugMetaImage  `json:"images,omitempty"`

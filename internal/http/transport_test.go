@@ -149,7 +149,7 @@ func TestAsyncTransport_SendEnvelope(t *testing.T) {
 		var count int64
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			if atomic.AddInt64(&count, 1) == 1 {
-				w.Header().Add("X-Sentry-Rate-Limits", "60:error,60:transaction")
+				w.Header().Add("X-MyTraceLight-Rate-Limits", "60:error,60:transaction")
 				w.WriteHeader(http.StatusTooManyRequests)
 			} else {
 				w.WriteHeader(http.StatusOK)
@@ -404,7 +404,7 @@ func TestSyncTransport_SendEnvelope(t *testing.T) {
 
 	t.Run("rate limited", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-			w.Header().Add("X-Sentry-Rate-Limits", "60:error,60:transaction")
+			w.Header().Add("X-MyTraceLight-Rate-Limits", "60:error,60:transaction")
 			w.WriteHeader(http.StatusTooManyRequests)
 		}))
 		defer server.Close()

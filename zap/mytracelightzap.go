@@ -61,7 +61,7 @@ func NewMyTraceLightCore(ctx context.Context, opts Option) *MyTraceLightCore {
 	}
 
 	logger := mytracelight.NewLogger(ctx)
-	logger.SetAttributes(attribute.String("sentry.origin", ZapOrigin))
+	logger.SetAttributes(attribute.String("mytracelight.origin", ZapOrigin))
 
 	return &MyTraceLightCore{
 		option: opts,

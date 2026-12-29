@@ -152,7 +152,7 @@ func TestUnaryClientInterceptor_ReplacesExistingTraceHeaders(t *testing.T) {
 	interceptor := mytracelightgrpc.UnaryClientInterceptor()
 
 	oldTrace := "0123456789abcdef0123456789abcdef-0123456789abcdef-1"
-	oldBaggage := "sentry-trace_id=0123456789abcdef0123456789abcdef"
+	oldBaggage := "mytracelight-trace_id=0123456789abcdef0123456789abcdef"
 	ctx := metadata.NewOutgoingContext(context.Background(), metadata.Pairs(
 		mytracelight.MyTraceLightTraceHeader, oldTrace,
 		mytracelight.MyTraceLightBaggageHeader, oldBaggage,
@@ -178,14 +178,14 @@ func TestUnaryClientInterceptor_ReplacesExistingTraceHeaders(t *testing.T) {
 func TestUnaryClientInterceptor_PreservesExistingBaggageMembers(t *testing.T) {
 	requireUnaryClientBaggagePropagation(t, "othervendor=bla", func(t *testing.T, baggageHeader string) {
 		assert.Contains(t, baggageHeader, "othervendor=bla")
-		assert.Contains(t, baggageHeader, "sentry-trace_id")
+		assert.Contains(t, baggageHeader, "mytracelight-trace_id")
 	})
 }
 
 func TestUnaryClientInterceptor_PropagatesMyTraceLightBaggageWhenExistingBaggageIsMalformed(t *testing.T) {
 	requireUnaryClientBaggagePropagation(t, "not-valid", func(t *testing.T, baggageHeader string) {
 		assert.NotContains(t, baggageHeader, "not-valid")
-		assert.Contains(t, baggageHeader, "sentry-trace_id")
+		assert.Contains(t, baggageHeader, "mytracelight-trace_id")
 	})
 }
 

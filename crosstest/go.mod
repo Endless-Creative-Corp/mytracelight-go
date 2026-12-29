@@ -18,18 +18,18 @@ replace (
 )
 
 require (
-	github.com/Endless-Creative-Corp/mytracelight-go v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/echo v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/fasthttp v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/fiber v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/fiberv3 v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/gin v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/iris v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/logrus v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/negroni v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/otel v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/slog v0.51.1
-	github.com/Endless-Creative-Corp/mytracelight-go/zap v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/echo v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/fasthttp v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/fiber v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/fiberv3 v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/gin v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/iris v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/logrus v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/negroni v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/otel v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/slog v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go/zap v0.52.0
 	github.com/gin-gonic/gin v1.9.1
 	github.com/gofiber/fiber/v2 v2.52.14
 	github.com/gofiber/fiber/v3 v3.3.0

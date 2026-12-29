@@ -736,13 +736,13 @@ func TestIntegration_NoParentSpan(t *testing.T) {
 		t.Errorf("Expected no spans, got %d", len(got))
 	}
 
-	// Expect "Baggage" and "Sentry-Trace" headers.
+	// Expect "Baggage" and "Mytracelight-Trace" headers.
 	if value := response.Request.Header.Get("Baggage"); value != "" {
 		t.Errorf(`Expected "Baggage" header to be empty, got %s`, value)
 	}
 
-	if value := response.Request.Header.Get("Sentry-Trace"); value == "" {
-		t.Errorf(`Expected "Sentry-Trace" header, got %s`, value)
+	if value := response.Request.Header.Get("Mytracelight-Trace"); value == "" {
+		t.Errorf(`Expected "Mytracelight-Trace" header, got %s`, value)
 	}
 }
 
@@ -788,9 +788,9 @@ func TestPropagateTraceparentHeader(t *testing.T) {
 		t.Fatalf(`Expected "traceparent" header to be set`)
 	}
 
-	mytracelightTrace := response.Request.Header.Get("Sentry-Trace")
+	mytracelightTrace := response.Request.Header.Get("Mytracelight-Trace")
 	if mytracelightTrace == "" {
-		t.Fatalf(`Expected "Sentry-Trace" header to be set`)
+		t.Fatalf(`Expected "Mytracelight-Trace" header to be set`)
 	}
 
 	if want := traceparentFromMyTraceLightTraceHeader(t, mytracelightTrace); traceparent != want {
@@ -831,7 +831,7 @@ func TestRoundTripDoesNotMutateCallerRequest(t *testing.T) {
 	}
 
 	if got := request.Header.Values(mytracelight.MyTraceLightTraceHeader); len(got) != 0 {
-		t.Fatalf("caller request mutated, got %d sentry-trace headers", len(got))
+		t.Fatalf("caller request mutated, got %d mytracelight-trace headers", len(got))
 	}
 	if got := request.Header.Values(mytracelight.MyTraceLightBaggageHeader); len(got) != 0 {
 		t.Fatalf("caller request mutated, got %d baggage headers", len(got))
@@ -846,7 +846,7 @@ func TestRoundTripDoesNotMutateCallerRequest(t *testing.T) {
 			t.Fatalf("round trip %d reused the caller request", i)
 		}
 		if got := len(roundTripRequest.Header.Values(mytracelight.MyTraceLightTraceHeader)); got != 1 {
-			t.Fatalf("round trip %d got %d sentry-trace headers, want 1", i, got)
+			t.Fatalf("round trip %d got %d mytracelight-trace headers, want 1", i, got)
 		}
 		if got := len(roundTripRequest.Header.Values(mytracelight.MyTraceLightBaggageHeader)); got != 1 {
 			t.Fatalf("round trip %d got %d baggage headers, want 1", i, got)
@@ -875,7 +875,7 @@ func traceparentFromMyTraceLightTraceHeader(t *testing.T, mytracelightTrace stri
 
 	traceParentContext, valid := mytracelight.ParseTraceParentContext([]byte(mytracelightTrace))
 	if !valid {
-		t.Fatalf("Invalid sentry-trace header: %q", mytracelightTrace)
+		t.Fatalf("Invalid mytracelight-trace header: %q", mytracelightTrace)
 	}
 
 	traceFlags := "00"

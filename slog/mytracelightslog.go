@@ -8,7 +8,7 @@ import (
 	"github.com/Endless-Creative-Corp/mytracelight-go/attribute"
 )
 
-// Majority of the code in this package is derived from https://github.com/samber/slog-mytracelight AND https://github.com/samber/slog-common
+// Majority of the code in this package is derived from the slog handler by Samuel Berthe (https://github.com/samber) and https://github.com/samber/slog-common
 // MIT License
 
 // Copyright (c) 2023 Samuel Berthe
@@ -70,7 +70,7 @@ func (o Option) NewMyTraceLightHandler(ctx context.Context) slog.Handler {
 	}
 
 	logger := mytracelight.NewLogger(ctx)
-	logger.SetAttributes(attribute.String("sentry.origin", SlogOrigin))
+	logger.SetAttributes(attribute.String("mytracelight.origin", SlogOrigin))
 
 	logHandler := &logHandler{
 		option: o,

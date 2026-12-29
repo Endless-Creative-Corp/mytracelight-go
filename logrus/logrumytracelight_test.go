@@ -106,7 +106,7 @@ func TestLogHookSetHubProviderUsesProviderForLogs(t *testing.T) {
 	assert.Equal(t, 1, len(got))
 	assert.Equal(t, 1, len(got[0].Logs))
 	assert.Equal(t, "provider log", got[0].Logs[0].Body)
-	assert.Equal(t, "provider", got[0].Logs[0].Attributes["sentry.environment"].String())
+	assert.Equal(t, "provider", got[0].Logs[0].Attributes["mytracelight.environment"].String())
 }
 
 func TestLogHookNoopHubProviderFallsBack(t *testing.T) {
@@ -165,7 +165,7 @@ func TestLogHookUsesContextHubWithoutCustomProvider(t *testing.T) {
 	assert.Equal(t, 1, len(got))
 	assert.Equal(t, 1, len(got[0].Logs))
 	assert.Equal(t, "context log", got[0].Logs[0].Body)
-	assert.Equal(t, "context", got[0].Logs[0].Attributes["sentry.environment"].String())
+	assert.Equal(t, "context", got[0].Logs[0].Attributes["mytracelight.environment"].String())
 }
 
 func TestLogHookSetFallback(t *testing.T) {
@@ -303,29 +303,29 @@ func TestLogHookFireWithDifferentDataTypes(t *testing.T) {
 	}
 
 	wantAttrs := map[string]attribute.Value{
-		"bool":          attribute.BoolValue(true),
-		"complex":       attribute.StringValue("{test 42}"),
-		"error":         attribute.StringValue("test error"),
-		"float32":       attribute.Float64Value(float64(float32(3.14))),
-		"float64":       attribute.Float64Value(6.28),
-		"int":           attribute.Int64Value(42),
-		"int16":         attribute.Int64Value(16),
-		"int32":         attribute.Int64Value(32),
-		"int64":         attribute.Int64Value(64),
-		"int8":          attribute.Int64Value(8),
-		"request":       attribute.StringValue("custom-request"),
-		"sentry.origin": attribute.StringValue("auto.log.logrus"),
-		"string":        attribute.StringValue("test string"),
-		"string_map":    attribute.StringValue("map[a:1 b:2 c:3]"),
-		"string_slice":  attribute.StringValue("[one two three]"),
-		"transaction":   attribute.StringValue("payment"),
-		"user":          attribute.StringValue("map[id:bob]"),
-		"uint":          attribute.Uint64Value(42),
-		"uint16":        attribute.Uint64Value(16),
-		"uint32":        attribute.Uint64Value(32),
-		"uint64":        attribute.Uint64Value(64),
-		"uint8":         attribute.Uint64Value(8),
-		"custom_key":    attribute.StringValue("[default custom]"),
+		"bool":                attribute.BoolValue(true),
+		"complex":             attribute.StringValue("{test 42}"),
+		"error":               attribute.StringValue("test error"),
+		"float32":             attribute.Float64Value(float64(float32(3.14))),
+		"float64":             attribute.Float64Value(6.28),
+		"int":                 attribute.Int64Value(42),
+		"int16":               attribute.Int64Value(16),
+		"int32":               attribute.Int64Value(32),
+		"int64":               attribute.Int64Value(64),
+		"int8":                attribute.Int64Value(8),
+		"request":             attribute.StringValue("custom-request"),
+		"mytracelight.origin": attribute.StringValue("auto.log.logrus"),
+		"string":              attribute.StringValue("test string"),
+		"string_map":          attribute.StringValue("map[a:1 b:2 c:3]"),
+		"string_slice":        attribute.StringValue("[one two three]"),
+		"transaction":         attribute.StringValue("payment"),
+		"user":                attribute.StringValue("map[id:bob]"),
+		"uint":                attribute.Uint64Value(42),
+		"uint16":              attribute.Uint64Value(16),
+		"uint32":              attribute.Uint64Value(32),
+		"uint64":              attribute.Uint64Value(64),
+		"uint8":               attribute.Uint64Value(8),
+		"custom_key":          attribute.StringValue("[default custom]"),
 	}
 
 	hook.SetKey("fingerprint", "custom_key")
@@ -370,7 +370,7 @@ func TestLogHookFireWithDifferentDataTypes(t *testing.T) {
 	if diff := cmp.Diff(wantAttrs, got[0].Logs[0].Attributes,
 		cmp.AllowUnexported(attribute.Value{}),
 		cmpopts.IgnoreMapEntries(func(k string, _ attribute.Value) bool {
-			return k == "sentry.sdk.name" || k == "sentry.release" || k == "sentry.sdk.version" || k == "sentry.server.address"
+			return k == "mytracelight.sdk.name" || k == "mytracelight.release" || k == "mytracelight.sdk.version" || k == "mytracelight.server.address"
 		}),
 	); diff != "" {
 		t.Errorf("Attributes mismatch (-want +got):\n%s", diff)

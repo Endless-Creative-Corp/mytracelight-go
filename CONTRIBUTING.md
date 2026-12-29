@@ -24,7 +24,7 @@ process:
 4. Practice writing good commit messages. We have [commit
    guidelines][commit-guide].
 
-5. We have [guidelines for PR submitters][pr-guide]. A short summary:
+5. Guidelines for PR submitters:
 
    - Good PR descriptions are very helpful and most of the time they include
      **why** something is done and why done in this particular way. Also list
@@ -33,15 +33,9 @@ process:
      existing tests.
 
 [new-issue]: https://github.com/Endless-Creative-Corp/mytracelight-go/issues/new/choose
-[commit-guide]: https://docs.mytracelight.my.id/develop/code-review/#commit-guidelines
-[pr-guide]: https://docs.mytracelight.my.id/develop/code-review/#guidelines-for-submitters
+[commit-guide]: https://www.conventionalcommits.org/
 
-Please also read through our [SDK Development docs](https://docs.mytracelight.my.id/develop/sdk/).
-It contains information about SDK features, expected payloads and best practices for
-contributing to MyTraceLight SDKs.
-
-## Community
-
+See also the [SDK documentation](https://app.mytracelight.my.id/docs/platforms/go).
 
 ## Testing
 
@@ -87,11 +81,7 @@ $ golangci-lint run
    $ git log --no-merges --format=%s $(git describe --abbrev=0).. | sed 's/^/- /'
    ```
 
-2. Commit with `misc: vX.X.X changelog` commit message and push to `master`.
+2. Set `SDKVersion` in `mytracelight.go` and the `mytracelight-go` requirement in every submodule `go.mod` to the new version.
 
-3. Let [`craft`](https://github.com/getsentry/craft) do the rest:
-
-   ```console
-   $ craft prepare X.X.X
-   $ craft publish X.X.X
-   ```
+3. Tag the commit: `<dir>/vX.X.X` for every submodule first, then `vX.X.X` for the root module, pushed on its own.
+   The `Release` workflow checks the tags and creates the GitHub release.

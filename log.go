@@ -68,11 +68,11 @@ func NewLogger(ctx context.Context) Logger { // nolint: dupl
 		}
 
 		defaults := map[string]string{
-			"sentry.release":        client.options.Release,
-			"sentry.environment":    client.options.Environment,
-			"sentry.server.address": serverAddr,
-			"sentry.sdk.name":       client.sdkIdentifier,
-			"sentry.sdk.version":    client.sdkVersion,
+			"mytracelight.release":        client.options.Release,
+			"mytracelight.environment":    client.options.Environment,
+			"mytracelight.server.address": serverAddr,
+			"mytracelight.sdk.name":       client.sdkIdentifier,
+			"mytracelight.sdk.version":    client.sdkVersion,
 		}
 
 		defaultAttrs := make(map[string]attribute.Value, len(defaults))
@@ -144,9 +144,9 @@ func (l *mytracelightLogger) log(ctx context.Context, level LogLevel, severity i
 	}
 
 	if len(args) > 0 {
-		attrs["sentry.message.template"] = attribute.StringValue(message)
+		attrs["mytracelight.message.template"] = attribute.StringValue(message)
 		for i, p := range args {
-			attrs[fmt.Sprintf("sentry.message.parameters.%d", i)] = attribute.StringValue(fmt.Sprintf("%+v", p))
+			attrs[fmt.Sprintf("mytracelight.message.parameters.%d", i)] = attribute.StringValue(fmt.Sprintf("%+v", p))
 		}
 	}
 

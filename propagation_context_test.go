@@ -54,7 +54,7 @@ func TestPropagationContextFromHeaders(t *testing.T) {
 		want       PropagationContext
 	}{
 		{
-			// No sentry-trace or baggage => nothing to do, unfrozen DSC
+			// No mytracelight-trace or baggage => nothing to do, unfrozen DSC
 			traceStr:   "",
 			baggageStr: "",
 			want: PropagationContext{
@@ -76,7 +76,7 @@ func TestPropagationContextFromHeaders(t *testing.T) {
 			},
 		},
 		{
-			// sentry-trace and no baggage => we should create a new DSC and freeze it
+			// mytracelight-trace and no baggage => we should create a new DSC and freeze it
 			// immediately.
 			traceStr:   "bc6d53f15eb88f4320054569b8c553d4-b72fa28504b07285-1",
 			baggageStr: "",
@@ -90,7 +90,7 @@ func TestPropagationContextFromHeaders(t *testing.T) {
 		},
 		{
 			traceStr:   "bc6d53f15eb88f4320054569b8c553d4-b72fa28504b07285-1",
-			baggageStr: "sentry-trace_id=d49d9bf66f13450b81f65bc51cf49c03,sentry-public_key=public,sentry-sample_rate=1",
+			baggageStr: "mytracelight-trace_id=d49d9bf66f13450b81f65bc51cf49c03,mytracelight-public_key=public,mytracelight-sample_rate=1",
 			want: PropagationContext{
 				TraceID:      TraceIDFromHex("bc6d53f15eb88f4320054569b8c553d4"),
 				ParentSpanID: SpanIDFromHex("b72fa28504b07285"),

@@ -243,7 +243,7 @@ func NewLogHookFromClient(levels []logrus.Level, client *mytracelight.Client) Ho
 	defaultHub := mytracelight.NewHub(client, mytracelight.NewScope())
 	ctx := mytracelight.SetHubOnContext(context.Background(), defaultHub)
 	logger := mytracelight.NewLogger(ctx)
-	origin := attribute.String("sentry.origin", LogrusOrigin)
+	origin := attribute.String("mytracelight.origin", LogrusOrigin)
 	logger.SetAttributes(origin)
 
 	return &logHook{

@@ -95,9 +95,9 @@ Thread safety:
 
 ## Reference
 
-- [SDK Development Guide](https://docs.mytracelight.my.id/develop/sdk/)
-- [Commit Guidelines](https://docs.mytracelight.my.id/develop/engineering-practices/commit-messages/)
-- [Hubs & Scopes](https://docs.mytracelight.my.id/develop/sdk/unified-api/#hub)
+- [MyTraceLight Go SDK documentation](https://app.mytracelight.my.id/docs/platforms/go)
+- [API reference](https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go)
+- [Conventional Commits](https://www.conventionalcommits.org/)
 
 ## Skills
 

@@ -72,19 +72,19 @@ func TestMyTraceLightAuthHeaders(t *testing.T) {
 
 	headers := mytracelightAuthHeaders(dsn)
 
-	auth, ok := headers["X-Sentry-Auth"]
+	auth, ok := headers["X-MyTraceLight-Auth"]
 	if !ok {
-		t.Fatal("expected X-Sentry-Auth header")
+		t.Fatal("expected X-MyTraceLight-Auth header")
 	}
 
-	if !strings.Contains(auth, "sentry_key=mykey") {
-		t.Errorf("auth header missing sentry_key: %s", auth)
+	if !strings.Contains(auth, "mytracelight_key=mykey") {
+		t.Errorf("auth header missing mytracelight_key: %s", auth)
 	}
-	if !strings.Contains(auth, "sentry_version=7") {
-		t.Errorf("auth header missing sentry_version: %s", auth)
+	if !strings.Contains(auth, "mytracelight_version=7") {
+		t.Errorf("auth header missing mytracelight_version: %s", auth)
 	}
-	if !strings.Contains(auth, "sentry_client=mytracelight.go/") {
-		t.Errorf("auth header missing sentry_client: %s", auth)
+	if !strings.Contains(auth, "mytracelight_client=mytracelight.go/") {
+		t.Errorf("auth header missing mytracelight_client: %s", auth)
 	}
 }
 

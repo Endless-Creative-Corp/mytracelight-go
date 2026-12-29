@@ -11,7 +11,7 @@ import (
 	"github.com/rs/zerolog"
 )
 
-// A large portion of this implementation has been taken from https://github.com/archdx/zerolog-mytracelight/blob/master/writer.go
+// A large portion of this implementation has been taken from the zerolog writer by archdx (https://github.com/archdx)
 
 var (
 	// ErrFlushTimeout is returned when the flush operation times out.

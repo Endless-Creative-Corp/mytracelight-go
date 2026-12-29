@@ -32,7 +32,7 @@ type EnvelopeHeader struct {
 	// This means that SDK information can be carried for minidumps, session data and other submissions.
 	Sdk *SdkInfo `json:"sdk,omitempty"`
 
-	// Trace contains the [Dynamic Sampling Context](https://docs.mytracelight.my.id/develop/sdk/telemetry/traces/dynamic-sampling-context/)
+	// Trace contains the Dynamic Sampling Context.
 	Trace map[string]string `json:"trace,omitempty"`
 }
 
@@ -225,7 +225,7 @@ func NewLogItem(itemCount int, payload []byte) *EnvelopeItem {
 			Type:        EnvelopeItemTypeLog,
 			Length:      &length,
 			ItemCount:   &itemCount,
-			ContentType: "application/vnd.sentry.items.log+json",
+			ContentType: "application/vnd.mytracelight.items.log+json",
 		},
 		Payload: payload,
 	}
@@ -239,7 +239,7 @@ func NewTraceMetricItem(itemCount int, payload []byte) *EnvelopeItem {
 			Type:        EnvelopeItemTypeTraceMetric,
 			Length:      &length,
 			ItemCount:   &itemCount,
-			ContentType: "application/vnd.sentry.items.trace-metric+json",
+			ContentType: "application/vnd.mytracelight.items.trace-metric+json",
 		},
 		Payload: payload,
 	}

@@ -56,8 +56,6 @@ const (
 // All fields are optional. nil or zero-value fields use the documented
 // defaults, which collect rich context for debugging while scrubbing sensitive
 // values via a built-in denylist.
-//
-// See https://docs.mytracelight.my.id/platforms/go/configuration/options/#DataCollection
 type DataCollection struct {
 	// UserInfo controls automatic population of user.* fields from auto-instrumentation.
 	//

@@ -91,7 +91,7 @@ func defaultRelease() (release string) {
 		}
 	}
 
-	debuglog.Print("Some MyTraceLight features will not be available. See https://docs.mytracelight.my.id/product/releases/.")
+	debuglog.Print("Some MyTraceLight features will not be available.")
 	debuglog.Print("To stop seeing this message, pass a Release to mytracelight.Init or set the MYTRACELIGHT_RELEASE environment variable.")
 	return ""
 }

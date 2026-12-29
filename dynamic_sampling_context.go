@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	mytracelightPrefix = "sentry-"
+	mytracelightPrefix = "mytracelight-"
 )
 
 // DynamicSamplingContext holds information about the current event that can be used to make dynamic sampling decisions.
@@ -25,7 +25,7 @@ func DynamicSamplingContextFromHeader(header []byte) (DynamicSamplingContext, er
 
 	entries := map[string]string{}
 	for _, member := range bag.Members() {
-		// We only store baggage members if their key starts with "sentry-".
+		// We only store baggage members if their key starts with "mytracelight-".
 		if k, v := member.Key(), member.Value(); strings.HasPrefix(k, mytracelightPrefix) {
 			entries[strings.TrimPrefix(k, mytracelightPrefix)] = v
 		}

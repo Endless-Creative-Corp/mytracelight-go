@@ -5,7 +5,7 @@ go 1.26.0
 replace github.com/Endless-Creative-Corp/mytracelight-go => ../../
 
 require (
-	github.com/Endless-Creative-Corp/mytracelight-go v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go v0.52.0
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.45.0
 	go.opentelemetry.io/otel/sdk v1.45.0
 )

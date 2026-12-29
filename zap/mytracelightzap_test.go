@@ -395,7 +395,7 @@ func TestMyTraceLightCore_Origin(t *testing.T) {
 	require.Equal(t, 1, len(events))
 	require.NotEmpty(t, events[0].Logs)
 
-	originAttr, found := events[0].Logs[0].Attributes["sentry.origin"]
+	originAttr, found := events[0].Logs[0].Attributes["mytracelight.origin"]
 	assert.True(t, found)
 	assert.Equal(t, ZapOrigin, originAttr.AsInterface())
 }

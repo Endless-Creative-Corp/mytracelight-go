@@ -7,9 +7,6 @@ import (
 	"golang.org/x/text/language"
 )
 
-// Reference:
-// https://github.com/getsentry/relay/blob/46dfaa850b8717a6e22c3e9a275ba17fe673b9da/relay-base-schema/src/data_category.rs#L231-L271
-
 // Category classifies supported payload types that can be ingested by MyTraceLight
 // and, therefore, rate limited.
 type Category string

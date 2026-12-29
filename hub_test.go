@@ -415,7 +415,7 @@ func TestGetBaggage(t *testing.T) {
 
 				return h
 			}(),
-			expected: "sentry-environment=production,sentry-release=1.0.0,sentry-sample_rate=1",
+			expected: "mytracelight-environment=production,mytracelight-release=1.0.0,mytracelight-sample_rate=1",
 		},
 		"Without span": {
 			hub: func() *Hub {
@@ -425,7 +425,7 @@ func TestGetBaggage(t *testing.T) {
 				}
 				return h
 			}(),
-			expected: "sentry-environment=production,sentry-release=1.0.0",
+			expected: "mytracelight-environment=production,mytracelight-release=1.0.0",
 		},
 	}
 
@@ -478,8 +478,7 @@ func TestConcurrentHubClone(t *testing.T) {
 		hub.PushScope()
 		hub.PopScope()
 		hub.BindClient(client)
-		// Clone scope in a new Goroutine as documented in
-		// https://docs.mytracelight.my.id/platforms/go/goroutines/.
+		// Clone scope in a new Goroutine.
 		go func(i int) {
 			defer wg.Done()
 			localHub := hub.Clone()

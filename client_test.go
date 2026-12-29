@@ -376,8 +376,7 @@ func TestCaptureEvent(t *testing.T) {
 			Integrations: []string{},
 			Packages: []SdkPackage{
 				{
-					// FIXME: name format doesn't follow spec in
-					// https://docs.mytracelight.my.id/development/sdk-dev/event-payloads/sdk/
+					// FIXME: name format doesn't follow the event payload spec.
 					Name:    "mytracelight-go",
 					Version: SDKVersion,
 				},

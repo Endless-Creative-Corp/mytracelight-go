@@ -105,7 +105,6 @@ type CheckIn struct { //nolint: maligned // prefer readability over optimal memo
 }
 
 // serializedCheckIn is used by checkInMarshalJSON method on Event struct.
-// See https://docs.mytracelight.my.id/develop/sdk/check-ins/
 type serializedCheckIn struct { //nolint: maligned
 	// Check-In ID (unique and client generated).
 	CheckInID string `json:"check_in_id"`

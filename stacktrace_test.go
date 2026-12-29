@@ -50,8 +50,8 @@ func TestSplitQualifiedFunctionName(t *testing.T) {
 			"Test.func2.1.1",
 		},
 		{
-			"github.com/getsentry/confusing%2epkg%2ewith%2edots.Test.func1",
-			"github.com/getsentry/confusing%2epkg%2ewith%2edots",
+			"github.com/example/confusing%2epkg%2ewith%2edots.Test.func1",
+			"github.com/example/confusing%2epkg%2ewith%2edots",
 			"Test.func1",
 		},
 	}

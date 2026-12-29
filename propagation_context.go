@@ -67,7 +67,7 @@ func PropagationContextFromHeaders(trace, baggage string) (PropagationContext, e
 		p.DynamicSamplingContext = dsc
 	}
 
-	// In case a sentry-trace header is present but there are no mytracelight-related
+	// In case a mytracelight-trace header is present but there are no mytracelight-related
 	// values in the baggage, create an empty, frozen DynamicSamplingContext.
 	if hasTrace && !p.DynamicSamplingContext.HasEntries() {
 		p.DynamicSamplingContext = DynamicSamplingContext{

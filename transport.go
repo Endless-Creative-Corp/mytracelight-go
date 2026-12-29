@@ -108,8 +108,6 @@ func encodeAttachment(enc *json.Encoder, b io.Writer, attachment *Attachment) er
 	}
 
 	// "Envelopes should be terminated with a trailing newline."
-	//
-	// [1]: https://docs.mytracelight.my.id/develop/sdk/envelopes/#envelopes
 	if _, err := b.Write([]byte("\n")); err != nil {
 		return err
 	}
@@ -298,19 +296,19 @@ func getRequestFromEnvelope(ctx context.Context, dsn *Dsn, envelope *bytes.Buffe
 	}
 
 	request.Header.Set("User-Agent", fmt.Sprintf("%s/%s", sdkName, sdkVersion))
-	request.Header.Set("Content-Type", "application/x-sentry-envelope")
+	request.Header.Set("Content-Type", "application/x-mytracelight-envelope")
 
-	auth := fmt.Sprintf("Sentry sentry_version=%s, "+
-		"sentry_client=%s/%s, sentry_key=%s", apiVersion, sdkName, sdkVersion, dsn.GetPublicKey())
+	auth := fmt.Sprintf("MyTraceLight mytracelight_version=%s, "+
+		"mytracelight_client=%s/%s, mytracelight_key=%s", apiVersion, sdkName, sdkVersion, dsn.GetPublicKey())
 
-	// The key sentry_secret is effectively deprecated and no longer needs to be set.
+	// The key mytracelight_secret is effectively deprecated and no longer needs to be set.
 	// However, since it was required in older self-hosted versions,
 	// it should still be passed through to MyTraceLight if set.
 	if dsn.GetSecretKey() != "" {
-		auth = fmt.Sprintf("%s, sentry_secret=%s", auth, dsn.GetSecretKey())
+		auth = fmt.Sprintf("%s, mytracelight_secret=%s", auth, dsn.GetSecretKey())
 	}
 
-	request.Header.Set("X-Sentry-Auth", auth)
+	request.Header.Set("X-MyTraceLight-Auth", auth)
 
 	return request, nil
 }
