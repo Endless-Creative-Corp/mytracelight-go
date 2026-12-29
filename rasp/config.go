@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 )
 
 // Mode decides what happens when a rule fires.

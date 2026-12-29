@@ -1,11 +1,11 @@
-module github.com/enrichoalkalas01/mytracelight-go/cron
+module github.com/Endless-Creative-Corp/mytracelight-go/cron
 
 go 1.26.0
 
-replace github.com/enrichoalkalas01/mytracelight-go => ../
+replace github.com/Endless-Creative-Corp/mytracelight-go => ../
 
 require (
-	github.com/enrichoalkalas01/mytracelight-go v0.50.1
+	github.com/Endless-Creative-Corp/mytracelight-go v0.51.1
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/stretchr/testify v1.11.1
 )

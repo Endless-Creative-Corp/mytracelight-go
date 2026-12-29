@@ -354,7 +354,7 @@ func shouldSkipFrame(module string) bool {
 	}
 
 	// Skip MyTraceLight internal frames, except for frames in _test packages (for testing).
-	if strings.HasPrefix(module, "github.com/enrichoalkalas01/mytracelight-go") &&
+	if strings.HasPrefix(module, "github.com/Endless-Creative-Corp/mytracelight-go") &&
 		!strings.HasSuffix(module, "_test") {
 		return true
 	}

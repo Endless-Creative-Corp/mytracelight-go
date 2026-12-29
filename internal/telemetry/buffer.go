@@ -1,7 +1,7 @@
 package telemetry
 
 import (
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
 )
 
 // Buffer defines the common interface for all buffer implementations.

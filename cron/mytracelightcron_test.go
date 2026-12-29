@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 	"github.com/robfig/cron/v3"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/attribute"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/attribute"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
 )
 
 const errorType = ""

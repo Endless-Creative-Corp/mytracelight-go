@@ -25,7 +25,7 @@ func TestSource(t *testing.T) {
 	groupAttrs := attr.Value.Group()
 
 	expectedAttrs := map[string]any{
-		"function": "github.com/enrichoalkalas01/mytracelight-go/slog.TestSource",
+		"function": "github.com/Endless-Creative-Corp/mytracelight-go/slog.TestSource",
 		"file":     file,
 		"line":     int64(15),
 	}

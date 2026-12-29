@@ -7,9 +7,9 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/mytracelighttest"
-	mytracelightotel "github.com/enrichoalkalas01/mytracelight-go/otel"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/mytracelighttest"
+	mytracelightotel "github.com/Endless-Creative-Corp/mytracelight-go/otel"
 	"github.com/google/go-cmp/cmp"
 	"go.opentelemetry.io/otel/trace"
 )

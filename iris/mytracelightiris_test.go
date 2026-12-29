@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
-	mytracelightiris "github.com/enrichoalkalas01/mytracelight-go/iris"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
+	mytracelightiris "github.com/Endless-Creative-Corp/mytracelight-go/iris"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/kataras/iris/v12"

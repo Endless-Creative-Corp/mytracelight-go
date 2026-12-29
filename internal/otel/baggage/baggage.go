@@ -24,7 +24,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/otel/baggage/internal/baggage"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/otel/baggage/internal/baggage"
 )
 
 const (

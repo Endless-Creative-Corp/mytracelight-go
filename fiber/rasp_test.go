@@ -14,9 +14,9 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightfiber "github.com/enrichoalkalas01/mytracelight-go/fiber"
-	"github.com/enrichoalkalas01/mytracelight-go/rasp"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightfiber "github.com/Endless-Creative-Corp/mytracelight-go/fiber"
+	"github.com/Endless-Creative-Corp/mytracelight-go/rasp"
 )
 
 func raspApp(t *testing.T, cfg rasp.Config) (*fiber.App, func() []*mytracelight.Event) {

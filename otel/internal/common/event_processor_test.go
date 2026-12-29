@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 	"github.com/stretchr/testify/assert"
 	"go.opentelemetry.io/otel/trace"
 )

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/otel/baggage"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/otel/baggage"
 )
 
 // MergeBaggage merges an existing baggage header with a MyTraceLight-generated one.

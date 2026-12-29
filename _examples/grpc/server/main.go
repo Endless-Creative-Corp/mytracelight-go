@@ -7,9 +7,9 @@ import (
 	"net"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/_examples/grpc/server/examplepb"
-	mytracelightgrpc "github.com/enrichoalkalas01/mytracelight-go/grpc"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/_examples/grpc/server/examplepb"
+	mytracelightgrpc "github.com/Endless-Creative-Corp/mytracelight-go/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )

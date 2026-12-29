@@ -5,11 +5,11 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/mytracelighttest"
-	mytracelightlogrus "github.com/enrichoalkalas01/mytracelight-go/logrus"
-	mytracelightslog "github.com/enrichoalkalas01/mytracelight-go/slog"
-	mytracelightzap "github.com/enrichoalkalas01/mytracelight-go/zap"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/mytracelighttest"
+	mytracelightlogrus "github.com/Endless-Creative-Corp/mytracelight-go/logrus"
+	mytracelightslog "github.com/Endless-Creative-Corp/mytracelight-go/slog"
+	mytracelightzap "github.com/Endless-Creative-Corp/mytracelight-go/zap"
 	"github.com/sirupsen/logrus"
 	"go.uber.org/zap"
 )

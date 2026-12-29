@@ -6,8 +6,8 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelighthttpclient "github.com/enrichoalkalas01/mytracelight-go/httpclient"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelighthttpclient "github.com/Endless-Creative-Corp/mytracelight-go/httpclient"
 )
 
 func main() {

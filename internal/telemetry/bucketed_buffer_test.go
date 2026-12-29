@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
 )
 
 type tbItem struct {

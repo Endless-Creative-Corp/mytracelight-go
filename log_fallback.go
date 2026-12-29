@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/enrichoalkalas01/mytracelight-go/attribute"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go/attribute"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
 )
 
 // Fallback, no-op logger if logging is disabled.

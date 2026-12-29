@@ -9,8 +9,8 @@ import (
 
 	"grpcdemo/cmd/server/examplepb"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightgrpc "github.com/enrichoalkalas01/mytracelight-go/grpc"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightgrpc "github.com/Endless-Creative-Corp/mytracelight-go/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"

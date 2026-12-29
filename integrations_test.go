@@ -254,7 +254,7 @@ func TestExtractModules(t *testing.T) {
 				},
 				Deps: []*debug.Module{
 					{
-						Path:    "github.com/enrichoalkalas01/mytracelight-go",
+						Path:    "github.com/Endless-Creative-Corp/mytracelight-go",
 						Version: "v0.5.1",
 					},
 					{
@@ -264,9 +264,9 @@ func TestExtractModules(t *testing.T) {
 				},
 			},
 			want: map[string]string{
-				"my/module":                      "(devel)",
-				"github.com/enrichoalkalas01/mytracelight-go": "v0.5.1",
-				"github.com/gin-gonic/gin":       "v1.4.0",
+				"my/module": "(devel)",
+				"github.com/Endless-Creative-Corp/mytracelight-go": "v0.5.1",
+				"github.com/gin-gonic/gin":                         "v1.4.0",
 			},
 		},
 		{
@@ -278,7 +278,7 @@ func TestExtractModules(t *testing.T) {
 				},
 				Deps: []*debug.Module{
 					{
-						Path:    "github.com/enrichoalkalas01/mytracelight-go",
+						Path:    "github.com/Endless-Creative-Corp/mytracelight-go",
 						Version: "v0.5.1",
 						Replace: &debug.Module{
 							Path: "pkg/mytracelight",
@@ -287,8 +287,8 @@ func TestExtractModules(t *testing.T) {
 				},
 			},
 			want: map[string]string{
-				"my/module":                      "(devel)",
-				"github.com/enrichoalkalas01/mytracelight-go": "v0.5.1 => pkg/mytracelight",
+				"my/module": "(devel)",
+				"github.com/Endless-Creative-Corp/mytracelight-go": "v0.5.1 => pkg/mytracelight",
 			},
 		},
 		{

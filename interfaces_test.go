@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/attribute"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/telemetry"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go/attribute"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/telemetry"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 )
 
@@ -691,11 +691,11 @@ func TestStructSnapshots(t *testing.T) {
 	}
 
 	testCases := []struct {
-		testName     string
+		testName           string
 		mytracelightStruct interface{}
 	}{
 		{
-			testName:     "span",
+			testName:           "span",
 			mytracelightStruct: testSpan,
 		},
 		{

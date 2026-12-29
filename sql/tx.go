@@ -4,7 +4,7 @@ import (
 	"database/sql/driver"
 	"sync/atomic"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 )
 
 // mytracelightTx wraps a driver.Tx. It also holds the current active span of

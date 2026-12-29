@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/otel/baggage"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/otel/baggage"
 	"github.com/google/go-cmp/cmp"
 )
 

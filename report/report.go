@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
 )
 
 // ClientReport is the payload sent to MyTraceLight for tracking discarded events.

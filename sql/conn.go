@@ -5,7 +5,7 @@ import (
 	"database/sql/driver"
 	"errors"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 )
 
 // mytracelightConn wraps a driver.Conn.

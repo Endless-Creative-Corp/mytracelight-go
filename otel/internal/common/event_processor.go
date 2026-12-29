@@ -3,7 +3,7 @@ package common
 import (
 	"context"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 	"go.opentelemetry.io/otel/trace"
 )
 

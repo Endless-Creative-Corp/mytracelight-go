@@ -5,15 +5,15 @@
 
 # Official MyTraceLight Integration for slog
 
-**Go.dev Documentation:** https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/slog
-**Example Usage:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/slog
+**Go.dev Documentation:** https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go/slog
+**Example Usage:** https://github.com/Endless-Creative-Corp/mytracelight-go/tree/main/_examples/slog
 
 ---
 
 ## Installation
 
 ```sh
-go get github.com/enrichoalkalas01/mytracelight-go/slog
+go get github.com/Endless-Creative-Corp/mytracelight-go/slog
 
 ```
 
@@ -26,8 +26,8 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightslog "github.com/enrichoalkalas01/mytracelight-go/slog"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightslog "github.com/Endless-Creative-Corp/mytracelight-go/slog"
 )
 
 func main() {

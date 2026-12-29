@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightfasthttp "github.com/enrichoalkalas01/mytracelight-go/fasthttp"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightfasthttp "github.com/Endless-Creative-Corp/mytracelight-go/fasthttp"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/valyala/fasthttp"

@@ -5,13 +5,13 @@
 
 # Official MyTraceLight Logrus Hook for MyTraceLight-go SDK
 
-**Go.dev Documentation:** https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/logrus  
-**Example Usage:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/logrus
+**Go.dev Documentation:** https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go/logrus  
+**Example Usage:** https://github.com/Endless-Creative-Corp/mytracelight-go/tree/main/_examples/logrus
 
 ## Installation
 
 ```sh
-go get github.com/enrichoalkalas01/mytracelight-go/logrus
+go get github.com/Endless-Creative-Corp/mytracelight-go/logrus
 ```
 
 ## Usage
@@ -23,8 +23,8 @@ import (
 	"time"
 
 	"github.com/sirupsen/logrus"
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightlogrus "github.com/enrichoalkalas01/mytracelight-go/logrus"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightlogrus "github.com/Endless-Creative-Corp/mytracelight-go/logrus"
 )
 
 func main() {

@@ -3,8 +3,8 @@ package mytracelightgrpc
 import (
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"google.golang.org/grpc/metadata"
 )

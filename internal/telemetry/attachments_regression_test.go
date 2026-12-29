@@ -3,11 +3,11 @@ package telemetry_test
 import (
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/telemetry"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/telemetry"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

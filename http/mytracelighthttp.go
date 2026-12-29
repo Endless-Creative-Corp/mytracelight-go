@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/httputils"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/traceutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/httputils"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/traceutils"
 )
 
 // The identifier of the HTTP SDK.

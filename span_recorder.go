@@ -3,7 +3,7 @@ package mytracelight
 import (
 	"sync"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
 )
 
 // A spanRecorder stores a span tree that makes up a transaction. Safe for

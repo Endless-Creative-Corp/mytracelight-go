@@ -35,18 +35,18 @@ func TestSplitQualifiedFunctionName(t *testing.T) {
 		{"runtime.Callers", "runtime", "Callers"},
 		{"main.main.func1", "main", "main.func1"},
 		{
-			"github.com/enrichoalkalas01/mytracelight-go.Init",
-			"github.com/enrichoalkalas01/mytracelight-go",
+			"github.com/Endless-Creative-Corp/mytracelight-go.Init",
+			"github.com/Endless-Creative-Corp/mytracelight-go",
 			"Init",
 		},
 		{
-			"github.com/enrichoalkalas01/mytracelight-go.(*Hub).Flush",
-			"github.com/enrichoalkalas01/mytracelight-go",
+			"github.com/Endless-Creative-Corp/mytracelight-go.(*Hub).Flush",
+			"github.com/Endless-Creative-Corp/mytracelight-go",
 			"(*Hub).Flush",
 		},
 		{
-			"github.com/enrichoalkalas01/mytracelight-go.Test.func2.1.1",
-			"github.com/enrichoalkalas01/mytracelight-go",
+			"github.com/Endless-Creative-Corp/mytracelight-go.Test.func2.1.1",
+			"github.com/Endless-Creative-Corp/mytracelight-go",
 			"Test.func2.1.1",
 		},
 		{
@@ -88,22 +88,22 @@ func TestCreateFrames(t *testing.T) {
 					File:     "/goroot/src/testing/testing.go",
 				},
 				{
-					Function: "github.com/enrichoalkalas01/mytracelight-go_test.TestNewStacktrace.func1",
+					Function: "github.com/Endless-Creative-Corp/mytracelight-go_test.TestNewStacktrace.func1",
 					File:     "/somewhere/mytracelight/mytracelight-go/stacktrace_external_test.go",
 				},
 				{
-					Function: "github.com/enrichoalkalas01/mytracelight-go.StacktraceTestHelper.NewStacktrace",
+					Function: "github.com/Endless-Creative-Corp/mytracelight-go.StacktraceTestHelper.NewStacktrace",
 					File:     "/somewhere/mytracelight/mytracelight-go/stacktrace_test.go",
 				},
 				{
-					Function: "github.com/enrichoalkalas01/mytracelight-go.NewStacktrace",
+					Function: "github.com/Endless-Creative-Corp/mytracelight-go.NewStacktrace",
 					File:     "/somewhere/mytracelight/mytracelight-go/stacktrace.go",
 				},
 			},
 			out: []Frame{
 				{
 					Function: "TestNewStacktrace.func1",
-					Module:   "github.com/enrichoalkalas01/mytracelight-go_test",
+					Module:   "github.com/Endless-Creative-Corp/mytracelight-go_test",
 					AbsPath:  "/somewhere/mytracelight/mytracelight-go/stacktrace_external_test.go",
 					InApp:    true,
 				},
@@ -113,11 +113,11 @@ func TestCreateFrames(t *testing.T) {
 		{
 			in: []runtime.Frame{
 				{
-					Function: "github.com/enrichoalkalas01/mytracelight-go/http/integration.Example.Integration",
+					Function: "github.com/Endless-Creative-Corp/mytracelight-go/http/integration.Example.Integration",
 					File:     "/somewhere/mytracelight/mytracelight-go/http/integration/integration.go",
 				},
 				{
-					Function: "github.com/enrichoalkalas01/mytracelight-go/http.(*Handler).Handle",
+					Function: "github.com/Endless-Creative-Corp/mytracelight-go/http.(*Handler).Handle",
 					File:     "/somewhere/mytracelight/mytracelight-go/http/mytracelighthttp.go",
 				},
 				{

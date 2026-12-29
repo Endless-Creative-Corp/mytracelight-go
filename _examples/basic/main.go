@@ -19,7 +19,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 )
 
 // release is the release of this program that will be reported to MyTraceLight.

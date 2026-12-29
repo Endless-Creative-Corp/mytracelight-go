@@ -1,4 +1,4 @@
-module github.com/enrichoalkalas01/mytracelight-go
+module github.com/Endless-Creative-Corp/mytracelight-go
 
 go 1.26.0
 

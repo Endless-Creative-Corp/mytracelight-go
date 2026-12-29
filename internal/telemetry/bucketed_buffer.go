@@ -5,9 +5,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
-	"github.com/enrichoalkalas01/mytracelight-go/report"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/report"
 )
 
 const (

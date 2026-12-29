@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
 )
 
 type contextKey int

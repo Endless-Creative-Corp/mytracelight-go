@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
-	mytracelightnegroni "github.com/enrichoalkalas01/mytracelight-go/negroni"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
+	mytracelightnegroni "github.com/Endless-Creative-Corp/mytracelight-go/negroni"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/urfave/negroni/v3"

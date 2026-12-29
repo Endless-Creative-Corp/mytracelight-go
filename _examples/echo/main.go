@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightecho "github.com/enrichoalkalas01/mytracelight-go/echo"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightecho "github.com/Endless-Creative-Corp/mytracelight-go/echo"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 )

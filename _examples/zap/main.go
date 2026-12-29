@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightzap "github.com/enrichoalkalas01/mytracelight-go/zap"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightzap "github.com/Endless-Creative-Corp/mytracelight-go/zap"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )

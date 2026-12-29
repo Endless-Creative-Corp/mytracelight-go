@@ -1,12 +1,12 @@
-module github.com/enrichoalkalas01/mytracelight-go/sql
+module github.com/Endless-Creative-Corp/mytracelight-go/sql
 
 go 1.26.0
 
-replace github.com/enrichoalkalas01/mytracelight-go => ../
+replace github.com/Endless-Creative-Corp/mytracelight-go => ../
 
 require (
 	github.com/DataDog/go-sqllexer v0.2.1
-	github.com/enrichoalkalas01/mytracelight-go v0.50.1
+	github.com/Endless-Creative-Corp/mytracelight-go v0.51.1
 	github.com/google/go-cmp v0.7.0
 	github.com/stretchr/testify v1.11.1
 )

@@ -68,8 +68,8 @@ Include sections in this exact order (only include sections that have content):
 ## Formatting Rules
 
 ### Pull Request Links
-- Always use format: `([#NUMBER](https://github.com/enrichoalkalas01/mytracelight-go/pull/NUMBER))`
-- For issues: `([#NUMBER](https://github.com/enrichoalkalas01/mytracelight-go/issues/NUMBER))`
+- Always use format: `([#NUMBER](https://github.com/Endless-Creative-Corp/mytracelight-go/pull/NUMBER))`
+- For issues: `([#NUMBER](https://github.com/Endless-Creative-Corp/mytracelight-go/issues/NUMBER))`
 
 ### Code Examples
 - Use Go syntax highlighting: ````go
@@ -131,12 +131,12 @@ The MyTraceLight SDK team is happy to announce the immediate availability of MyT
 
 ### Features
 
-- Allow flush to be used multiple times without issues, particularly for the batch logger ([#1051](https://github.com/enrichoalkalas01/mytracelight-go/pull/1051))
+- Allow flush to be used multiple times without issues, particularly for the batch logger ([#1051](https://github.com/Endless-Creative-Corp/mytracelight-go/pull/1051))
 
 ### Bug Fixes
 
-- Fix race condition in `Scope.GetSpan()` method by adding proper mutex locking ([#1044](https://github.com/enrichoalkalas01/mytracelight-go/pull/1044))
-- Guard transport on `Close()` to prevent panic when called multiple times ([#1044](https://github.com/enrichoalkalas01/mytracelight-go/pull/1044))
+- Fix race condition in `Scope.GetSpan()` method by adding proper mutex locking ([#1044](https://github.com/Endless-Creative-Corp/mytracelight-go/pull/1044))
+- Guard transport on `Close()` to prevent panic when called multiple times ([#1044](https://github.com/Endless-Creative-Corp/mytracelight-go/pull/1044))
 ```
 
 ## Quality Checklist

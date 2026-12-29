@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightgin "github.com/enrichoalkalas01/mytracelight-go/gin"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightgin "github.com/Endless-Creative-Corp/mytracelight-go/gin"
 	"github.com/gin-gonic/gin"
 )
 

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"net/http"
 
-	mytracelightnegroni "github.com/enrichoalkalas01/mytracelight-go/negroni"
+	mytracelightnegroni "github.com/Endless-Creative-Corp/mytracelight-go/negroni"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 	"github.com/urfave/negroni/v3"
 )
 

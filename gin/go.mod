@@ -1,11 +1,11 @@
-module github.com/enrichoalkalas01/mytracelight-go/gin
+module github.com/Endless-Creative-Corp/mytracelight-go/gin
 
 go 1.26.0
 
-replace github.com/enrichoalkalas01/mytracelight-go => ../
+replace github.com/Endless-Creative-Corp/mytracelight-go => ../
 
 require (
-	github.com/enrichoalkalas01/mytracelight-go v0.50.1
+	github.com/Endless-Creative-Corp/mytracelight-go v0.51.1
 	github.com/gin-gonic/gin v1.9.1
 	github.com/google/go-cmp v0.7.0
 )

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
 )
 
 // TelemetryItem represents any telemetry data that can be stored in buffers.

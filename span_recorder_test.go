@@ -7,7 +7,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
 )
 
 func Test_spanRecorder_record(t *testing.T) {

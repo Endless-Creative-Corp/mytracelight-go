@@ -8,8 +8,8 @@ import (
 
 	"log/slog"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightslog "github.com/enrichoalkalas01/mytracelight-go/slog"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightslog "github.com/Endless-Creative-Corp/mytracelight-go/slog"
 )
 
 func main() {

@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	sqllexer "github.com/DataDog/go-sqllexer"
-	"github.com/enrichoalkalas01/mytracelight-go/sql/internal/dbsystem"
+	"github.com/Endless-Creative-Corp/mytracelight-go/sql/internal/dbsystem"
 )
 
 type DatabaseSystem = dbsystem.Name

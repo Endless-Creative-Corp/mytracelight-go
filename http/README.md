@@ -5,14 +5,14 @@
 
 # Official MyTraceLight net/http Handler for MyTraceLight-go SDK
 
-**go.dev:** https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/http
+**go.dev:** https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go/http
 
-**Example:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/http
+**Example:** https://github.com/Endless-Creative-Corp/mytracelight-go/tree/main/_examples/http
 
 ## Installation
 
 ```sh
-go get github.com/enrichoalkalas01/mytracelight-go/http
+go get github.com/Endless-Creative-Corp/mytracelight-go/http
 ```
 
 ```go
@@ -20,8 +20,8 @@ import (
     "fmt"
     "net/http"
 
-    "github.com/enrichoalkalas01/mytracelight-go"
-    mytracelighthttp "github.com/enrichoalkalas01/mytracelight-go/http"
+    "github.com/Endless-Creative-Corp/mytracelight-go"
+    mytracelighthttp "github.com/Endless-Creative-Corp/mytracelight-go/http"
 )
 
 // To initialize MyTraceLight's handler, you need to initialize MyTraceLight itself beforehand
@@ -67,7 +67,7 @@ Timeout         time.Duration
 
 ## Usage
 
-`mytracelighthttp` attaches an instance of `*mytracelight.Hub` (https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go#Hub) to the request's context, which makes it available throughout the rest of the request's lifetime.
+`mytracelighthttp` attaches an instance of `*mytracelight.Hub` (https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go#Hub) to the request's context, which makes it available throughout the rest of the request's lifetime.
 You can access it by using the `mytracelight.GetHubFromContext()` method on the request itself in any of your proceeding middleware and routes.
 And it should be used instead of the global `mytracelight.CaptureMessage`, `mytracelight.CaptureException`, or any other calls, as it keeps the separation of data between the requests.
 

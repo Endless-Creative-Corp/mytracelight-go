@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightlogrus "github.com/enrichoalkalas01/mytracelight-go/logrus"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightlogrus "github.com/Endless-Creative-Corp/mytracelight-go/logrus"
 	"github.com/sirupsen/logrus"
 )
 

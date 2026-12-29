@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/attribute"
 	"go.uber.org/zap/zapcore"
 )
 

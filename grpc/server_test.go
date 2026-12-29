@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightgrpc "github.com/enrichoalkalas01/mytracelight-go/grpc"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightgrpc "github.com/Endless-Creative-Corp/mytracelight-go/grpc"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

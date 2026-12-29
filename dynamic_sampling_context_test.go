@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 )
 
 func TestDynamicSamplingContextFromHeader(t *testing.T) {

@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
-	internalHttp "github.com/enrichoalkalas01/mytracelight-go/internal/http"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
+	internalHttp "github.com/Endless-Creative-Corp/mytracelight-go/internal/http"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	pkgErrors "github.com/pkg/errors"

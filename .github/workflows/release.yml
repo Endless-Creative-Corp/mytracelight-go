@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and check only. To publish by hand, untick this and select a tag as the ref.
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+# The Go proxy reads versions from git tags, so nothing is uploaded: this workflow
+# validates the tags and creates the GitHub release.
+#
+# Tag scheme: the root module uses vX.Y.Z, a submodule in <dir> uses <dir>/vX.Y.Z
+# (gin/vX.Y.Z, otel/otlp/vX.Y.Z), all on the same commit. Push the submodule tags
+# first and the root tag last and on its own: GitHub creates no push event when more
+# than three tags are pushed at once.
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          check-latest: true
+          cache-dependency-path: '**/go.sum'
+      - name: Submodules require the root version in SDKVersion
+        run: |
+          version=$(sed -n 's/^const SDKVersion = "\(.*\)"/\1/p' mytracelight.go)
+          echo "SDKVersion $version"
+          root=github.com/Endless-Creative-Corp/mytracelight-go
+          for f in $(git ls-files '*/go.mod'); do
+            bad=$(go mod edit -json "$f" | jq -r --arg r "$root" --arg v "v$version" \
+              '.Require[] | select((.Path == $r or (.Path | startswith($r + "/"))) and .Version != $v) | .Path + " " + .Version')
+            if [ -n "$bad" ]; then echo "$f requires $bad, expected v$version"; exit 1; fi
+          done
+      - name: Every module is tagged on this commit
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          grep -qF "SDKVersion = \"${GITHUB_REF_NAME#v}\"" mytracelight.go
+          head=$(git rev-parse HEAD)
+          for f in $(git ls-files '*/go.mod'); do
+            dir=${f%/go.mod}
+            [ "$dir" = crosstest ] && continue
+            tag="$dir/$GITHUB_REF_NAME"
+            [ "$(git rev-parse -q --verify "$tag^{commit}")" = "$head" ] || { echo "missing or misplaced tag $tag"; exit 1; }
+          done
+      - run: go vet work
+      - run: go test -count=1 -timeout 300s work
+      - name: Verify module checksums
+        run: |
+          for f in $(git ls-files '*go.mod'); do (cd "$(dirname "$f")" && GOWORK=off go mod verify); done
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/') && (github.event_name == 'push' || !inputs.dry_run)
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

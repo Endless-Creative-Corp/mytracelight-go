@@ -5,20 +5,20 @@
 
 # Official MyTraceLight Fiber v3 Handler for MyTraceLight-go SDK
 
-**Godoc:** https://godoc.org/github.com/enrichoalkalas01/mytracelight-go/fiberv3
+**Godoc:** https://godoc.org/github.com/Endless-Creative-Corp/mytracelight-go/fiberv3
 
 ## Installation
 
 ```sh
-go get github.com/enrichoalkalas01/mytracelight-go/fiberv3
+go get github.com/Endless-Creative-Corp/mytracelight-go/fiberv3
 ```
 
 ```go
 import (
 	"fmt"
 	fiber "github.com/gofiber/fiber/v3"
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightfiber "github.com/enrichoalkalas01/mytracelight-go/fiberv3"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightfiber "github.com/Endless-Creative-Corp/mytracelight-go/fiberv3"
 )
 ```
 

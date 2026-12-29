@@ -11,8 +11,8 @@ import (
 	fiber "github.com/gofiber/fiber/v3"
 	"github.com/gofiber/utils/v2"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
 )
 
 const (

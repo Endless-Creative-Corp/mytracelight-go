@@ -1,7 +1,7 @@
 package report
 
 import (
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
 )
 
 // OutcomeKey uniquely identifies an outcome bucket for aggregation.

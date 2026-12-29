@@ -4,8 +4,8 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/attribute"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/attribute"
 )
 
 // Majority of the code in this package is derived from https://github.com/samber/slog-mytracelight AND https://github.com/samber/slog-common

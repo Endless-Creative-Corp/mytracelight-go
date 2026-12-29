@@ -13,13 +13,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debug"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
-	httpInternal "github.com/enrichoalkalas01/mytracelight-go/internal/http"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/telemetry"
-	"github.com/enrichoalkalas01/mytracelight-go/report"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debug"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
+	httpInternal "github.com/Endless-Creative-Corp/mytracelight-go/internal/http"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/telemetry"
+	"github.com/Endless-Creative-Corp/mytracelight-go/report"
 )
 
 // The identifier of the SDK.

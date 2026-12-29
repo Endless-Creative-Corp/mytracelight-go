@@ -1,6 +1,6 @@
 # MyTraceLight Go SDK
 
-Single-module Go SDK with integration sub-modules in `github.com/enrichoalkalas01/mytracelight-go`.
+Single-module Go SDK with integration sub-modules in `github.com/Endless-Creative-Corp/mytracelight-go`.
 
 ## Commit Attribution
 

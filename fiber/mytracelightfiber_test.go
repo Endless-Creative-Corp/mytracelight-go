@@ -13,9 +13,9 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cache"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightfiber "github.com/enrichoalkalas01/mytracelight-go/fiber"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightfiber "github.com/Endless-Creative-Corp/mytracelight-go/fiber"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 )

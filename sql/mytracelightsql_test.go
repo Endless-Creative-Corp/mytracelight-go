@@ -6,8 +6,8 @@ import (
 	"database/sql/driver"
 	"testing"
 
-	mytracelightsql "github.com/enrichoalkalas01/mytracelight-go/sql"
-	"github.com/enrichoalkalas01/mytracelight-go/sql/internal/fakedriver"
+	mytracelightsql "github.com/Endless-Creative-Corp/mytracelight-go/sql"
+	"github.com/Endless-Creative-Corp/mytracelight-go/sql/internal/fakedriver"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

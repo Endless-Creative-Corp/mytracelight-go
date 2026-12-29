@@ -24,8 +24,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelighthttp "github.com/enrichoalkalas01/mytracelight-go/http"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelighthttp "github.com/Endless-Creative-Corp/mytracelight-go/http"
 )
 
 var addr = flag.String("addr", "127.0.0.1:3000", "bind address")

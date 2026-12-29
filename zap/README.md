@@ -5,7 +5,7 @@ This package provides a [zap](https://github.com/uber-go/zap) `Core` implementat
 ## Installation
 
 ```bash
-go get github.com/enrichoalkalas01/mytracelight-go/zap
+go get github.com/Endless-Creative-Corp/mytracelight-go/zap
 ```
 
 ## Usage
@@ -17,8 +17,8 @@ import (
     "context"
     "time"
 
-    "github.com/enrichoalkalas01/mytracelight-go"
-    mytracelightzap "github.com/enrichoalkalas01/mytracelight-go/zap"
+    "github.com/Endless-Creative-Corp/mytracelight-go"
+    mytracelightzap "github.com/Endless-Creative-Corp/mytracelight-go/zap"
     "go.uber.org/zap"
     "go.uber.org/zap/zapcore"
 )
@@ -76,8 +76,8 @@ import (
     "os"
     "time"
 
-    "github.com/enrichoalkalas01/mytracelight-go"
-    mytracelightzap "github.com/enrichoalkalas01/mytracelight-go/zap"
+    "github.com/Endless-Creative-Corp/mytracelight-go"
+    mytracelightzap "github.com/Endless-Creative-Corp/mytracelight-go/zap"
     "go.uber.org/zap"
     "go.uber.org/zap/zapcore"
 )

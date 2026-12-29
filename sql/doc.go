@@ -7,8 +7,8 @@
 //
 //	import (
 //	    _ "modernc.org/sqlite"
-//	    "github.com/enrichoalkalas01/mytracelight-go"
-//	    mytracelightsql "github.com/enrichoalkalas01/mytracelight-go/sql"
+//	    "github.com/Endless-Creative-Corp/mytracelight-go"
+//	    mytracelightsql "github.com/Endless-Creative-Corp/mytracelight-go/sql"
 //	)
 //
 //	db, err := mytracelightsql.Open("sqlite", ":memory:",

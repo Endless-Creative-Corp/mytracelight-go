@@ -10,10 +10,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
-	reportpkg "github.com/enrichoalkalas01/mytracelight-go/report"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
+	reportpkg "github.com/Endless-Creative-Corp/mytracelight-go/report"
 )
 
 type testTelemetryItem struct {

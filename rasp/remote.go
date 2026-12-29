@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 )
 
 // remoteDoc is the server's RASP configuration (GET /api/0/projects/{org}/{project}/rasp/config/). Absent

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightfasthttp "github.com/enrichoalkalas01/mytracelight-go/fasthttp"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightfasthttp "github.com/Endless-Creative-Corp/mytracelight-go/fasthttp"
 	"github.com/valyala/fasthttp"
 )
 

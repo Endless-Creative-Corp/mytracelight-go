@@ -5,14 +5,14 @@
 
 # Official MyTraceLight Gin Handler for MyTraceLight-go SDK
 
-**go.dev:** https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/gin
+**go.dev:** https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go/gin
 
-**Example:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/gin
+**Example:** https://github.com/Endless-Creative-Corp/mytracelight-go/tree/main/_examples/gin
 
 ## Installation
 
 ```sh
-go get github.com/enrichoalkalas01/mytracelight-go/gin
+go get github.com/Endless-Creative-Corp/mytracelight-go/gin
 ```
 
 ```go
@@ -20,8 +20,8 @@ import (
     "fmt"
     "net/http"
 
-    "github.com/enrichoalkalas01/mytracelight-go"
-    mytracelightgin "github.com/enrichoalkalas01/mytracelight-go/gin"
+    "github.com/Endless-Creative-Corp/mytracelight-go"
+    mytracelightgin "github.com/Endless-Creative-Corp/mytracelight-go/gin"
     "github.com/gin-gonic/gin"
 )
 
@@ -67,7 +67,7 @@ Timeout         time.Duration
 
 ## Usage
 
-`mytracelightgin` attaches an instance of `*mytracelight.Hub` (https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go#Hub) to the `*gin.Context`, which makes it available throughout the rest of the request's lifetime.
+`mytracelightgin` attaches an instance of `*mytracelight.Hub` (https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go#Hub) to the `*gin.Context`, which makes it available throughout the rest of the request's lifetime.
 You can access it by using the `mytracelightgin.GetHubFromContext()` method on the context itself in any of your proceeding middleware and routes.
 And it should be used instead of the global `mytracelight.CaptureMessage`, `mytracelight.CaptureException`, or any other calls, as it keeps the separation of data between the requests.
 

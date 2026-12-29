@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
 )
 
 var errNoSerializableItems = errors.New("item container contains no serializable items")

@@ -68,7 +68,7 @@ func TestRevisionFromBuildInfo(t *testing.T) {
 		},
 		Deps: []*debug.Module{
 			{
-				Path:    "github.com/enrichoalkalas01/mytracelight-go",
+				Path:    "github.com/Endless-Creative-Corp/mytracelight-go",
 				Version: "v0.23.1",
 				Replace: &debug.Module{
 					Path: "pkg/mytracelight",
@@ -94,7 +94,7 @@ func TestRevisionFromBuildInfoNoVcsInformation(t *testing.T) {
 		},
 		Deps: []*debug.Module{
 			{
-				Path:    "github.com/enrichoalkalas01/mytracelight-go",
+				Path:    "github.com/Endless-Creative-Corp/mytracelight-go",
 				Version: "v0.23.1",
 				Replace: &debug.Module{
 					Path: "pkg/mytracelight",

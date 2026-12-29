@@ -1,7 +1,7 @@
 package mytracelight
 
 import (
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 )
 
 var assertEqual = testutils.AssertEqual

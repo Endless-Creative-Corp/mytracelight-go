@@ -14,15 +14,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
-	"github.com/enrichoalkalas01/mytracelight-go/report"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/report"
 )
 
 const (
 	MyTraceLightTraceHeader   = "sentry-trace"
 	MyTraceLightBaggageHeader = "baggage"
-	TraceparentHeader   = "traceparent"
+	TraceparentHeader         = "traceparent"
 )
 
 // SpanOrigin indicates what created a trace or a span. See: https://docs.mytracelight.my.id/develop/sdk/performance/trace-origin/
@@ -499,7 +499,7 @@ func (s *Span) doFinish() {
 	}
 
 	// TODO(tracing): add breadcrumbs
-	// (see https://github.com/enrichoalkalas01/mytracelight-python/blob/f6f3525f8812f609/mytracelight_sdk/tracing.py#L372)
+	// (see https://github.com/Endless-Creative-Corp/mytracelight-python/blob/f6f3525f8812f609/mytracelight_sdk/tracing.py#L372)
 
 	hub.CaptureEvent(event)
 }

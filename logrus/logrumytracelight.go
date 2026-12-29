@@ -8,9 +8,9 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/attribute"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/attribute"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
 	"github.com/sirupsen/logrus"
 )
 

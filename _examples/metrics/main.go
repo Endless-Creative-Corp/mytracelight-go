@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/attribute"
-	mytracelighthttp "github.com/enrichoalkalas01/mytracelight-go/http"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/attribute"
+	mytracelighthttp "github.com/Endless-Creative-Corp/mytracelight-go/http"
 )
 
 var meter mytracelight.Meter

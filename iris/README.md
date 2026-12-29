@@ -5,22 +5,22 @@
 
 # Official MyTraceLight [Iris](https://github.com/kataras/iris) Handler for MyTraceLight-go SDK
 
-**go.dev:** https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/iris
+**go.dev:** https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go/iris
 
-**Example:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/iris
+**Example:** https://github.com/Endless-Creative-Corp/mytracelight-go/tree/main/_examples/iris
 
 ## Installation
 
 ```sh
-go get github.com/enrichoalkalas01/mytracelight-go/iris
+go get github.com/Endless-Creative-Corp/mytracelight-go/iris
 ```
 
 ```go
 import (
     "fmt"
 
-    "github.com/enrichoalkalas01/mytracelight-go"
-    mytracelightiris "github.com/enrichoalkalas01/mytracelight-go/iris"
+    "github.com/Endless-Creative-Corp/mytracelight-go"
+    mytracelightiris "github.com/Endless-Creative-Corp/mytracelight-go/iris"
     "github.com/kataras/iris/v12"
 )
 
@@ -66,7 +66,7 @@ Timeout         time.Duration
 
 ## Usage
 
-`mytracelightiris` attaches an instance of `*mytracelight.Hub` (https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go#Hub) to the `iris.Context`, which makes it available throughout the rest of the request's lifetime.
+`mytracelightiris` attaches an instance of `*mytracelight.Hub` (https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go#Hub) to the `iris.Context`, which makes it available throughout the rest of the request's lifetime.
 You can access it by using the `mytracelightiris.GetHubFromContext()` method on the context itself in any of your proceeding middleware and routes.
 And it should be used instead of the global `mytracelight.CaptureMessage`, `mytracelight.CaptureException`, or any other calls, as it keeps the separation of data between the requests.
 

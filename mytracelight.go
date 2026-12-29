@@ -6,7 +6,7 @@ import (
 )
 
 // The version of the SDK.
-const SDKVersion = "0.50.1"
+const SDKVersion = "0.51.1"
 
 // apiVersion is the minimum version of the MyTraceLight API compatible with the
 // mytracelight-go SDK.

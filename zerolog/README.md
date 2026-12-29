@@ -5,8 +5,8 @@
 
 # Official MyTraceLight Zerolog Writer for MyTraceLight-Go SDK
 
-**Go.dev Documentation:** https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/zerolog  
-**Example Usage:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/zerolog
+**Go.dev Documentation:** https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go/zerolog  
+**Example Usage:** https://github.com/Endless-Creative-Corp/mytracelight-go/tree/main/_examples/zerolog
 
 ## Overview
 
@@ -15,7 +15,7 @@ This package provides a writer for the [Zerolog](https://github.com/rs/zerolog) 
 ## Installation
 
 ```sh
-go get github.com/enrichoalkalas01/mytracelight-go/zerolog
+go get github.com/Endless-Creative-Corp/mytracelight-go/zerolog
 ```
 
 ## Usage
@@ -27,8 +27,8 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightzerolog "github.com/enrichoalkalas01/mytracelight-go/zerolog"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightzerolog "github.com/Endless-Creative-Corp/mytracelight-go/zerolog"
 )
 
 func main() {

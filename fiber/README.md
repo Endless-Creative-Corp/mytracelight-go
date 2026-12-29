@@ -5,22 +5,22 @@
 
 # Official MyTraceLight fiber Handler for MyTraceLight-go SDK
 
-**Godoc:** https://godoc.org/github.com/enrichoalkalas01/mytracelight-go/fiber
+**Godoc:** https://godoc.org/github.com/Endless-Creative-Corp/mytracelight-go/fiber
 
-**Example:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/example/fiber
+**Example:** https://github.com/Endless-Creative-Corp/mytracelight-go/tree/main/example/fiber
 
 ## Installation
 
 ```sh
-go get github.com/enrichoalkalas01/mytracelight-go/fiber
+go get github.com/Endless-Creative-Corp/mytracelight-go/fiber
 ```
 
 ```go
 import (
 	"fmt"
 	"github.com/gofiber/fiber/v2"
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightfiber "github.com/enrichoalkalas01/mytracelight-go/fiber"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightfiber "github.com/Endless-Creative-Corp/mytracelight-go/fiber"
 	"github.com/gofiber/fiber/v2/utils"
 )
 ```
@@ -66,7 +66,7 @@ Timeout time.Duration
 
 ## Usage
 
-`mytracelightfiber` attaches an instance of `*mytracelight.Hub` (https://godoc.org/github.com/enrichoalkalas01/mytracelight-go#Hub) to the request's context, which makes it available throughout the rest of the request's lifetime.
+`mytracelightfiber` attaches an instance of `*mytracelight.Hub` (https://godoc.org/github.com/Endless-Creative-Corp/mytracelight-go#Hub) to the request's context, which makes it available throughout the rest of the request's lifetime.
 You can access it by using the `mytracelightfiber.GetHubFromContext()` method on the context itself in any of your proceeding middleware and routes.
 And it should be used instead of the global `mytracelight.CaptureMessage`, `mytracelight.CaptureException`, or any other calls, as it keeps the separation of data between the requests.
 
@@ -127,7 +127,7 @@ mytracelight.Init(mytracelight.ClientOptions{
 ## Runtime protection (RASP)
 
 `mytracelightfiber.RASP` adds runtime application self-protection from package
-[`rasp`](https://godoc.org/github.com/enrichoalkalas01/mytracelight-go/rasp): it inspects the path, query,
+[`rasp`](https://godoc.org/github.com/Endless-Creative-Corp/mytracelight-go/rasp): it inspects the path, query,
 selected headers, cookies and form/JSON bodies for SQL injection, XSS, path traversal, command injection,
 SSRF, Log4Shell, template injection and scanner traffic, and keeps the request's inputs in `c.UserContext()`
 so the sink helpers (`rasp.WrapConnector` for `database/sql`, `rasp.Command`, `rasp.Open`,

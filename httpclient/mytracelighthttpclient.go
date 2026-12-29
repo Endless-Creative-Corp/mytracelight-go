@@ -1,7 +1,7 @@
 // Package mytracelighthttpclient provides MyTraceLight integration for Requests modules to enable distributed tracing between services.
 // It is compatible with `net/http.RoundTripper`.
 //
-//	import mytracelighthttpclient "github.com/enrichoalkalas01/mytracelight-go/httpclient"
+//	import mytracelighthttpclient "github.com/Endless-Creative-Corp/mytracelight-go/httpclient"
 //
 //	roundTrippper := mytracelighthttpclient.NewMyTraceLightRoundTripper(nil, nil)
 //	client := &http.Client{
@@ -17,8 +17,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/httputils"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/httputils"
 )
 
 // MyTraceLightRoundTripTracerOption provides a specific type in which defines the option for MyTraceLightRoundTripper.

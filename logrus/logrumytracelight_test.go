@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/attribute"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/attribute"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/sirupsen/logrus"
@@ -120,7 +120,9 @@ func TestLogHookNoopHubProviderFallsBack(t *testing.T) {
 	}
 	t.Cleanup(client.Close)
 	hook := NewLogHookFromClient([]logrus.Level{logrus.InfoLevel}, client)
-	hook.SetHubProvider(func() *mytracelight.Hub { return mytracelight.NewHub(mytracelight.NewNoopClient(), mytracelight.NewScope()) })
+	hook.SetHubProvider(func() *mytracelight.Hub {
+		return mytracelight.NewHub(mytracelight.NewNoopClient(), mytracelight.NewScope())
+	})
 	ctx := mytracelight.SetHubOnContext(context.Background(), mytracelight.NewHub(client, mytracelight.NewScope()))
 
 	assert.NoError(t, hook.Fire(&logrus.Entry{Context: ctx, Level: logrus.InfoLevel, Message: "fallback log"}))

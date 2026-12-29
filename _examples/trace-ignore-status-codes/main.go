@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelighthttp "github.com/enrichoalkalas01/mytracelight-go/http"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelighthttp "github.com/Endless-Creative-Corp/mytracelight-go/http"
 )
 
 func main() {

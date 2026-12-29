@@ -8,8 +8,8 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
 	"github.com/valyala/fasthttp"
 )
 

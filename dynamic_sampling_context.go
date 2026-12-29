@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/otel/baggage"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/otel/baggage"
 )
 
 const (

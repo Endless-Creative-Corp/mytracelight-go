@@ -32,7 +32,7 @@ process:
    - Be your own first reviewer. Make sure your code compiles and passes the
      existing tests.
 
-[new-issue]: https://github.com/enrichoalkalas01/mytracelight-go/issues/new/choose
+[new-issue]: https://github.com/Endless-Creative-Corp/mytracelight-go/issues/new/choose
 [commit-guide]: https://docs.mytracelight.my.id/develop/code-review/#commit-guidelines
 [pr-guide]: https://docs.mytracelight.my.id/develop/code-review/#guidelines-for-submitters
 

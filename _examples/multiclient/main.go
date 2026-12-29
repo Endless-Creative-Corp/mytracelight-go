@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 )
 
 type pickleIntegration struct{}

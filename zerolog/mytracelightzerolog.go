@@ -6,8 +6,8 @@ import (
 	"io"
 	"time"
 
+	mytracelight "github.com/Endless-Creative-Corp/mytracelight-go"
 	"github.com/buger/jsonparser"
-	mytracelight "github.com/enrichoalkalas01/mytracelight-go"
 	"github.com/rs/zerolog"
 )
 

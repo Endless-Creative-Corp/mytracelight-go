@@ -1,8 +1,8 @@
 package mytracelightotel
 
 import (
-	"github.com/enrichoalkalas01/mytracelight-go"
-	"github.com/enrichoalkalas01/mytracelight-go/otel/internal/common"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go/otel/internal/common"
 )
 
 type integration struct{}

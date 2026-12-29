@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 )
 
 // TransportWithHooks is an http.RoundTripper that wraps an existing

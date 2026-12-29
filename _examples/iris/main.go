@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightiris "github.com/enrichoalkalas01/mytracelight-go/iris"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightiris "github.com/Endless-Creative-Corp/mytracelight-go/iris"
 	"github.com/kataras/iris/v12"
 )
 

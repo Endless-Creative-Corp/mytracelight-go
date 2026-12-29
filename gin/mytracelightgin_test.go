@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightgin "github.com/enrichoalkalas01/mytracelight-go/gin"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightgin "github.com/Endless-Creative-Corp/mytracelight-go/gin"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
 	"github.com/gin-gonic/gin"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"

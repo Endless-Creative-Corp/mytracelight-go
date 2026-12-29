@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/debuglog"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/debuglog"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
 	exec "golang.org/x/sys/execabs"
 )
 

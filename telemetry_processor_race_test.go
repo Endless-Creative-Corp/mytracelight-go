@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/ratelimit"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/telemetry"
-	"github.com/enrichoalkalas01/mytracelight-go/internal/testutils"
-	"github.com/enrichoalkalas01/mytracelight-go/report"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/ratelimit"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/telemetry"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/testutils"
+	"github.com/Endless-Creative-Corp/mytracelight-go/report"
 )
 
 // This race is between json.Marshal on the scheduler goroutine and user

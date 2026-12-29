@@ -1,35 +1,35 @@
-module github.com/enrichoalkalas01/mytracelight-go/crosstest
+module github.com/Endless-Creative-Corp/mytracelight-go/crosstest
 
 go 1.26.0
 
 replace (
-	github.com/enrichoalkalas01/mytracelight-go => ../
-	github.com/enrichoalkalas01/mytracelight-go/echo => ../echo
-	github.com/enrichoalkalas01/mytracelight-go/fasthttp => ../fasthttp
-	github.com/enrichoalkalas01/mytracelight-go/fiber => ../fiber
-	github.com/enrichoalkalas01/mytracelight-go/fiberv3 => ../fiberv3
-	github.com/enrichoalkalas01/mytracelight-go/gin => ../gin
-	github.com/enrichoalkalas01/mytracelight-go/iris => ../iris
-	github.com/enrichoalkalas01/mytracelight-go/logrus => ../logrus
-	github.com/enrichoalkalas01/mytracelight-go/negroni => ../negroni
-	github.com/enrichoalkalas01/mytracelight-go/otel => ../otel
-	github.com/enrichoalkalas01/mytracelight-go/slog => ../slog
-	github.com/enrichoalkalas01/mytracelight-go/zap => ../zap
+	github.com/Endless-Creative-Corp/mytracelight-go => ../
+	github.com/Endless-Creative-Corp/mytracelight-go/echo => ../echo
+	github.com/Endless-Creative-Corp/mytracelight-go/fasthttp => ../fasthttp
+	github.com/Endless-Creative-Corp/mytracelight-go/fiber => ../fiber
+	github.com/Endless-Creative-Corp/mytracelight-go/fiberv3 => ../fiberv3
+	github.com/Endless-Creative-Corp/mytracelight-go/gin => ../gin
+	github.com/Endless-Creative-Corp/mytracelight-go/iris => ../iris
+	github.com/Endless-Creative-Corp/mytracelight-go/logrus => ../logrus
+	github.com/Endless-Creative-Corp/mytracelight-go/negroni => ../negroni
+	github.com/Endless-Creative-Corp/mytracelight-go/otel => ../otel
+	github.com/Endless-Creative-Corp/mytracelight-go/slog => ../slog
+	github.com/Endless-Creative-Corp/mytracelight-go/zap => ../zap
 )
 
 require (
-	github.com/enrichoalkalas01/mytracelight-go v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/echo v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/fasthttp v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/fiber v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/fiberv3 v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/gin v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/iris v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/logrus v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/negroni v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/otel v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/slog v0.50.1
-	github.com/enrichoalkalas01/mytracelight-go/zap v0.50.1
+	github.com/Endless-Creative-Corp/mytracelight-go v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/echo v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/fasthttp v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/fiber v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/fiberv3 v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/gin v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/iris v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/logrus v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/negroni v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/otel v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/slog v0.51.1
+	github.com/Endless-Creative-Corp/mytracelight-go/zap v0.51.1
 	github.com/gin-gonic/gin v1.9.1
 	github.com/gofiber/fiber/v2 v2.52.14
 	github.com/gofiber/fiber/v3 v3.3.0

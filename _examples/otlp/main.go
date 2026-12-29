@@ -19,9 +19,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightotel "github.com/enrichoalkalas01/mytracelight-go/otel"
-	mytracelightotlp "github.com/enrichoalkalas01/mytracelight-go/otel/otlp"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightotel "github.com/Endless-Creative-Corp/mytracelight-go/otel"
+	mytracelightotlp "github.com/Endless-Creative-Corp/mytracelight-go/otel/otlp"
 	"go.opentelemetry.io/otel"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 )

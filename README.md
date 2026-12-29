@@ -6,8 +6,8 @@
 
 # Official MyTraceLight SDK for Go
 
-[![Go Report Card](https://goreportcard.com/badge/github.com/enrichoalkalas01/mytracelight-go)](https://goreportcard.com/report/github.com/enrichoalkalas01/mytracelight-go)
-[![go.dev](https://img.shields.io/badge/go.dev-pkg-007d9c.svg?style=flat)](https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go)
+[![Go Report Card](https://goreportcard.com/badge/github.com/Endless-Creative-Corp/mytracelight-go)](https://goreportcard.com/report/github.com/Endless-Creative-Corp/mytracelight-go)
+[![go.dev](https://img.shields.io/badge/go.dev-pkg-007d9c.svg?style=flat)](https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go)
 
 `mytracelight-go` provides a MyTraceLight client implementation for the Go programming
 language. This is the next generation of the Go SDK for [MyTraceLight](https://mytracelight.my.id/),
@@ -33,15 +33,15 @@ though support for this configuration is best-effort.
 `mytracelight-go` can be installed like any other Go library through `go get`:
 
 ```console
-$ go get github.com/enrichoalkalas01/mytracelight-go@latest
+$ go get github.com/Endless-Creative-Corp/mytracelight-go@latest
 ```
 
-Check out the [list of released versions](https://github.com/enrichoalkalas01/mytracelight-go/releases).
+Check out the [list of released versions](https://github.com/Endless-Creative-Corp/mytracelight-go/releases).
 
 ## Configuration
 
 To use `mytracelight-go`, you’ll need to import the `mytracelight-go` package and initialize
-it with your DSN and other [options](https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go#ClientOptions).
+it with your DSN and other [options](https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go#ClientOptions).
 
 If not specified in the SDK initialization, the
 [DSN](https://docs.mytracelight.my.id/product/mytracelight-basics/dsn-explainer/),
@@ -60,7 +60,7 @@ To get started, have a look at one of our [examples](_examples/):
 - [Basic error instrumentation](_examples/basic/main.go)
 - [Error and tracing for HTTP servers](_examples/http/main.go)
 
-We also provide a [complete API reference](https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go).
+We also provide a [complete API reference](https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go).
 
 For more detailed information about how to get the most out of `mytracelight-go`,
 check out the official documentation:
@@ -80,11 +80,11 @@ check out the official documentation:
 
 ## Resources
 
-- [Bug Tracker](https://github.com/enrichoalkalas01/mytracelight-go/issues)
-- [GitHub Project](https://github.com/enrichoalkalas01/mytracelight-go)
-- [![go.dev](https://img.shields.io/badge/go.dev-pkg-007d9c.svg?style=flat)](https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go)
+- [Bug Tracker](https://github.com/Endless-Creative-Corp/mytracelight-go/issues)
+- [GitHub Project](https://github.com/Endless-Creative-Corp/mytracelight-go)
+- [![go.dev](https://img.shields.io/badge/go.dev-pkg-007d9c.svg?style=flat)](https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go)
 - [![Documentation](https://img.shields.io/badge/documentation-mytracelight.io-green.svg)](https://docs.mytracelight.my.id/platforms/go/)
-- [![Discussions](https://img.shields.io/github/discussions/enrichoalkalas01/mytracelight-go.svg)](https://github.com/enrichoalkalas01/mytracelight-go/discussions)
+- [![Discussions](https://img.shields.io/github/discussions/Endless-Creative-Corp/mytracelight-go.svg)](https://github.com/Endless-Creative-Corp/mytracelight-go/discussions)
 - [![Stack Overflow](https://img.shields.io/badge/stack%20overflow-mytracelight-green.svg)](http://stackoverflow.com/questions/tagged/mytracelight)
 
 ## License

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 )
 
 func runTask(monitorSlug string, duration time.Duration, shouldFail bool) {

@@ -1,7 +1,7 @@
 package mytracelight
 
 import (
-	"github.com/enrichoalkalas01/mytracelight-go/internal/protocol"
+	"github.com/Endless-Creative-Corp/mytracelight-go/internal/protocol"
 )
 
 // Re-export protocol types to maintain public API compatibility

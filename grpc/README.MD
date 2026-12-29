@@ -5,15 +5,15 @@
 
 # Official MyTraceLight gRPC Interceptor for MyTraceLight-go SDK
 
-**go.dev:** [https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/grpc](https://pkg.go.dev/github.com/enrichoalkalas01/mytracelight-go/grpc)
+**go.dev:** [https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go/grpc](https://pkg.go.dev/github.com/Endless-Creative-Corp/mytracelight-go/grpc)
 
-**Example:** https://github.com/enrichoalkalas01/mytracelight-go/tree/main/_examples/grpc
+**Example:** https://github.com/Endless-Creative-Corp/mytracelight-go/tree/main/_examples/grpc
 
 
 ## Installation
 
 ```sh
-go get github.com/enrichoalkalas01/mytracelight-go/grpc
+go get github.com/Endless-Creative-Corp/mytracelight-go/grpc
 ```
 
 ## Server-Side Usage
@@ -26,8 +26,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightgrpc "github.com/enrichoalkalas01/mytracelight-go/grpc"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightgrpc "github.com/Endless-Creative-Corp/mytracelight-go/grpc"
 )
 
 func main() {
@@ -77,8 +77,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightgrpc "github.com/enrichoalkalas01/mytracelight-go/grpc"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightgrpc "github.com/Endless-Creative-Corp/mytracelight-go/grpc"
 )
 
 func main() {

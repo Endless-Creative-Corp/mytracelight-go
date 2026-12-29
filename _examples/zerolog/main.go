@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/enrichoalkalas01/mytracelight-go"
-	mytracelightzerolog "github.com/enrichoalkalas01/mytracelight-go/zerolog"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
+	mytracelightzerolog "github.com/Endless-Creative-Corp/mytracelight-go/zerolog"
 	"github.com/rs/zerolog"
 	"os"
 	"time"

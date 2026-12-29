@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -427,8 +427,8 @@ func TestMyTraceLightHandlerAddSource(t *testing.T) {
 
 func TestMyTraceLightHandlerCustomLogLevels(t *testing.T) {
 	testCases := []struct {
-		name                string
-		customLevel         slog.Level
+		name                      string
+		customLevel               slog.Level
 		expectedMyTraceLightLevel mytracelight.LogLevel
 	}{
 		{name: "trace", customLevel: slog.Level(-8), expectedMyTraceLightLevel: mytracelight.LogLevelTrace},

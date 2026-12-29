@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/enrichoalkalas01/mytracelight-go"
+	"github.com/Endless-Creative-Corp/mytracelight-go"
 	"github.com/kataras/iris/v12"
 )
 

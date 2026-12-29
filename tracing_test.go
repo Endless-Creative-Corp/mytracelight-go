@@ -1038,19 +1038,19 @@ func TestSetDynamicSamplingContextDoesNothingOnSpan(t *testing.T) {
 
 func TestParseTraceParentContext(t *testing.T) {
 	tests := []struct {
-		name        string
+		name              string
 		mytracelightTrace string
-		wantContext TraceParentContext
-		wantValid   bool
+		wantContext       TraceParentContext
+		wantValid         bool
 	}{
 		{
-			name:        "Malformed header",
+			name:              "Malformed header",
 			mytracelightTrace: "xxx-malformed",
-			wantContext: TraceParentContext{},
-			wantValid:   false,
+			wantContext:       TraceParentContext{},
+			wantValid:         false,
 		},
 		{
-			name:        "Valid header, sampled",
+			name:              "Valid header, sampled",
 			mytracelightTrace: "d49d9bf66f13450b81f65bc51cf49c03-1cc4b26ab9094ef0-1",
 			wantContext: TraceParentContext{
 				TraceID:      TraceIDFromHex("d49d9bf66f13450b81f65bc51cf49c03"),
@@ -1060,7 +1060,7 @@ func TestParseTraceParentContext(t *testing.T) {
 			wantValid: true,
 		},
 		{
-			name:        "Valid header, unsampled",
+			name:              "Valid header, unsampled",
 			mytracelightTrace: "d49d9bf66f13450b81f65bc51cf49c03-1cc4b26ab9094ef0-0",
 			wantContext: TraceParentContext{
 				TraceID:      TraceIDFromHex("d49d9bf66f13450b81f65bc51cf49c03"),
@@ -1178,7 +1178,7 @@ func TestSpanSetContextOverrides(t *testing.T) {
 
 // This test checks that there are no concurrent reads/writes to
 // substructures in scope.contexts.
-// See https://github.com/enrichoalkalas01/mytracelight-go/issues/570 for more details.
+// See https://github.com/Endless-Creative-Corp/mytracelight-go/issues/570 for more details.
 func TestConcurrentContextAccess(_ *testing.T) {
 	ctx := NewTestContext(ClientOptions{
 		EnableTracing:    true,
@@ -1265,7 +1265,7 @@ func TestAdjustingTransactionSourceBeforeSending(t *testing.T) {
 	}
 }
 
-// This is a regression test for https://github.com/enrichoalkalas01/mytracelight-go/issues/587
+// This is a regression test for https://github.com/Endless-Creative-Corp/mytracelight-go/issues/587
 // Without the "spans can be finished only once" fix, this test will fail
 // when run with race detection ("-race").
 func TestSpanFinishConcurrentlyWithoutRaces(_ *testing.T) {
