@@ -21,3 +21,6 @@ require (
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+// Pre-release numbering before the first release.
+retract [v0.51.0, v0.52.0]

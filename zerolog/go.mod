@@ -6,7 +6,7 @@ replace github.com/Endless-Creative-Corp/mytracelight-go => ../
 
 require (
 	github.com/buger/jsonparser v1.1.2
-	github.com/Endless-Creative-Corp/mytracelight-go v0.52.0
+	github.com/Endless-Creative-Corp/mytracelight-go v1.0.0
 	github.com/rs/zerolog v1.33.0
 	github.com/stretchr/testify v1.11.1
 )

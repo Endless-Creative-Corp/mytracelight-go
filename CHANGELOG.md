@@ -1,18 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
-Version 0.52.0.
+First MyTraceLight release.
 
-### Breaking Changes
-
-- Wire names now use the MyTraceLight name: the `mytracelight-trace` header, `mytracelight-*` baggage members, the
-  `X-MyTraceLight-Auth` and `X-MyTraceLight-Rate-Limits` headers and the `application/x-mytracelight-envelope` content
-  types. Trace continuation needs MyTraceLight SDKs with these names on both sides. This SDK can send the W3C
-  `traceparent` header (`PropagateTraceparent`) but does not read it.
-- Attributes set by the SDK are renamed to `mytracelight.*` (for example `mytracelight.release`,
-  `mytracelight.environment`, `mytracelight.origin` and `mytracelight.sdk.name`).
-
-## 0.51.1
-
-- Public release of the MyTraceLight Go SDK.
+- Traces travel in the `mytracelight-trace` header and in `mytracelight-*` baggage members.
+- Requests authenticate with `X-MyTraceLight-Auth`; `X-MyTraceLight-Rate-Limits` tells the SDK when to slow down.
+- Attributes set by the SDK start with `mytracelight.`, for example `mytracelight.op` and `mytracelight.release`.
+- To continue a trace, both services need a MyTraceLight SDK. This SDK can also send the W3C `traceparent` header
+  (`PropagateTraceparent`) but does not read it.
