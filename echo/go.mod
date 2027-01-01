@@ -5,7 +5,7 @@ go 1.26.0
 replace github.com/Endless-Creative-Corp/mytracelight-go => ../
 
 require (
-	github.com/Endless-Creative-Corp/mytracelight-go v1.0.0
+	github.com/Endless-Creative-Corp/mytracelight-go v1.1.1
 	github.com/google/go-cmp v0.7.0
 	github.com/labstack/echo/v5 v5.2.0
 )
