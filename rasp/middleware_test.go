@@ -170,11 +170,11 @@ func TestRateLimitedReporting(t *testing.T) {
 	l := &limiter{}
 	l.init(Config{ReportBurst: 2, ReportsPerMinute: 60, DedupeWindow: time.Second})
 	now := time.Now()
-	ok1, _ := l.allow("a", now)
-	ok2, _ := l.allow("a", now)
-	ok3, _ := l.allow("b", now)
-	ok4, _ := l.allow("c", now)
-	ok5, sup := l.allow("a", now.Add(2*time.Second))
+	ok1, _ := l.allow("a", now, false)
+	ok2, _ := l.allow("a", now, false)
+	ok3, _ := l.allow("b", now, false)
+	ok4, _ := l.allow("c", now, false)
+	ok5, sup := l.allow("a", now.Add(2*time.Second), false)
 	if !ok1 || ok2 || !ok3 || ok4 || !ok5 || sup != 1 {
 		t.Errorf("limiter: %v %v %v %v %v suppressed=%d", ok1, ok2, ok3, ok4, ok5, sup)
 	}

@@ -24,6 +24,8 @@ const (
 	scopeUserAgent
 	// scopeSink: raised by sink checks, never by request inspection.
 	scopeSink
+	// scopeDecoy: raised by the decoy checks.
+	scopeDecoy
 )
 
 type ruleDef struct {
@@ -78,6 +80,8 @@ const (
 	rSinkPathNull
 	rSinkSSRFInternal
 	rSinkSSRFMetadata
+	rDecoyPath
+	rDecoyCredential
 	numRules
 )
 
@@ -118,12 +122,17 @@ var rules = [numRules]ruleDef{
 	rSinkPathNull:     def("traversal.sink_null_byte", CategoryPathTraversal, "high", 80, scopeSink, nil),
 	rSinkSSRFInternal: def("ssrf.sink_internal", CategorySSRF, "high", 85, scopeSink, nil),
 	rSinkSSRFMetadata: def("ssrf.sink_metadata", CategorySSRF, "critical", 95, scopeSink, nil),
+	rDecoyPath:        def("decoy.path", CategoryDecoy, "critical", 100, scopeDecoy, nil),
+	rDecoyCredential:  def("decoy.credential", CategoryDecoy, "critical", 100, scopeDecoy, nil),
 }
 
-// Rules lists every rule.
+// Rules lists the detection rules. The decoy rules are not included: they only compare hashes.
 func Rules() []RuleInfo {
 	out := make([]RuleInfo, 0, len(rules))
 	for _, r := range rules {
+		if r.scope == scopeDecoy {
+			continue
+		}
 		out = append(out, RuleInfo{ID: r.ID, Category: r.Category, Severity: r.Severity, Score: r.Score, Sink: r.scope == scopeSink})
 	}
 	return out

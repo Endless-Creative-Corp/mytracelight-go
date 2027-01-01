@@ -71,11 +71,13 @@ const (
 	CategoryTemplateInjection Category = "template_injection"
 	CategoryXXE               Category = "xxe"
 	CategoryScanner           Category = "scanner"
+	// CategoryDecoy covers the use of Config.Decoys.
+	CategoryDecoy Category = "decoy"
 )
 
 var allCategories = [...]Category{
 	CategorySQLi, CategoryXSS, CategoryPathTraversal, CategoryCmdInjection, CategorySSRF,
-	CategoryJNDI, CategoryTemplateInjection, CategoryXXE, CategoryScanner,
+	CategoryJNDI, CategoryTemplateInjection, CategoryXXE, CategoryScanner, CategoryDecoy,
 }
 
 const numCategories = len(allCategories)
@@ -172,6 +174,9 @@ type Config struct {
 	// Only set it behind a proxy that overwrites the header.
 	ClientIPHeader string
 	SSRF           SSRFPolicy
+	// Decoys are hashed when the Agent is created; the plain values are not kept. At most 500 of each kind are
+	// used. Decoys set on the server replace them.
+	Decoys *Decoys
 	// ReportsPerMinute and ReportBurst bound the events sent to MyTraceLight (defaults 60 and 20).
 	// Detection and blocking are never rate limited.
 	ReportsPerMinute int
@@ -186,6 +191,12 @@ type Config struct {
 	Hub *mytracelight.Hub
 	// OnDetection is called synchronously for every detection, including rate-limited ones.
 	OnDetection func(ctx context.Context, d Detection)
+
+	decoys *decoySet
+}
+
+func (c *Config) hashDecoys() {
+	c.decoys, c.Decoys = c.Decoys.hash(), nil
 }
 
 var defaultInspectHeaders = []string{"referer", "x-forwarded-host", "x-original-url", "x-rewrite-url"}
@@ -221,6 +232,7 @@ type state struct {
 	clientIPHeader string
 	ssrf           SSRFPolicy
 	blockStatus    int
+	decoys         *decoySet // nil when there is nothing to check
 }
 
 func compile(c *Config) *state {
@@ -238,8 +250,12 @@ func compile(c *Config) *state {
 			m = v
 		}
 		s.modes[i] = m
-		if m != ModeOff {
-			s.allOff = false
+		if m == ModeOff || (cat == CategoryDecoy && c.decoys.empty()) {
+			continue
+		}
+		s.allOff = false
+		if cat == CategoryDecoy {
+			s.decoys = c.decoys
 		}
 	}
 	s.disabled = make([]bool, len(rules))

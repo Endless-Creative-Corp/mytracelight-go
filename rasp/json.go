@@ -2,10 +2,15 @@ package rasp
 
 import "unicode/utf8"
 
-const maxJSONDepth = 32
+const (
+	maxJSONDepth = 512
+	// maxNameLength bounds the key path, which is copied for every value.
+	maxNameLength = 256
+)
 
 // inspectJSON walks a (possibly truncated) JSON document and inspects its string values, named by their key
-// path ("post.body", array indexes omitted). It never fails: malformed input ends the walk.
+// path ("post.body", array indexes omitted). It never fails: malformed input ends the walk. A document that is
+// nested too deeply is inspected as text.
 func (r *Request) inspectJSON(b []byte) {
 	type frame struct {
 		object    bool
@@ -22,6 +27,7 @@ func (r *Request) inspectJSON(b []byte) {
 			continue
 		case '{', '[':
 			if depth+1 >= maxJSONDepth {
+				r.value(LocationBody, "body", b2s(b))
 				return
 			}
 			depth++
@@ -49,10 +55,10 @@ func (r *Request) inspectJSON(b []byte) {
 					r.arena = append(r.arena, raw...)
 				}
 				f.keyEnd = uint32(len(r.arena))
-			} else if !(!esc && isPlain(b2s(raw))) {
+			} else if esc || !isPlain(b2s(raw)) || (len(raw) >= minDecoyValue && r.checksDecoyValues()) {
 				no := uint32(len(r.arena))
 				first := true
-				for d := 0; d <= depth; d++ {
+				for d := 0; d <= depth && len(r.arena)-int(no) < maxNameLength; d++ {
 					if !stack[d].object || stack[d].keyEnd == stack[d].keyOff {
 						continue
 					}
@@ -60,8 +66,9 @@ func (r *Request) inspectJSON(b []byte) {
 						r.arena = append(r.arena, '.')
 					}
 					first = false
-					r.arena = append(r.arena, r.arena[stack[d].keyOff:stack[d].keyEnd]...)
+					r.arena = append(r.arena, r.arena[stack[d].keyOff:min(stack[d].keyEnd, stack[d].keyOff+maxNameLength)]...)
 				}
+				r.arena = r.arena[:min(len(r.arena), int(no)+maxNameLength)]
 				ne := uint32(len(r.arena))
 				if esc {
 					r.arena = appendJSONUnescaped(r.arena, raw)
@@ -69,9 +76,12 @@ func (r *Request) inspectJSON(b []byte) {
 					r.arena = append(r.arena, raw...)
 				}
 				ve := uint32(len(r.arena))
+				isDecoy := r.isDecoyValue(LocationJSON, r.str(no, ne), r.str(ne, ve))
 				if ve > ne && !isPlain(r.str(ne, ve)) {
 					r.inputs = append(r.inputs, input{loc: LocationJSON, nameOff: no, nameEnd: ne, valueOff: ne, valueEnd: ve})
-					r.scan(LocationJSON, r.str(no, ne), r.str(ne, ve), kindInput)
+					if !isDecoy {
+						r.scan(LocationJSON, r.str(no, ne), r.str(ne, ve), kindInput)
+					}
 				} else {
 					r.arena = r.arena[:no]
 				}

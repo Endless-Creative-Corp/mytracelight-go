@@ -89,7 +89,8 @@ func needsDecode(s string, plus bool) bool {
 
 // normBuf holds the scratch buffers of one request's normalization.
 type normBuf struct {
-	a, b, c, d []byte
+	a, b, c, d, e []byte
+	src, out      string // percent-decoded input and result of the last run
 }
 
 // run returns the canonical form of s: percent-decoded twice (double encoding), JavaScript/JSON escapes
@@ -107,10 +108,25 @@ func (n *normBuf) run(s string) string {
 			n.a, n.b = n.b, n.a
 		}
 		n.b = canonical(n.b[:0], src)
-		return b2s(n.b)
+		n.src, n.out = src, b2s(n.b)
+		return n.out
 	}
 	n.a = canonical(n.a[:0], src)
-	return b2s(n.a)
+	n.src, n.out = src, b2s(n.a)
+	return n.out
+}
+
+// withComments returns the canonical form of the last input with the content of its comments, which run drops and
+// which could hide a payload from the rules, or "" when that makes no difference.
+func (n *normBuf) withComments() string {
+	if !strings.Contains(n.src, "/*") {
+		return ""
+	}
+	n.e = canonical(n.e[:0], markComments(n.src))
+	if t := b2s(n.e); t != n.out {
+		return t
+	}
+	return ""
 }
 
 type canonWriter struct {
@@ -212,6 +228,38 @@ func entity(s string) (rune, int) {
 	return 0, 0
 }
 
+// commentMark replaces the delimiters of a comment. No rule skips the control character, so none can match across
+// it: a quote before the comment and its text do not belong together.
+const commentMark = " \x1f "
+
+// markComments keeps the content of comments and marks where they were. Empty comments become a space; MySQL
+// executable comments are left to canonical.
+func markComments(s string) string {
+	var out strings.Builder
+	for {
+		i := strings.Index(s, "/*")
+		if i < 0 {
+			out.WriteString(s)
+			return out.String()
+		}
+		out.WriteString(s[:i])
+		s = s[i+2:]
+		if strings.HasPrefix(s, "!") {
+			out.WriteString("/*")
+			continue
+		}
+		content, rest, _ := strings.Cut(s, "*/")
+		s = rest
+		if strings.TrimSpace(content) == "" {
+			out.WriteByte(' ')
+			continue
+		}
+		out.WriteString(commentMark)
+		out.WriteString(strings.ReplaceAll(content, "/*", commentMark))
+		out.WriteString(commentMark)
+	}
+}
+
 func canonical(dst []byte, s string) []byte {
 	w := canonWriter{out: dst}
 	for i := 0; i < len(s); {
@@ -248,8 +296,8 @@ func canonical(dst []byte, s string) []byte {
 				i = j
 				continue
 			}
-			end := strings.Index(s[i+2:], "*/")
 			w.byte(' ')
+			end := strings.Index(s[i+2:], "*/")
 			if end < 0 {
 				return w.out
 			}

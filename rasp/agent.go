@@ -78,6 +78,7 @@ type Agent struct {
 
 // New creates an Agent. When cfg.Remote is set it starts polling the server; call Close to stop.
 func New(cfg Config) *Agent {
+	cfg.hashDecoys()
 	a := &Agent{local: cfg, hub: cfg.Hub, onDet: cfg.OnDetection, stop: make(chan struct{})}
 	a.limiter.init(cfg)
 	a.st.Store(compile(&cfg))
@@ -95,6 +96,7 @@ func (a *Agent) Close() {
 
 // Update replaces the local configuration (remote overrides still apply).
 func (a *Agent) Update(cfg Config) {
+	cfg.hashDecoys()
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.local = cfg
@@ -178,8 +180,9 @@ func clone(s string) string {
 // WAF scanner, which inspects transactions, can skip requests RASP already reported.
 const ReportedTag = "mytracelight.rasp.reported"
 
-// handle applies the mode, then reports the detection.
-func (a *Agent) handle(ctx context.Context, d *Detection) {
+// handle applies the mode, then reports the detection. decoyKey is set for decoy hits: it replaces the
+// deduplication key, and the report does not count against the rate limit.
+func (a *Agent) handle(ctx context.Context, d *Detection, decoyKey string) {
 	st := a.st.Load()
 	idx := ruleIndex(d.Rule)
 	d.Mode = st.mode(idx)
@@ -194,7 +197,11 @@ func (a *Agent) handle(ctx context.Context, d *Detection) {
 	if a.onDet != nil {
 		a.onDet(ctx, *d)
 	}
-	if ok, suppressed := a.limiter.allow(d.Rule+"|"+d.Route+"|"+d.Param, time.Now()); ok {
+	key := decoyKey
+	if key == "" {
+		key = d.Rule + "|" + d.Route + "|" + d.Param
+	}
+	if ok, suppressed := a.limiter.allow(key, time.Now(), decoyKey != ""); ok {
 		a.send(ctx, d, suppressed)
 	}
 }
@@ -208,27 +215,40 @@ func ruleIndex(id string) int {
 	return 0
 }
 
-// sinkCheck decides whether a sink detection is active (mode, allowlist) and handles it. It returns the
-// BlockedError to return to the caller in block mode.
-func (a *Agent) sinkCheck(ctx context.Context, r *Request, rule int, loc Location, param, smp, sink string) error {
+// taint names a request input that reached a sink.
+type taint struct {
+	loc   Location
+	param string
+}
+
+// sinkCheck handles a sink detection unless the rule is off or every taint is allowlisted (no taints: the value did
+// not come from the request). It reports whether it handled one, and returns the BlockedError to return to the
+// caller in block mode. Callers must go on with the other inputs when nothing was handled.
+func (a *Agent) sinkCheck(ctx context.Context, r *Request, rule int, taints []taint, smp, sink string) (bool, error) {
 	st := a.st.Load()
 	if st.mode(rule) == ModeOff {
-		return nil
+		return false, nil
 	}
 	var method, route string
 	var ip netip.Addr
 	if r != nil {
 		method, route, ip = r.method, r.route, r.ip
 	}
-	if st.allowed(rule, loc, param, method, route, ip, true) {
-		return nil
+	if len(taints) == 0 {
+		taints = []taint{{}}
 	}
-	d := a.newDetection(r, rule, loc, clone(param), smp, sink)
-	a.handle(ctx, &d)
-	if d.Blocked {
-		return &BlockedError{Detection: d}
+	for _, t := range taints {
+		if st.allowed(rule, t.loc, t.param, method, route, ip, true) {
+			continue
+		}
+		d := a.newDetection(r, rule, t.loc, clone(t.param), smp, sink)
+		a.handle(ctx, &d, "")
+		if d.Blocked {
+			return true, &BlockedError{Detection: d}
+		}
+		return true, nil
 	}
-	return nil
+	return false, nil
 }
 
 func (a *Agent) send(ctx context.Context, d *Detection, suppressed int) {
@@ -331,7 +351,9 @@ func (l *limiter) init(cfg Config) {
 	l.seen = make(map[string]*dedupe)
 }
 
-func (l *limiter) allow(key string, now time.Time) (bool, int) {
+// allow reports whether an event may be sent and how many were suppressed before it. With unlimited, only the
+// dedupe window applies.
+func (l *limiter) allow(key string, now time.Time, unlimited bool) (bool, int) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.rate < 0 {
@@ -356,11 +378,13 @@ func (l *limiter) allow(key string, now time.Time) (bool, int) {
 		e = &dedupe{}
 		l.seen[key] = e
 	}
-	if now.Before(e.until) || l.tokens < 1 {
+	if now.Before(e.until) || (!unlimited && l.tokens < 1) {
 		e.suppressed++
 		return false, 0
 	}
-	l.tokens--
+	if !unlimited {
+		l.tokens--
+	}
 	s := e.suppressed
 	e.until, e.suppressed = now.Add(l.window), 0
 	return true, s

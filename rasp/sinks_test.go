@@ -87,6 +87,47 @@ func TestSinkAllowlist(t *testing.T) {
 	}
 }
 
+// TestSinksGoOnAfterAllowlistedInput: an allowlisted input must not hide another one.
+func TestSinksGoOnAfterAllowlistedInput(t *testing.T) {
+	a := New(Config{Mode: ModeBlock, Allowlist: []AllowRule{{Param: "query:ok", IncludeSinks: true}}})
+	get := func(u string) func(context.Context) error {
+		return func(ctx context.Context) error {
+			req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+			_, err := (&http.Client{Transport: Transport(nil)}).Do(req)
+			return err
+		}
+	}
+	path := func(ctx context.Context) error {
+		_, err := CheckPath(ctx, "/srv", "../../long/../etc")
+		return err
+	}
+	cases := []struct {
+		name, allowed, evil string
+		call                func(context.Context) error
+	}{
+		{"sql", "1%20or%201%3D1", "2%20or%202%3D2", func(ctx context.Context) error {
+			return CheckSQL(ctx, "SELECT * FROM t WHERE a = 1 or 1=1 AND b = 2 or 2=2")
+		}},
+		{"shell", "a%3Bid", "b%3Bid", func(ctx context.Context) error { return CheckCommand(ctx, "sh", "-c", "echo a;id b;id") }},
+		{"argument", "--a", "--b%3Dc", func(ctx context.Context) error { return CheckCommand(ctx, "curl", "--a", "--b=c") }},
+		{"path", "../../long/", "../etc", path},
+		{"url", "http://127.0.0.1:1/", "127.0.0.1", get("http://127.0.0.1:1/")},
+	}
+	for _, c := range cases {
+		ctx, done := reqCtxWith(t, a, "ok="+c.allowed+"&evil="+c.evil, "")
+		d, blocked := IsBlocked(c.call(ctx))
+		done()
+		if !blocked || d.Param != "evil" {
+			t.Errorf("%s: blocked=%v %+v", c.name, blocked, d)
+		}
+		ctx, done = reqCtxWith(t, a, "ok="+c.allowed, "")
+		if _, blocked := IsBlocked(c.call(ctx)); blocked {
+			t.Errorf("%s: the allowlisted input alone must pass", c.name)
+		}
+		done()
+	}
+}
+
 // fakeDriver records the statements that reach it.
 type fakeDriver struct {
 	mu   sync.Mutex

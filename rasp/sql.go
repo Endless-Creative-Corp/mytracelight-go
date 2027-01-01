@@ -2,6 +2,7 @@ package rasp
 
 import (
 	"context"
+	"sort"
 	"strings"
 )
 
@@ -138,34 +139,51 @@ func dangerousWord(w string) bool {
 	return false
 }
 
+type sqlSpan struct {
+	kind       sqlTok
+	start, end int
+}
+
+// sqlSpans splits a statement once for all the inputs looked up in it.
+func sqlSpans(q string) []sqlSpan {
+	var spans []sqlSpan
+	for i := 0; i < len(q); {
+		kind, end := sqlNext(q, i)
+		spans = append(spans, sqlSpan{kind, i, end})
+		i = end
+	}
+	return spans
+}
+
 // sqlInjected reports whether the occurrence [s, e) of an input in q crosses token boundaries in a way that
 // changes the statement.
-func sqlInjected(q string, s, e int) bool {
+func sqlInjected(q string, spans []sqlSpan, s, e int) bool {
 	tokens := 0
 	dangerous := false
-	for i := 0; i < len(q) && i < e; {
-		kind, end := sqlNext(q, i)
-		if end > s { // overlaps [s, e)
-			tokens++
-			whole := i >= s && end <= e
-			switch kind {
-			case tkComment, tkParam:
+	first := sort.Search(len(spans), func(i int) bool { return spans[i].end > s })
+	for _, t := range spans[first:] {
+		kind, i, end := t.kind, t.start, t.end
+		if i >= e {
+			break
+		}
+		tokens++
+		whole := i >= s && end <= e
+		switch kind {
+		case tkComment, tkParam:
+			dangerous = true
+		case tkString, tkQuoted:
+			if !whole {
 				dangerous = true
-			case tkString, tkQuoted:
-				if !whole {
-					dangerous = true
-				}
-			case tkPunct:
-				if c := q[i]; c != ',' && c != '.' {
-					dangerous = true
-				}
-			case tkIdent:
-				if dangerousWord(q[i:end]) {
-					dangerous = true
-				}
+			}
+		case tkPunct:
+			if c := q[i]; c != ',' && c != '.' {
+				dangerous = true
+			}
+		case tkIdent:
+			if dangerousWord(q[i:end]) {
+				dangerous = true
 			}
 		}
-		i = end
 	}
 	return tokens > 1 && dangerous
 }
@@ -181,6 +199,7 @@ func CheckSQL(ctx context.Context, query string) error {
 }
 
 func (a *Agent) checkSQL(ctx context.Context, r *Request, query string) error {
+	var spans []sqlSpan
 	for i := range r.inputs {
 		v := r.inputValue(i)
 		if len(v) < 2 || isPlain(v) {
@@ -193,8 +212,14 @@ func (a *Agent) checkSQL(ctx context.Context, r *Request, query string) error {
 				break
 			}
 			s := off + k
-			if sqlInjected(query, s, s+len(v)) {
-				return a.sinkCheck(ctx, r, rSinkSQL, r.inputs[i].loc, r.inputName(i), sample(query, s, s+len(v)), "sql")
+			if spans == nil {
+				spans = sqlSpans(query)
+			}
+			if sqlInjected(query, spans, s, s+len(v)) {
+				if handled, err := a.sinkCheck(ctx, r, rSinkSQL, r.taint(i), sample(query, s, s+len(v)), "sql"); handled {
+					return err
+				}
+				break
 			}
 			off, n = s+1, n+1
 		}

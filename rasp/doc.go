@@ -24,6 +24,9 @@
 // sample, route, client ip, user agent, trace/span id); the server's AppSec module stores them as security
 // events. The request's transaction also gets the tag mytracelight.rasp.reported=1 (ReportedTag) so the
 // server's WAF scanner can skip requests RASP already reported. Reporting is rate limited (Config.ReportsPerMinute, DedupeWindow); detection and blocking are not.
+// Decoys (Config.Decoys, or set on the server) are paths and credentials that no legitimate client uses; any use is
+// reported as decoy.path or decoy.credential. Only their hashes are kept, and a report never contains the credential.
+//
 // With Config.Remote the agent polls the project's RASP settings from the server every 60s and falls back to
 // the local configuration when the server is unreachable.
 //

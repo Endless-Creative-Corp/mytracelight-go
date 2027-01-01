@@ -22,6 +22,7 @@ type remoteDoc struct {
 	Allowlist     []AllowRule       `json:"allowlist"`
 	SSRF          *SSRFPolicy       `json:"ssrf"`
 	MaxBodyBytes  *int              `json:"maxBodyBytes"`
+	Decoys        *remoteDecoys     `json:"decoys"`
 }
 
 func (d *remoteDoc) merge(local Config) Config {
@@ -50,6 +51,9 @@ func (d *remoteDoc) merge(local Config) Config {
 	}
 	if d.MaxBodyBytes != nil {
 		c.MaxBodyBytes = *d.MaxBodyBytes
+	}
+	if d.Decoys != nil && d.Decoys.set != nil {
+		c.decoys = d.Decoys.set
 	}
 	return c
 }

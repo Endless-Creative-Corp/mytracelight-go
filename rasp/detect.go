@@ -674,8 +674,10 @@ func detTravNull(t string) (int, int) {
 
 // ---------------------------------------------------------------- command injection
 
-// shellCommand returns the length of a recognizable attack command at i, or 0.
-func shellCommand(t string, i int) int {
+// shellCommand returns the length of a recognizable attack command at i, or 0. noURL is the end of the options
+// that an earlier curl or wget already skipped without finding a URL: skipping them again for every command in
+// between would cost quadratic time.
+func shellCommand(t string, i int, noURL *int) int {
 	if i >= len(t) || !isLetter(t[i]) {
 		return 0
 	}
@@ -711,6 +713,9 @@ func shellCommand(t string, i int) int {
 		}
 	case wordAt(t, i, "wget"), wordAt(t, i, "curl"):
 		k := skipWS(t, i+4)
+		if k < *noURL && t[k] == '-' {
+			return 0
+		}
 		for k > i+4 && k < len(t) && t[k] == '-' {
 			for k < len(t) && t[k] != ' ' {
 				k++
@@ -720,6 +725,7 @@ func shellCommand(t string, i int) int {
 		if n := hasPrefixAny(t, k, []string{"http://", "https://", "ftp://"}); n > 0 {
 			return k + n - i
 		}
+		*noURL = max(*noURL, k)
 	case wordAt(t, i, "nc"), wordAt(t, i, "ncat"), wordAt(t, i, "netcat"):
 		k := i
 		for k < len(t) && isLetter(t[k]) {
@@ -771,6 +777,7 @@ func shellCommand(t string, i int) int {
 }
 
 func detCmdChain(t string) (int, int) {
+	noURL := 0
 	for i := 0; i < len(t); i++ {
 		n := 0
 		switch t[i] {
@@ -790,7 +797,7 @@ func detCmdChain(t string) (int, int) {
 			continue
 		}
 		j := skipWS(t, i+n)
-		if m := shellCommand(t, j); m > 0 {
+		if m := shellCommand(t, j, &noURL); m > 0 {
 			return i, j + m
 		}
 		i += n - 1

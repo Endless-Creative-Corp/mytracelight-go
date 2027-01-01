@@ -24,6 +24,8 @@ type hit struct {
 	loc    Location
 	param  string
 	sample string
+	// decoyKey is set for decoy hits, see Agent.handle.
+	decoyKey string
 }
 
 // Request carries one HTTP request through inspection and holds its inputs (taint) for the sink checks.
@@ -45,7 +47,8 @@ type Request struct {
 	seen   [numRules]bool
 	norm   normBuf
 
-	blocked *Detection
+	blocked     *Detection
+	decoyChecks int
 }
 
 var requestPool = sync.Pool{New: func() any { return new(Request) }}
@@ -87,6 +90,7 @@ func (a *Agent) Begin(method, path string, ip netip.Addr) *Request {
 	}
 	r := requestPool.Get().(*Request)
 	r.agent, r.st, r.method, r.route, r.ip = a, st, method, path, ip
+	r.checkDecoyPath()
 	return r
 }
 
@@ -103,6 +107,7 @@ func (r *Request) Release() {
 	r.hits = r.hits[:0]
 	r.seen = [numRules]bool{}
 	r.blocked = nil
+	r.decoyChecks = 0
 	r.agent, r.st, r.method, r.route, r.ua = nil, nil, "", "", ""
 	requestPool.Put(r)
 }
@@ -192,23 +197,15 @@ func (r *Request) scan(loc Location, name, value string, kind fieldKind) {
 		return
 	}
 	st := r.st
-	t := r.norm.run(value)
+	forms := [2]string{r.norm.run(value), r.norm.withComments()}
 	for i := range rules {
 		rule := &rules[i]
 		if rule.scope == scopeSink || r.seen[i] || !r.applies(rule, kind) || st.mode(i) == ModeOff {
 			continue
 		}
-		var s, e int
-		text := t
-		if i == rJNDI {
-			if !strings.Contains(t, "${") {
-				continue
-			}
-			text, r.norm.c, r.norm.d = resolveLookups(t, r.norm.c, r.norm.d)
-			s = strings.Index(text, "${jndi:")
-			e = s + 7
-		} else {
-			s, e = rule.det(t)
+		text, s, e := r.match(i, forms[0])
+		if s < 0 && forms[1] != "" {
+			text, s, e = r.match(i, forms[1])
 		}
 		if s < 0 {
 			continue
@@ -221,12 +218,38 @@ func (r *Request) scan(loc Location, name, value string, kind fieldKind) {
 	}
 }
 
+// match runs a rule on normalized text and returns the match and the text it refers to.
+func (r *Request) match(rule int, t string) (text string, s, e int) {
+	if rule != rJNDI {
+		s, e = rules[rule].det(t)
+		return t, s, e
+	}
+	if !strings.Contains(t, "${") {
+		return t, -1, -1
+	}
+	text, r.norm.c, r.norm.d = resolveLookups(t, r.norm.c, r.norm.d)
+	s = strings.Index(text, "${jndi:")
+	return text, s, s + 7
+}
+
 // field inspects a decoded value and keeps it as taint when it can matter to a sink.
 func (r *Request) field(loc Location, name, value string, kind fieldKind) {
 	if value == "" || isPlain(value) {
 		return
 	}
 	r.scan(loc, name, value, kind)
+}
+
+// value keeps and inspects a decoded value.
+func (r *Request) value(loc Location, name, value string) {
+	isDecoy := r.isDecoyValue(loc, name, value)
+	if isPlain(value) {
+		return
+	}
+	idx := r.keep(loc, name, value, false, false)
+	if !isDecoy {
+		r.field(loc, r.inputName(idx), r.inputValue(idx), kindInput)
+	}
 }
 
 // InspectPath inspects the raw (still percent-encoded) request path and keeps its segments as taint.
@@ -279,6 +302,8 @@ func (r *Request) inspectPairs(loc Location, raw string) {
 		pair, raw, _ = strings.Cut(raw, "&")
 		k, v, _ := strings.Cut(pair, "=")
 		kPlain, vPlain := isPlain(k), isPlain(v)
+		isDecoy := len(v) >= minDecoyValue && r.checksDecoyValues() &&
+			r.isDecoyValue(loc, string(appendDecoded(nil, k, true)), string(appendDecoded(nil, v, true)))
 		if kPlain && vPlain {
 			continue
 		}
@@ -288,7 +313,9 @@ func (r *Request) inspectPairs(loc Location, raw string) {
 		if !vPlain {
 			r.arena = appendDecoded(r.arena, v, true)
 			r.inputs = append(r.inputs, input{loc: loc, nameOff: no, nameEnd: ne, valueOff: ne, valueEnd: uint32(len(r.arena))})
-			r.field(loc, r.str(no, ne), r.str(ne, uint32(len(r.arena))), kindInput)
+			if !isDecoy {
+				r.field(loc, r.str(no, ne), r.str(ne, uint32(len(r.arena))), kindInput)
+			}
 		}
 		if !kPlain {
 			// Payloads in parameter names (`?<script>=1`).
@@ -305,6 +332,7 @@ func (r *Request) InspectHeader(name, value string) {
 	}
 	for _, c := range credentialHeaders {
 		if strings.EqualFold(name, c) {
+			r.checkDecoyCredentials(name, value)
 			return
 		}
 	}
@@ -338,11 +366,7 @@ func (r *Request) InspectCookies(header string) {
 		var c string
 		c, header, _ = strings.Cut(header, ";")
 		k, v, _ := strings.Cut(strings.TrimSpace(c), "=")
-		if v == "" || isPlain(v) {
-			continue
-		}
-		idx := r.keep(LocationCookie, k, v, false, false)
-		r.field(LocationCookie, r.inputName(idx), r.inputValue(idx), kindInput)
+		r.value(LocationCookie, k, v)
 	}
 }
 
@@ -397,17 +421,11 @@ func (r *Request) inspectMultipart(contentType string, body []byte) {
 		}
 		name := dp["name"]
 		if fn, ok := dp["filename"]; ok {
-			if fn != "" && !isPlain(fn) {
-				idx := r.keep(LocationForm, name+".filename", fn, false, false)
-				r.field(LocationForm, r.inputName(idx), r.inputValue(idx), kindInput)
-			}
+			r.value(LocationForm, name+".filename", fn)
 			continue
 		}
 		v, err := io.ReadAll(p)
-		if len(v) > 0 && !isPlain(b2s(v)) {
-			idx := r.keep(LocationForm, name, b2s(v), false, false)
-			r.field(LocationForm, r.inputName(idx), r.inputValue(idx), kindInput)
-		}
+		r.value(LocationForm, name, b2s(v))
 		if err != nil {
 			return
 		}
@@ -439,7 +457,7 @@ func (r *Request) Evaluate(ctx context.Context) *Detection {
 	}
 	for _, h := range r.hits {
 		d := r.agent.newDetection(r, h.rule, h.loc, h.param, h.sample, "")
-		r.agent.handle(ctx, &d)
+		r.agent.handle(ctx, &d, h.decoyKey)
 		if d.Blocked && r.blocked == nil {
 			r.blocked = &d
 		}

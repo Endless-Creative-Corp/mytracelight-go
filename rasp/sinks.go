@@ -146,9 +146,10 @@ func CheckCommand(ctx context.Context, name string, args ...string) error {
 		if v == "" {
 			continue
 		}
-		loc, param := r.inputs[i].loc, r.inputName(i)
 		if name == v {
-			return a.sinkCheck(ctx, r, rSinkBinary, loc, param, sample(v, 0, len(v)), "exec")
+			if handled, err := a.sinkCheck(ctx, r, rSinkBinary, r.taint(i), sample(v, 0, len(v)), "exec"); handled {
+				return err
+			}
 		}
 		if shell {
 			off := 0
@@ -159,7 +160,10 @@ func CheckCommand(ctx context.Context, name string, args ...string) error {
 				}
 				s := off + k
 				if breakout(script, s, s+len(v)) {
-					return a.sinkCheck(ctx, r, rSinkShell, loc, param, sample(script, s, s+len(v)), "exec")
+					if handled, err := a.sinkCheck(ctx, r, rSinkShell, r.taint(i), sample(script, s, s+len(v)), "exec"); handled {
+						return err
+					}
+					break
 				}
 				off = s + 1
 			}
@@ -167,7 +171,10 @@ func CheckCommand(ctx context.Context, name string, args ...string) error {
 		}
 		for _, arg := range args {
 			if arg == v && len(v) > 1 && v[0] == '-' && (isLetter(v[1]) || (v[1] == '-' && len(v) > 2)) {
-				return a.sinkCheck(ctx, r, rSinkArgument, loc, param, sample(v, 0, len(v)), "exec")
+				if handled, err := a.sinkCheck(ctx, r, rSinkArgument, r.taint(i), sample(v, 0, len(v)), "exec"); handled {
+					return err
+				}
+				break
 			}
 		}
 	}
@@ -190,15 +197,15 @@ func Command(ctx context.Context, name string, args ...string) (*exec.Cmd, error
 // request input it contains, if any. An empty base only checks for NUL bytes and tainted ".." segments.
 func CheckPath(ctx context.Context, base, name string) (string, error) {
 	a, r := agentFor(ctx)
-	loc, param := taintOf(r, name)
 	if strings.IndexByte(name, 0) >= 0 {
-		if err := a.sinkCheck(ctx, r, rSinkPathNull, loc, param, sample(name, 0, len(name)), "file"); err != nil {
+		hasNull := func(v string) bool { return strings.IndexByte(v, 0) >= 0 }
+		if _, err := a.sinkCheck(ctx, r, rSinkPathNull, taintsOf(r, name, hasNull), sample(name, 0, len(name)), "file"); err != nil {
 			return "", err
 		}
 	}
 	if base == "" {
-		if param != "" && hasDotDot(name) {
-			if err := a.sinkCheck(ctx, r, rSinkPathEscape, loc, param, sample(name, 0, len(name)), "file"); err != nil {
+		if taints := taintsOf(r, name, leavesDir); len(taints) > 0 && hasDotDot(name) {
+			if _, err := a.sinkCheck(ctx, r, rSinkPathEscape, taints, sample(name, 0, len(name)), "file"); err != nil {
 				return "", err
 			}
 		}
@@ -208,7 +215,7 @@ func CheckPath(ctx context.Context, base, name string) (string, error) {
 	full := filepath.Join(root, name)
 	rel, err := filepath.Rel(root, full)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.VolumeName(name) != "" {
-		if err := a.sinkCheck(ctx, r, rSinkPathEscape, loc, param, sample(name, 0, len(name)), "file"); err != nil {
+		if _, err := a.sinkCheck(ctx, r, rSinkPathEscape, taintsOf(r, name, leavesDir), sample(name, 0, len(name)), "file"); err != nil {
 			return "", err
 		}
 	}
@@ -224,22 +231,40 @@ func hasDotDot(p string) bool {
 	return false
 }
 
-// taintOf returns the request input contained in s, if any (the longest).
-func taintOf(r *Request, s string) (Location, string) {
+func leavesDir(v string) bool { return strings.Contains(v, "..") || filepath.VolumeName(v) != "" }
+
+func (r *Request) taint(i int) []taint { return []taint{{r.inputs[i].loc, r.inputName(i)}} }
+
+// taintsOf returns the request inputs contained in s: the longest, then the others that are malicious by
+// themselves, which must not hide behind an allowlisted one.
+func taintsOf(r *Request, s string, malicious func(v string) bool) []taint {
 	if r == nil {
-		return "", ""
+		return nil
 	}
 	best := -1
+	var others []int
 	for i := range r.inputs {
 		v := r.inputValue(i)
-		if len(v) >= 2 && strings.Contains(s, v) && (best < 0 || len(v) > len(r.inputValue(best))) {
+		if len(v) < 2 || !strings.Contains(s, v) {
+			continue
+		}
+		if best < 0 || len(v) > len(r.inputValue(best)) {
 			best = i
+		}
+		if malicious(v) {
+			others = append(others, i)
 		}
 	}
 	if best < 0 {
-		return "", ""
+		return nil
 	}
-	return r.inputs[best].loc, r.inputName(best)
+	out := r.taint(best)
+	for _, i := range others {
+		if i != best {
+			out = append(out, r.taint(i)...)
+		}
+	}
+	return out
 }
 
 // Open opens name under base after CheckPath. When base is set the file is opened through os.Root, which
@@ -274,11 +299,9 @@ func OpenFile(ctx context.Context, base, name string, flag int, perm os.FileMode
 type outboundKey struct{}
 
 type outbound struct {
-	tainted bool
-	host    string
-	loc     Location
-	param   string
-	url     string
+	host   string
+	taints []taint
+	url    string
 }
 
 // Transport wraps base (http.DefaultTransport's settings when nil) to refuse requests to internal addresses
@@ -360,9 +383,8 @@ func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	a, r := agentFor(ctx)
 	st := a.st.Load()
 	host := req.URL.Hostname()
-	loc, param := hostTaint(r, host)
-	tainted := param != ""
-	if !tainted && st.ssrf != SSRFAlways {
+	taints := hostTaints(r, host)
+	if len(taints) == 0 && st.ssrf != SSRFAlways {
 		return t.base.RoundTrip(req)
 	}
 	if internal, meta := classifyHost(host); internal {
@@ -370,13 +392,13 @@ func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
 		if meta {
 			rule = rSinkSSRFMetadata
 		}
-		if err := a.sinkCheck(ctx, r, rule, loc, param, sample(req.URL.String(), 0, len(req.URL.String())), "http"); err != nil {
+		if _, err := a.sinkCheck(ctx, r, rule, taints, sample(req.URL.String(), 0, len(req.URL.String())), "http"); err != nil {
 			return nil, err
 		}
 		return t.base.RoundTrip(req)
 	}
 	if t.dialChecks {
-		req = req.WithContext(context.WithValue(ctx, outboundKey{}, &outbound{tainted: tainted, host: host, loc: loc, param: param, url: req.URL.String()}))
+		req = req.WithContext(context.WithValue(ctx, outboundKey{}, &outbound{host: host, taints: taints, url: req.URL.String()}))
 	}
 	return t.base.RoundTrip(req)
 }
@@ -415,25 +437,24 @@ func checkDial(ctx context.Context, o *outbound, address string) error {
 	}
 	s := o.url + " -> " + ip.String()
 	smp := sample(s, 0, len(s))
-	if err := a.sinkCheck(ctx, r, rule, o.loc, o.param, smp, "http"); err != nil {
-		return err
-	}
-	return nil
+	_, err = a.sinkCheck(ctx, r, rule, o.taints, smp, "http")
+	return err
 }
 
-// hostTaint returns the request input an outbound host came from: an input containing the host
-// ("http://169.254.169.254/...") or a host containing a dotted input ("evil.example").
-func hostTaint(r *Request, host string) (Location, string) {
+// hostTaints returns the request inputs an outbound host came from: inputs containing the host
+// ("http://169.254.169.254/...") or dotted inputs contained in the host ("evil.example").
+func hostTaints(r *Request, host string) []taint {
 	if r == nil || host == "" {
-		return "", ""
+		return nil
 	}
+	var out []taint
 	for i := range r.inputs {
 		v := r.inputValue(i)
 		if containsFold(v, host) || (len(v) >= 4 && strings.ContainsAny(v, ".:") && containsFold(host, v)) {
-			return r.inputs[i].loc, r.inputName(i)
+			out = append(out, r.taint(i)...)
 		}
 	}
-	return "", ""
+	return out
 }
 
 func containsFold(s, sub string) bool {

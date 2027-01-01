@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- `rasp`: decoys: paths and API keys no legitimate client uses, from your MyTraceLight settings. Using one is reported as a critical detection.
+- `rasp`: payloads inside SQL comments and in deeply nested JSON are inspected; they passed unseen before.
+- `rasp`: an allowlisted input no longer hides a second one from the sink checks.
+
 ## 1.0.0
 
 First MyTraceLight release.
